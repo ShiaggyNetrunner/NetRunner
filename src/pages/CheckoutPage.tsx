@@ -1,4 +1,7 @@
-import { useEffect } from "react";
+import {
+    useEffect,
+    useMemo,
+} from "react";
 
 import {
     ArrowLeft,
@@ -24,7 +27,7 @@ import { useCartStore } from "../store/cart.store";
 
 import { useCustomer } from "../hooks/customers/useCustomer";
 import { useAddresses } from "../hooks/addresses/useAddresses";
-import { useShippingOptions } from "../hooks/shipping/useShippingOptions";
+import { useChilenviosQuote } from "../hooks/shipping/useChilenviosQuote";
 
 import { createOrder } from "../actions/orders/createOrder";
 import { createWebpayPayment } from "../actions/payments/createWebpayPayment";
@@ -60,15 +63,36 @@ export const CheckoutPage = () => {
     const subtotal = items.reduce(
         (total, item) =>
             total +
-            item.price * item.quantity,
+            item.price *
+                item.quantity,
         0
     );
 
     const totalItems = items.reduce(
         (total, item) =>
-            total + item.quantity,
+            total +
+            item.quantity,
         0
     );
+
+    // =====================================================
+    // ITEMS PARA CHILENVÍOS
+    // =====================================================
+
+    const quoteItems =
+        useMemo(
+            () =>
+                items.map(
+                    (item) => ({
+                        productId:
+                            item.id,
+
+                        quantity:
+                            item.quantity,
+                    })
+                ),
+            [items]
+        );
 
     // =====================================================
     // CUSTOMER
@@ -76,7 +100,8 @@ export const CheckoutPage = () => {
 
     const {
         data: customer,
-        isLoading: isCustomerLoading,
+        isLoading:
+            isCustomerLoading,
     } = useCustomer(
         user?.id
     );
@@ -87,7 +112,8 @@ export const CheckoutPage = () => {
 
     const {
         data: addresses = [],
-        isLoading: isAddressesLoading,
+        isLoading:
+            isAddressesLoading,
     } = useAddresses(
         customer?.id
     );
@@ -101,31 +127,55 @@ export const CheckoutPage = () => {
         handleSubmit,
         watch,
         setValue,
+
         formState: {
             errors,
         },
-    } = useForm<CheckoutFormData>({
-        resolver:
-            zodResolver(
-                checkoutSchema
-            ),
+    } =
+        useForm<CheckoutFormData>({
+            resolver:
+                zodResolver(
+                    checkoutSchema
+                ),
 
-        defaultValues: {
-            addressId: "",
-            shippingOptionId: "",
-        },
-    });
+            defaultValues: {
+                addressId: "",
+                shippingOptionId:
+                    "",
+            },
+        });
 
     // =====================================================
     // VALORES SELECCIONADOS
     // =====================================================
 
     const selectedAddressId =
-        watch("addressId");
+        watch(
+            "addressId"
+        );
 
     const selectedShippingOptionId =
         watch(
             "shippingOptionId"
+        );
+
+    // =====================================================
+    // DIRECCIÓN SELECCIONADA
+    // =====================================================
+
+    const selectedAddress =
+        addresses.find(
+            (address) =>
+                address.id ===
+                selectedAddressId
+        );
+
+    const selectedAddressIsReady =
+        Boolean(
+            selectedAddress
+                ?.shipping_region_code &&
+            selectedAddress
+                ?.shipping_district_code
         );
 
     // =====================================================
@@ -158,16 +208,45 @@ export const CheckoutPage = () => {
     ]);
 
     // =====================================================
-    // OPCIONES DE ENVÍO
+    // LIMPIAR ENVÍO AL CAMBIAR DIRECCIÓN
+    // =====================================================
+
+    useEffect(() => {
+        setValue(
+            "shippingOptionId",
+            ""
+        );
+    }, [
+        selectedAddressId,
+        setValue,
+    ]);
+
+    // =====================================================
+    // COTIZACIÓN CHILENVÍOS
     // =====================================================
 
     const {
-        data: shippingOptions = [],
-        isLoading: isShippingLoading,
-        isError: isShippingError,
-    } = useShippingOptions(
-        selectedAddressId
-    );
+        data: shippingQuote,
+        isLoading:
+            isShippingLoading,
+        isError:
+            isShippingError,
+    } =
+        useChilenviosQuote(
+            selectedAddressIsReady
+                ? selectedAddressId
+                : undefined,
+
+            quoteItems
+        );
+
+    // =====================================================
+    // OPCIONES DE ENVÍO
+    // =====================================================
+
+    const shippingOptions =
+        shippingQuote?.options ??
+        [];
 
     // =====================================================
     // SELECCIONAR PRIMER MÉTODO DE ENVÍO
@@ -175,7 +254,8 @@ export const CheckoutPage = () => {
 
     useEffect(() => {
         if (
-            shippingOptions.length === 0
+            shippingOptions.length ===
+            0
         ) {
             return;
         }
@@ -214,7 +294,8 @@ export const CheckoutPage = () => {
 
     const shippingAmount =
         Number(
-            selectedShippingOption?.amount ??
+            selectedShippingOption
+                ?.price ??
                 0
         );
 
@@ -230,7 +311,8 @@ export const CheckoutPage = () => {
         useMutation({
             mutationFn:
                 async (
-                    data: CheckoutFormData
+                    data:
+                        CheckoutFormData
                 ) => {
                     // =====================================
                     // 1. CREAR PEDIDO
@@ -274,13 +356,12 @@ export const CheckoutPage = () => {
                 webpay
             ) => {
                 /*
-                 * El pedido ya existe, pero todavía
-                 * NO está pagado.
+                 * El pedido ya existe,
+                 * pero todavía NO está pagado.
                  *
                  * No vaciamos el carrito aquí.
                  *
-                 * Redirigimos al usuario hacia Webpay
-                 * mediante POST con token_ws.
+                 * Redirigimos al usuario hacia Webpay.
                  */
 
                 redirectToWebpay({
@@ -323,11 +404,14 @@ export const CheckoutPage = () => {
 
                 if (
                     normalizedMessage.includes(
-                        "invalid shipping option"
+                        "shipping"
+                    ) ||
+                    normalizedMessage.includes(
+                        "envío"
                     )
                 ) {
                     toast.error(
-                        "El método de envío seleccionado ya no está disponible."
+                        "La opción de envío seleccionada ya no está disponible."
                     );
 
                     return;
@@ -359,10 +443,31 @@ export const CheckoutPage = () => {
         data: CheckoutFormData
     ) => {
         if (
-            items.length === 0
+            items.length ===
+            0
         ) {
             toast.error(
                 "Tu carrito está vacío."
+            );
+
+            return;
+        }
+
+        if (
+            !selectedAddress
+        ) {
+            toast.error(
+                "Selecciona una dirección de despacho."
+            );
+
+            return;
+        }
+
+        if (
+            !selectedAddressIsReady
+        ) {
+            toast.error(
+                "Actualiza la región y comuna de la dirección antes de continuar."
             );
 
             return;
@@ -399,9 +504,44 @@ export const CheckoutPage = () => {
                 currency:
                     "CLP",
 
-                maximumFractionDigits: 0,
+                maximumFractionDigits:
+                    0,
             }
         );
+    };
+
+    // =====================================================
+    // FORMATEAR ENTREGA ESTIMADA
+    // =====================================================
+
+    const formatEstimatedDelivery = (
+        value: string | null
+    ) => {
+        if (!value) {
+            return null;
+        }
+
+        const cleanValue =
+            value.trim();
+
+        if (
+            /^\d+$/.test(
+                cleanValue
+            )
+        ) {
+            const days =
+                Number(
+                    cleanValue
+                );
+
+            return `${days} ${
+                days === 1
+                    ? "día hábil"
+                    : "días hábiles"
+            }`;
+        }
+
+        return cleanValue;
     };
 
     // =====================================================
@@ -430,7 +570,8 @@ export const CheckoutPage = () => {
     // =====================================================
 
     if (
-        items.length === 0
+        items.length ===
+        0
     ) {
         return (
             <section className="min-h-screen bg-[#080B0D] py-16 text-white">
@@ -560,101 +701,131 @@ export const CheckoutPage = () => {
                                         {addresses.map(
                                             (
                                                 address
-                                            ) => (
-                                                <label
-                                                    key={
-                                                        address.id
-                                                    }
-                                                    className="relative cursor-pointer"
-                                                >
-                                                    <input
-                                                        type="radio"
-                                                        value={
+                                            ) => {
+                                                const addressReady =
+                                                    Boolean(
+                                                        address
+                                                            .shipping_region_code &&
+                                                        address
+                                                            .shipping_district_code
+                                                    );
+
+                                                return (
+                                                    <label
+                                                        key={
                                                             address.id
                                                         }
-                                                        {...register(
-                                                            "addressId"
-                                                        )}
-                                                        className="peer sr-only"
-                                                    />
+                                                        className="relative cursor-pointer"
+                                                    >
+                                                        <input
+                                                            type="radio"
+                                                            value={
+                                                                address.id
+                                                            }
+                                                            {...register(
+                                                                "addressId"
+                                                            )}
+                                                            className="peer sr-only"
+                                                        />
 
-                                                    <div className="h-full border border-white/10 bg-[#101416] p-5 transition-colors peer-checked:border-yellow-400/60 peer-checked:bg-yellow-400/[0.03]">
+                                                        <div className="h-full border border-white/10 bg-[#101416] p-5 transition-colors peer-checked:border-yellow-400/60 peer-checked:bg-yellow-400/[0.03]">
 
-                                                        <div className="mb-4 flex items-start justify-between gap-3">
+                                                            <div className="mb-4 flex items-start justify-between gap-3">
 
-                                                            <MapPin
-                                                                size={
-                                                                    20
-                                                                }
-                                                                className="text-yellow-400"
-                                                            />
+                                                                <MapPin
+                                                                    size={20}
+                                                                    className="text-yellow-400"
+                                                                />
 
-                                                            <div className="flex items-center gap-2">
+                                                                <div className="flex items-center gap-2">
 
-                                                                {address.is_default && (
-                                                                    <span className="text-[9px] font-black uppercase tracking-wider text-yellow-400">
-                                                                        Predeterminada
+                                                                    {address.is_default && (
+                                                                        <span className="text-[9px] font-black uppercase tracking-wider text-yellow-400">
+                                                                            Predeterminada
+                                                                        </span>
+                                                                    )}
+
+                                                                    <span className="flex h-5 w-5 items-center justify-center border border-white/20">
+
+                                                                        <Check
+                                                                            size={12}
+                                                                            className={
+                                                                                selectedAddressId ===
+                                                                                address.id
+                                                                                    ? "text-yellow-400"
+                                                                                    : "text-transparent"
+                                                                            }
+                                                                        />
                                                                     </span>
-                                                                )}
-
-                                                                <span className="flex h-5 w-5 items-center justify-center border border-white/20">
-
-                                                                    <Check
-                                                                        size={
-                                                                            12
-                                                                        }
-                                                                        className={
-                                                                            selectedAddressId ===
-                                                                            address.id
-                                                                                ? "text-yellow-400"
-                                                                                : "text-transparent"
-                                                                        }
-                                                                    />
-                                                                </span>
+                                                                </div>
                                                             </div>
+
+                                                            {address.recipient_name && (
+                                                                <p className="mb-3 text-xs font-bold text-gray-400">
+                                                                    {
+                                                                        address.recipient_name
+                                                                    }
+                                                                </p>
+                                                            )}
+
+                                                            <p className="text-sm font-black text-gray-200">
+                                                                {
+                                                                    address.address_line1
+                                                                }
+                                                            </p>
+
+                                                            {address.address_line2 && (
+                                                                <p className="mt-1 text-sm text-gray-500">
+                                                                    {
+                                                                        address.address_line2
+                                                                    }
+                                                                </p>
+                                                            )}
+
+                                                            <p className="mt-4 text-sm text-gray-500">
+                                                                {
+                                                                    address.city
+                                                                }
+                                                                ,{" "}
+                                                                {
+                                                                    address.state
+                                                                }
+                                                            </p>
+
+                                                            <p className="text-sm text-gray-600">
+                                                                {
+                                                                    address.country
+                                                                }
+                                                            </p>
+
+                                                            {address.postal_code && (
+                                                                <p className="mt-2 text-xs text-gray-600">
+                                                                    Código postal:{" "}
+                                                                    {
+                                                                        address.postal_code
+                                                                    }
+                                                                </p>
+                                                            )}
+
+                                                            {!addressReady && (
+                                                                <div className="mt-4 border border-orange-400/20 bg-orange-400/5 px-3 py-2">
+
+                                                                    <p className="text-[10px] font-bold uppercase tracking-wider text-orange-300">
+                                                                        Dirección pendiente de actualizar
+                                                                    </p>
+
+                                                                    <Link
+                                                                        to="/mi-cuenta/direcciones"
+                                                                        className="mt-1 inline-flex text-[10px] font-black uppercase tracking-wider text-yellow-400"
+                                                                    >
+                                                                        Editar dirección
+                                                                    </Link>
+                                                                </div>
+                                                            )}
                                                         </div>
-
-                                                        <p className="text-sm font-black text-gray-200">
-                                                            {
-                                                                address.address_line1
-                                                            }
-                                                        </p>
-
-                                                        {address.address_line2 && (
-                                                            <p className="mt-1 text-sm text-gray-500">
-                                                                {
-                                                                    address.address_line2
-                                                                }
-                                                            </p>
-                                                        )}
-
-                                                        <p className="mt-4 text-sm text-gray-500">
-                                                            {
-                                                                address.city
-                                                            }
-                                                            ,{" "}
-                                                            {
-                                                                address.state
-                                                            }
-                                                        </p>
-
-                                                        <p className="text-sm text-gray-600">
-                                                            {
-                                                                address.country
-                                                            }
-                                                        </p>
-
-                                                        {address.postal_code && (
-                                                            <p className="mt-2 text-xs text-gray-600">
-                                                                Código postal:{" "}
-                                                                {
-                                                                    address.postal_code
-                                                                }
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                </label>
-                                            )
+                                                    </label>
+                                                );
+                                            }
                                         )}
                                     </div>
                                 ) : (
@@ -715,12 +886,41 @@ export const CheckoutPage = () => {
                                             opciones de envío.
                                         </p>
                                     </div>
+                                ) : !selectedAddressIsReady ? (
+                                    <div className="border border-orange-400/20 bg-[#101416] p-6">
+
+                                        <p className="text-sm font-medium text-orange-300">
+                                            Esta dirección fue
+                                            creada antes de la
+                                            integración de envíos.
+                                        </p>
+
+                                        <p className="mt-2 text-xs leading-5 text-gray-600">
+                                            Edita la dirección y
+                                            vuelve a seleccionar
+                                            Región y Comuna para
+                                            poder cotizar el envío.
+                                        </p>
+
+                                        <Link
+                                            to="/mi-cuenta/direcciones"
+                                            className="mt-4 inline-flex text-xs font-black uppercase tracking-wider text-yellow-400"
+                                        >
+                                            Actualizar dirección
+                                        </Link>
+                                    </div>
                                 ) : isShippingLoading ? (
                                     <div className="border border-white/10 bg-[#101416] p-6">
 
                                         <p className="text-sm text-gray-500">
-                                            Calculando opciones
+                                            Consultando tarifas
                                             de envío...
+                                        </p>
+
+                                        <p className="mt-2 text-xs text-gray-600">
+                                            Comparando servicios
+                                            disponibles para tu
+                                            dirección.
                                         </p>
                                     </div>
                                 ) : isShippingError ? (
@@ -775,14 +975,14 @@ export const CheckoutPage = () => {
                                                                     <div className="flex items-center gap-2">
 
                                                                         <Truck
-                                                                            size={
-                                                                                16
-                                                                            }
+                                                                            size={16}
                                                                             className="text-yellow-400"
                                                                         />
 
                                                                         <p className="text-[9px] font-black uppercase tracking-[0.15em] text-yellow-400">
-                                                                            Starken
+                                                                            {
+                                                                                option.provider
+                                                                            }
                                                                         </p>
                                                                     </div>
 
@@ -798,7 +998,7 @@ export const CheckoutPage = () => {
                                                                     <p className="text-lg font-black text-yellow-400">
                                                                         {formatCurrency(
                                                                             Number(
-                                                                                option.amount
+                                                                                option.price
                                                                             )
                                                                         )}
                                                                     </p>
@@ -811,25 +1011,18 @@ export const CheckoutPage = () => {
                                                                         }`}
                                                                     >
                                                                         <Check
-                                                                            size={
-                                                                                12
-                                                                            }
+                                                                            size={12}
                                                                         />
                                                                     </span>
                                                                 </div>
                                                             </div>
 
-                                                            {option.estimated_days && (
+                                                            {option.estimatedDays && (
                                                                 <p className="mt-4 text-xs text-gray-500">
-                                                                    Entrega
-                                                                    estimada:{" "}
-                                                                    {
-                                                                        option.estimated_days
-                                                                    }{" "}
-                                                                    {option.estimated_days ===
-                                                                    1
-                                                                        ? "día hábil"
-                                                                        : "días hábiles"}
+                                                                    Entrega estimada:{" "}
+                                                                    {formatEstimatedDelivery(
+                                                                        option.estimatedDays
+                                                                    )}
                                                                 </p>
                                                             )}
                                                         </div>
@@ -891,7 +1084,6 @@ export const CheckoutPage = () => {
                                                 }
                                                 className="flex gap-4 p-5"
                                             >
-                                                {/* Imagen */}
                                                 <div className="flex h-24 w-24 shrink-0 items-center justify-center bg-[#080B0D] p-2">
 
                                                     {item.image ? (
@@ -906,15 +1098,12 @@ export const CheckoutPage = () => {
                                                         />
                                                     ) : (
                                                         <Package
-                                                            size={
-                                                                24
-                                                            }
+                                                            size={24}
                                                             className="text-gray-700"
                                                         />
                                                     )}
                                                 </div>
 
-                                                {/* Información */}
                                                 <div className="min-w-0 flex-1">
 
                                                     <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-yellow-400">
@@ -979,10 +1168,6 @@ export const CheckoutPage = () => {
                                 Tu pedido
                             </h2>
 
-                            {/* ================================= */}
-                            {/* DETALLE */}
-                            {/* ================================= */}
-
                             <div className="mt-6 space-y-4">
 
                                 <div className="flex items-center justify-between text-sm">
@@ -1033,18 +1218,33 @@ export const CheckoutPage = () => {
                                 </div>
 
                                 {selectedShippingOption && (
-                                    <div className="flex items-start justify-between gap-4 text-xs">
+                                    <>
+                                        <div className="flex items-start justify-between gap-4 text-xs">
 
-                                        <span className="text-gray-600">
-                                            Servicio
-                                        </span>
+                                            <span className="text-gray-600">
+                                                Courier
+                                            </span>
 
-                                        <span className="text-right font-medium text-gray-500">
-                                            {
-                                                selectedShippingOption.service
-                                            }
-                                        </span>
-                                    </div>
+                                            <span className="text-right font-medium text-gray-500">
+                                                {
+                                                    selectedShippingOption.provider
+                                                }
+                                            </span>
+                                        </div>
+
+                                        <div className="flex items-start justify-between gap-4 text-xs">
+
+                                            <span className="text-gray-600">
+                                                Servicio
+                                            </span>
+
+                                            <span className="text-right font-medium text-gray-500">
+                                                {
+                                                    selectedShippingOption.service
+                                                }
+                                            </span>
+                                        </div>
+                                    </>
                                 )}
                             </div>
 
@@ -1092,6 +1292,7 @@ export const CheckoutPage = () => {
                                     paymentMutation.isPending ||
                                     addresses.length ===
                                         0 ||
+                                    !selectedAddressIsReady ||
                                     isShippingLoading ||
                                     !selectedShippingOption
                                 }
@@ -1107,9 +1308,10 @@ export const CheckoutPage = () => {
                             </button>
 
                             <p className="mt-4 text-center text-[10px] leading-5 text-gray-600">
-                                Los precios, el stock
-                                y el costo del envío se
-                                validarán antes de continuar.
+                                La tarifa de envío,
+                                los precios y el stock
+                                se validarán nuevamente
+                                antes de crear el pedido.
                                 Serás redirigido a Webpay
                                 de Transbank para realizar
                                 el pago.

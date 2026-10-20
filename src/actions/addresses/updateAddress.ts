@@ -9,6 +9,45 @@ interface UpdateAddressParams {
     data: AddressFormData;
 }
 
+// =====================================================
+// NORMALIZAR TELÉFONO
+// =====================================================
+
+const normalizePhone = (
+    phone: string
+) => {
+    const digits =
+        phone.replace(/\D/g, "");
+
+    return `+56${digits}`;
+};
+
+// =====================================================
+// NORMALIZAR RUT
+// =====================================================
+
+const normalizeRut = (
+    rut: string
+) => {
+    const cleanRut = rut
+        .replace(/\./g, "")
+        .replace(/-/g, "")
+        .replace(/\s/g, "")
+        .toUpperCase();
+
+    const body =
+        cleanRut.slice(0, -1);
+
+    const verifier =
+        cleanRut.slice(-1);
+
+    return `${body}-${verifier}`;
+};
+
+// =====================================================
+// ACTUALIZAR DIRECCIÓN
+// =====================================================
+
 export const updateAddress = async ({
     addressId,
     data,
@@ -19,6 +58,27 @@ export const updateAddress = async ({
     } = await supabase
         .from("addresses")
         .update({
+            // =========================================
+            // DESTINATARIO
+            // =========================================
+
+            recipient_name:
+                data.recipientName.trim(),
+
+            recipient_rut:
+                normalizeRut(
+                    data.recipientRut
+                ),
+
+            recipient_phone:
+                normalizePhone(
+                    data.recipientPhone
+                ),
+
+            // =========================================
+            // DIRECCIÓN
+            // =========================================
+
             address_line1:
                 data.addressLine1.trim(),
 
@@ -38,6 +98,16 @@ export const updateAddress = async ({
             postal_code:
                 data.postalCode?.trim() ||
                 null,
+
+            // =========================================
+            // CHILENVÍOS
+            // =========================================
+
+            shipping_region_code:
+                data.shippingRegionCode,
+
+            shipping_district_code:
+                data.shippingDistrictCode,
         })
         .eq(
             "id",
@@ -51,4 +121,4 @@ export const updateAddress = async ({
     }
 
     return address;
-};  
+};

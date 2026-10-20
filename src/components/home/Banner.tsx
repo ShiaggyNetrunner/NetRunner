@@ -12,7 +12,7 @@ export const Banner = () => {
             {/* Imagen de fondo */}
             <div
                 className="absolute inset-0 bg-cover bg-center opacity-40"
-                style={{ backgroundImage: "url(/public/img/banner.jpg)" }}
+                style={{ backgroundImage: "url(/img/banner.jpg)" }}
             />
 
             {/* Degradado para mejorar la legibilidad */}

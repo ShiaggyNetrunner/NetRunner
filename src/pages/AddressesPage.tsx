@@ -7,17 +7,21 @@ import {
     ArrowLeft,
     Check,
     Edit3,
+    IdCard,
     MapPin,
+    Phone,
     Plus,
     Save,
     Star,
     Trash2,
+    UserRound,
     X,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
 
 import {
+    Controller,
     useForm,
 } from "react-hook-form";
 
@@ -35,11 +39,19 @@ import toast from "react-hot-toast";
 import { useAuthStore } from "../store/auth.store";
 
 import { useCustomer } from "../hooks/customers/useCustomer";
+
 import { useAddresses } from "../hooks/addresses/useAddresses";
 
+import { useChilenviosRegions } from "../hooks/shipping/useChilenviosRegions";
+
+import { useChilenviosDistricts } from "../hooks/shipping/useChilenviosDistricts";
+
 import { createAddress } from "../actions/addresses/createAddress";
+
 import { updateAddress } from "../actions/addresses/updateAddress";
+
 import { deleteAddress } from "../actions/addresses/deleteAddress";
+
 import { setDefaultAddress } from "../actions/addresses/setDefaultAddress";
 
 import {
@@ -52,6 +64,78 @@ type Address = NonNullable<
         typeof useAddresses
     >["data"]
 >[number];
+
+// =====================================================
+// TELÉFONO PARA EL FORMULARIO
+// =====================================================
+
+const getPhoneForForm = (
+    phone?: string | null
+) => {
+    if (!phone) {
+        return "";
+    }
+
+    const digits =
+        phone.replace(/\D/g, "");
+
+    if (
+        digits.startsWith("56")
+    ) {
+        return digits.slice(2);
+    }
+
+    return digits;
+};
+
+// =====================================================
+// NORMALIZAR RUT
+// =====================================================
+
+const normalizeRut = (
+    rut?: string | null
+) => {
+    if (!rut) {
+        return "";
+    }
+
+    return rut
+        .replace(/\./g, "")
+        .replace(/-/g, "")
+        .replace(/\s/g, "")
+        .toUpperCase();
+};
+
+// =====================================================
+// FORMATEAR RUT
+// =====================================================
+
+const formatRut = (
+    rut?: string | null
+) => {
+    const cleanRut =
+        normalizeRut(rut);
+
+    if (
+        cleanRut.length < 2
+    ) {
+        return cleanRut;
+    }
+
+    const body =
+        cleanRut.slice(0, -1);
+
+    const verifier =
+        cleanRut.slice(-1);
+
+    const formattedBody =
+        body.replace(
+            /\B(?=(\d{3})+(?!\d))/g,
+            "."
+        );
+
+    return `${formattedBody}-${verifier}`;
+};
 
 export const AddressesPage = () => {
     const queryClient =
@@ -93,6 +177,19 @@ export const AddressesPage = () => {
     );
 
     // =====================================================
+    // REGIONES CHILENVÍOS
+    // =====================================================
+
+    const {
+        data: regions = [],
+        isLoading:
+            isRegionsLoading,
+        isError:
+            isRegionsError,
+    } =
+        useChilenviosRegions();
+
+    // =====================================================
     // ESTADO DEL FORMULARIO
     // =====================================================
 
@@ -115,56 +212,227 @@ export const AddressesPage = () => {
 
     const {
         register,
+        control,
         handleSubmit,
         reset,
+        setValue,
+        watch,
 
         formState: {
             errors,
         },
     } =
-        useForm<AddressFormData>(
-            {
-                resolver:
-                    zodResolver(
-                        addressSchema
-                    ),
+        useForm<AddressFormData>({
+            resolver:
+                zodResolver(
+                    addressSchema
+                ),
 
-                defaultValues: {
-                    addressLine1:
-                        "",
+            defaultValues: {
+                useCustomerData:
+                    true,
 
-                    addressLine2:
-                        "",
+                recipientName:
+                    "",
 
-                    city: "",
+                recipientRut:
+                    "",
 
-                    state: "",
+                recipientPhone:
+                    "",
 
-                    country:
-                        "Chile",
+                addressLine1:
+                    "",
 
-                    postalCode:
-                        "",
-                },
-            }
+                addressLine2:
+                    "",
+
+                city: "",
+
+                state: "",
+
+                country:
+                    "Chile",
+
+                postalCode:
+                    "",
+
+                shippingRegionCode:
+                    "",
+
+                shippingDistrictCode:
+                    0,
+            },
+        });
+
+    const useCustomerData =
+        watch(
+            "useCustomerData"
         );
+
+    const selectedRegionCode =
+        watch(
+            "shippingRegionCode"
+        );
+
+    // =====================================================
+    // COMUNAS / LOCALIDADES CHILENVÍOS
+    // =====================================================
+
+    const {
+        data: districts = [],
+        isLoading:
+            isDistrictsLoading,
+        isError:
+            isDistrictsError,
+    } =
+        useChilenviosDistricts(
+            selectedRegionCode ||
+                undefined
+        );
+
+    // =====================================================
+    // CUSTOMER COMPLETO PARA DESTINATARIO
+    // =====================================================
+
+    const customerHasRecipientData =
+        Boolean(
+            customer?.full_name &&
+            customer?.rut &&
+            customer?.phone
+        );
+
+    // =====================================================
+    // DATOS DEL CUSTOMER
+    // =====================================================
+
+    const getCustomerRecipient =
+        () => ({
+            recipientName:
+                customer?.full_name ??
+                "",
+
+            recipientRut:
+                customer?.rut ??
+                "",
+
+            recipientPhone:
+                getPhoneForForm(
+                    customer?.phone
+                ),
+        });
+
+    // =====================================================
+    // DIRECCIÓN USA DATOS DEL CUSTOMER
+    // =====================================================
+
+    const addressUsesCustomerData =
+        (
+            address: Address
+        ) => {
+            if (!customer) {
+                return false;
+            }
+
+            return (
+                (
+                    address.recipient_name ??
+                    ""
+                ).trim() ===
+                    (
+                        customer.full_name ??
+                        ""
+                    ).trim() &&
+                normalizeRut(
+                    address.recipient_rut
+                ) ===
+                    normalizeRut(
+                        customer.rut
+                    ) &&
+                getPhoneForForm(
+                    address.recipient_phone
+                ) ===
+                    getPhoneForForm(
+                        customer.phone
+                    )
+            );
+        };
 
     // =====================================================
     // CARGAR DIRECCIÓN AL EDITAR
     // =====================================================
 
     useEffect(() => {
-        if (!editingAddress) {
+        if (
+            !editingAddress ||
+            !customer
+        ) {
             return;
         }
 
+        const hasRecipientData =
+            Boolean(
+                editingAddress
+                    .recipient_name ||
+                editingAddress
+                    .recipient_rut ||
+                editingAddress
+                    .recipient_phone
+            );
+
+        const usesCustomer =
+            customerHasRecipientData &&
+            (
+                !hasRecipientData ||
+                addressUsesCustomerData(
+                    editingAddress
+                )
+            );
+
+        const customerRecipient =
+            getCustomerRecipient();
+
         reset({
+            useCustomerData:
+                usesCustomer,
+
+            recipientName:
+                hasRecipientData
+                    ? (
+                          editingAddress
+                              .recipient_name ??
+                          ""
+                      )
+                    : customerRecipient
+                          .recipientName,
+
+            recipientRut:
+                hasRecipientData
+                    ? (
+                          editingAddress
+                              .recipient_rut ??
+                          ""
+                      )
+                    : customerRecipient
+                          .recipientRut,
+
+            recipientPhone:
+                hasRecipientData
+                    ? getPhoneForForm(
+                          editingAddress
+                              .recipient_phone
+                      )
+                    : customerRecipient
+                          .recipientPhone,
+
             addressLine1:
-                editingAddress.address_line1 ??
+                editingAddress
+                    .address_line1 ??
                 "",
 
             addressLine2:
-                editingAddress.address_line2 ??
+                editingAddress
+                    .address_line2 ??
                 "",
 
             city:
@@ -176,16 +444,30 @@ export const AddressesPage = () => {
                 "",
 
             country:
-                editingAddress.country ??
+                editingAddress
+                    .country ??
                 "Chile",
 
             postalCode:
-                editingAddress.postal_code ??
+                editingAddress
+                    .postal_code ??
                 "",
+
+            shippingRegionCode:
+                editingAddress
+                    .shipping_region_code ??
+                "",
+
+            shippingDistrictCode:
+                editingAddress
+                    .shipping_district_code ??
+                0,
         });
     }, [
         editingAddress,
+        customer,
         reset,
+        customerHasRecipientData,
     ]);
 
     // =====================================================
@@ -342,11 +624,33 @@ export const AddressesPage = () => {
 
     const handleNewAddress =
         () => {
+            if (!customer) {
+                return;
+            }
+
             setEditingAddress(
                 null
             );
 
+            const customerRecipient =
+                getCustomerRecipient();
+
             reset({
+                useCustomerData:
+                    customerHasRecipientData,
+
+                recipientName:
+                    customerRecipient
+                        .recipientName,
+
+                recipientRut:
+                    customerRecipient
+                        .recipientRut,
+
+                recipientPhone:
+                    customerRecipient
+                        .recipientPhone,
+
                 addressLine1:
                     "",
 
@@ -362,6 +666,12 @@ export const AddressesPage = () => {
 
                 postalCode:
                     "",
+
+                shippingRegionCode:
+                    "",
+
+                shippingDistrictCode:
+                    0,
             });
 
             setIsFormOpen(
@@ -387,6 +697,153 @@ export const AddressesPage = () => {
         };
 
     // =====================================================
+    // USAR MIS DATOS
+    // =====================================================
+
+    const handleUseCustomerData =
+        (
+            checked: boolean
+        ) => {
+            if (!checked) {
+                return;
+            }
+
+            if (
+                !customer ||
+                !customerHasRecipientData
+            ) {
+                setValue(
+                    "useCustomerData",
+                    false
+                );
+
+                toast.error(
+                    "Completa primero tu nombre, RUT y teléfono en Mi Perfil."
+                );
+
+                return;
+            }
+
+            const customerRecipient =
+                getCustomerRecipient();
+
+            setValue(
+                "recipientName",
+                customerRecipient
+                    .recipientName,
+                {
+                    shouldValidate:
+                        true,
+                    shouldDirty:
+                        true,
+                }
+            );
+
+            setValue(
+                "recipientRut",
+                customerRecipient
+                    .recipientRut,
+                {
+                    shouldValidate:
+                        true,
+                    shouldDirty:
+                        true,
+                }
+            );
+
+            setValue(
+                "recipientPhone",
+                customerRecipient
+                    .recipientPhone,
+                {
+                    shouldValidate:
+                        true,
+                    shouldDirty:
+                        true,
+                }
+            );
+        };
+
+    // =====================================================
+    // CAMBIAR REGIÓN
+    // =====================================================
+
+    const handleRegionChange =
+        (
+            codeRegion: string
+        ) => {
+            const region =
+                regions.find(
+                    (item) =>
+                        item.codeRegion ===
+                        codeRegion
+                );
+
+            setValue(
+                "state",
+                region?.name ?? "",
+                {
+                    shouldValidate:
+                        true,
+                    shouldDirty:
+                        true,
+                }
+            );
+
+            // Al cambiar región,
+            // eliminamos la comuna anterior.
+
+            setValue(
+                "shippingDistrictCode",
+                0,
+                {
+                    shouldValidate:
+                        true,
+                    shouldDirty:
+                        true,
+                }
+            );
+
+            setValue(
+                "city",
+                "",
+                {
+                    shouldValidate:
+                        true,
+                    shouldDirty:
+                        true,
+                }
+            );
+        };
+
+    // =====================================================
+    // CAMBIAR COMUNA / LOCALIDAD
+    // =====================================================
+
+    const handleDistrictChange =
+        (
+            districtCode: number
+        ) => {
+            const district =
+                districts.find(
+                    (item) =>
+                        item.code ===
+                        districtCode
+                );
+
+            setValue(
+                "city",
+                district?.name ?? "",
+                {
+                    shouldValidate:
+                        true,
+                    shouldDirty:
+                        true,
+                }
+            );
+        };
+
+    // =====================================================
     // CERRAR FORMULARIO
     // =====================================================
 
@@ -401,6 +858,18 @@ export const AddressesPage = () => {
             );
 
             reset({
+                useCustomerData:
+                    true,
+
+                recipientName:
+                    "",
+
+                recipientRut:
+                    "",
+
+                recipientPhone:
+                    "",
+
                 addressLine1:
                     "",
 
@@ -416,6 +885,12 @@ export const AddressesPage = () => {
 
                 postalCode:
                     "",
+
+                shippingRegionCode:
+                    "",
+
+                shippingDistrictCode:
+                    0,
             });
         };
 
@@ -586,10 +1061,9 @@ export const AddressesPage = () => {
                         </h1>
 
                         <p className="mt-4 max-w-2xl text-sm leading-7 text-gray-400 sm:text-base">
-                            Administra las
-                            direcciones que
-                            utilizarás para recibir
-                            tus pedidos.
+                            Administra las direcciones y
+                            los destinatarios que utilizarás
+                            para recibir tus pedidos.
                         </p>
                     </div>
 
@@ -653,7 +1127,243 @@ export const AddressesPage = () => {
                             className="grid gap-5 md:grid-cols-2"
                         >
 
+                            {/* Valores visibles en selects */}
+                            <input
+                                type="hidden"
+                                {...register(
+                                    "state"
+                                )}
+                            />
+
+                            <input
+                                type="hidden"
+                                {...register(
+                                    "city"
+                                )}
+                            />
+
+                            {/* ================================= */}
+                            {/* DESTINATARIO */}
+                            {/* ================================= */}
+
+                            <div className="border-b border-white/10 pb-6 md:col-span-2">
+
+                                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+                                    <div>
+                                        <p className="text-xs font-black uppercase tracking-[0.15em] text-yellow-400">
+                                            Destinatario
+                                        </p>
+
+                                        <p className="mt-1 text-sm text-gray-500">
+                                            Persona que recibirá el pedido.
+                                        </p>
+                                    </div>
+
+                                    <label className="flex cursor-pointer items-center gap-3">
+
+                                        <input
+                                            type="checkbox"
+                                            {...register(
+                                                "useCustomerData",
+                                                {
+                                                    onChange:
+                                                        (
+                                                            event
+                                                        ) => {
+                                                            handleUseCustomerData(
+                                                                event.target
+                                                                    .checked
+                                                            );
+                                                        },
+                                                }
+                                            )}
+                                            className="h-4 w-4 accent-yellow-400"
+                                        />
+
+                                        <span className="text-xs font-bold uppercase tracking-wider text-gray-300">
+                                            Usar mis datos
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            {/* Nombre */}
+
+                            <div className="md:col-span-2">
+
+                                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400">
+                                    Nombre del destinatario
+                                </label>
+
+                                <div
+                                    className={`flex items-center gap-3 border bg-[#080B0D] px-4 transition-colors focus-within:border-yellow-400 ${
+                                        errors.recipientName
+                                            ? "border-red-400/70"
+                                            : "border-white/10"
+                                    }`}
+                                >
+                                    <UserRound
+                                        size={18}
+                                        className="shrink-0 text-gray-500"
+                                    />
+
+                                    <input
+                                        {...register(
+                                            "recipientName"
+                                        )}
+                                        readOnly={
+                                            useCustomerData
+                                        }
+                                        placeholder="Nombre completo"
+                                        autoComplete="name"
+                                        className="h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-gray-600 read-only:cursor-not-allowed read-only:text-gray-500"
+                                    />
+                                </div>
+
+                                {errors.recipientName && (
+                                    <p className="mt-2 text-xs text-red-400">
+                                        {
+                                            errors
+                                                .recipientName
+                                                .message
+                                        }
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* RUT */}
+
+                            <div>
+                                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400">
+                                    RUT del destinatario
+                                </label>
+
+                                <div
+                                    className={`flex items-center gap-3 border bg-[#080B0D] px-4 transition-colors focus-within:border-yellow-400 ${
+                                        errors.recipientRut
+                                            ? "border-red-400/70"
+                                            : "border-white/10"
+                                    }`}
+                                >
+                                    <IdCard
+                                        size={18}
+                                        className="shrink-0 text-gray-500"
+                                    />
+
+                                    <input
+                                        {...register(
+                                            "recipientRut"
+                                        )}
+                                        readOnly={
+                                            useCustomerData
+                                        }
+                                        placeholder="12.345.678-5"
+                                        maxLength={12}
+                                        className="h-12 w-full bg-transparent text-sm uppercase text-white outline-none placeholder:text-gray-600 read-only:cursor-not-allowed read-only:text-gray-500"
+                                    />
+                                </div>
+
+                                {errors.recipientRut && (
+                                    <p className="mt-2 text-xs text-red-400">
+                                        {
+                                            errors
+                                                .recipientRut
+                                                .message
+                                        }
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Teléfono */}
+
+                            <div>
+                                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400">
+                                    Teléfono del destinatario
+                                </label>
+
+                                <div
+                                    className={`flex items-center border bg-[#080B0D] transition-colors focus-within:border-yellow-400 ${
+                                        errors.recipientPhone
+                                            ? "border-red-400/70"
+                                            : "border-white/10"
+                                    }`}
+                                >
+                                    <div className="flex h-12 shrink-0 items-center gap-3 px-4">
+
+                                        <Phone
+                                            size={18}
+                                            className="text-gray-500"
+                                        />
+
+                                        <span className="text-sm font-bold text-gray-300">
+                                            +56
+                                        </span>
+                                    </div>
+
+                                    <div className="h-6 w-px shrink-0 bg-white/10" />
+
+                                    <input
+                                        type="tel"
+                                        inputMode="numeric"
+                                        maxLength={9}
+                                        {...register(
+                                            "recipientPhone",
+                                            {
+                                                onChange:
+                                                    (
+                                                        event
+                                                    ) => {
+                                                        event.target.value =
+                                                            event.target.value
+                                                                .replace(
+                                                                    /\D/g,
+                                                                    ""
+                                                                )
+                                                                .slice(
+                                                                    0,
+                                                                    9
+                                                                );
+                                                    },
+                                            }
+                                        )}
+                                        readOnly={
+                                            useCustomerData
+                                        }
+                                        placeholder="912345678"
+                                        autoComplete="tel-national"
+                                        className="h-12 w-full bg-transparent px-4 text-sm text-white outline-none placeholder:text-gray-600 read-only:cursor-not-allowed read-only:text-gray-500"
+                                    />
+                                </div>
+
+                                {errors.recipientPhone && (
+                                    <p className="mt-2 text-xs text-red-400">
+                                        {
+                                            errors
+                                                .recipientPhone
+                                                .message
+                                        }
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* ================================= */}
+                            {/* DIRECCIÓN */}
+                            {/* ================================= */}
+
+                            <div className="mt-3 border-b border-white/10 pb-4 md:col-span-2">
+
+                                <p className="text-xs font-black uppercase tracking-[0.15em] text-yellow-400">
+                                    Dirección de despacho
+                                </p>
+
+                                <p className="mt-1 text-sm text-gray-500">
+                                    Lugar donde se entregará el pedido.
+                                </p>
+                            </div>
+
                             {/* Dirección */}
+
                             <div className="md:col-span-2">
 
                                 <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400">
@@ -684,12 +1394,12 @@ export const AddressesPage = () => {
                             </div>
 
                             {/* Complemento */}
+
                             <div className="md:col-span-2">
 
                                 <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400">
-                                    Departamento /
-                                    Casa / Información
-                                    adicional
+                                    Departamento / Casa /
+                                    Información adicional
                                 </label>
 
                                 <input
@@ -701,66 +1411,207 @@ export const AddressesPage = () => {
                                 />
                             </div>
 
-                            {/* Ciudad */}
+                            {/* ================================= */}
+                            {/* REGIÓN */}
+                            {/* ================================= */}
+
                             <div>
-                                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400">
-                                    Comuna / Ciudad
-                                </label>
 
-                                <input
-                                    {...register(
-                                        "city"
-                                    )}
-                                    placeholder="Concepción"
-                                    className={`h-12 w-full border bg-[#080B0D] px-4 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus:border-yellow-400 ${
-                                        errors.city
-                                            ? "border-red-400/70"
-                                            : "border-white/10"
-                                    }`}
-                                />
-
-                                {errors.city && (
-                                    <p className="mt-2 text-xs text-red-400">
-                                        {
-                                            errors
-                                                .city
-                                                .message
-                                        }
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* Región */}
-                            <div>
                                 <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400">
                                     Región
                                 </label>
 
-                                <input
-                                    {...register(
-                                        "state"
+                                <Controller
+                                    name="shippingRegionCode"
+                                    control={
+                                        control
+                                    }
+                                    render={({
+                                        field,
+                                    }) => (
+                                        <select
+                                            value={
+                                                field.value ??
+                                                ""
+                                            }
+                                            onChange={(
+                                                event
+                                            ) => {
+                                                const code =
+                                                    event
+                                                        .target
+                                                        .value;
+
+                                                field.onChange(
+                                                    code
+                                                );
+
+                                                handleRegionChange(
+                                                    code
+                                                );
+                                            }}
+                                            disabled={
+                                                isRegionsLoading
+                                            }
+                                            className={`h-12 w-full border bg-[#080B0D] px-4 text-sm text-white outline-none transition-colors focus:border-yellow-400 disabled:cursor-not-allowed disabled:text-gray-600 ${
+                                                errors.shippingRegionCode
+                                                    ? "border-red-400/70"
+                                                    : "border-white/10"
+                                            }`}
+                                        >
+                                            <option
+                                                value=""
+                                            >
+                                                {isRegionsLoading
+                                                    ? "Cargando regiones..."
+                                                    : "Selecciona una región"}
+                                            </option>
+
+                                            {regions.map(
+                                                (
+                                                    region
+                                                ) => (
+                                                    <option
+                                                        key={
+                                                            region.codeRegion
+                                                        }
+                                                        value={
+                                                            region.codeRegion
+                                                        }
+                                                    >
+                                                        {
+                                                            region.name
+                                                        }
+                                                    </option>
+                                                )
+                                            )}
+                                        </select>
                                     )}
-                                    placeholder="Biobío"
-                                    className={`h-12 w-full border bg-[#080B0D] px-4 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus:border-yellow-400 ${
-                                        errors.state
-                                            ? "border-red-400/70"
-                                            : "border-white/10"
-                                    }`}
                                 />
 
-                                {errors.state && (
+                                {errors.shippingRegionCode && (
                                     <p className="mt-2 text-xs text-red-400">
                                         {
                                             errors
-                                                .state
+                                                .shippingRegionCode
                                                 .message
                                         }
+                                    </p>
+                                )}
+
+                                {isRegionsError && (
+                                    <p className="mt-2 text-xs text-red-400">
+                                        No pudimos cargar las regiones desde Chilenvíos.
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* ================================= */}
+                            {/* COMUNA / LOCALIDAD */}
+                            {/* ================================= */}
+
+                            <div>
+
+                                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400">
+                                    Comuna / Localidad
+                                </label>
+
+                                <Controller
+                                    name="shippingDistrictCode"
+                                    control={
+                                        control
+                                    }
+                                    render={({
+                                        field,
+                                    }) => (
+                                        <select
+                                            value={
+                                                field.value ??
+                                                0
+                                            }
+                                            onChange={(
+                                                event
+                                            ) => {
+                                                const code =
+                                                    Number(
+                                                        event
+                                                            .target
+                                                            .value
+                                                    );
+
+                                                field.onChange(
+                                                    code
+                                                );
+
+                                                handleDistrictChange(
+                                                    code
+                                                );
+                                            }}
+                                            disabled={
+                                                !selectedRegionCode ||
+                                                isDistrictsLoading
+                                            }
+                                            className={`h-12 w-full border bg-[#080B0D] px-4 text-sm text-white outline-none transition-colors focus:border-yellow-400 disabled:cursor-not-allowed disabled:text-gray-600 ${
+                                                errors.shippingDistrictCode
+                                                    ? "border-red-400/70"
+                                                    : "border-white/10"
+                                            }`}
+                                        >
+                                            <option
+                                                value={
+                                                    0
+                                                }
+                                            >
+                                                {!selectedRegionCode
+                                                    ? "Selecciona primero una región"
+                                                    : isDistrictsLoading
+                                                      ? "Cargando comunas..."
+                                                      : "Selecciona una comuna o localidad"}
+                                            </option>
+
+                                            {districts.map(
+                                                (
+                                                    district
+                                                ) => (
+                                                    <option
+                                                        key={
+                                                            district.code
+                                                        }
+                                                        value={
+                                                            district.code
+                                                        }
+                                                    >
+                                                        {
+                                                            district.name
+                                                        }
+                                                    </option>
+                                                )
+                                            )}
+                                        </select>
+                                    )}
+                                />
+
+                                {errors.shippingDistrictCode && (
+                                    <p className="mt-2 text-xs text-red-400">
+                                        {
+                                            errors
+                                                .shippingDistrictCode
+                                                .message
+                                        }
+                                    </p>
+                                )}
+
+                                {isDistrictsError && (
+                                    <p className="mt-2 text-xs text-red-400">
+                                        No pudimos cargar las comunas de esta región.
                                     </p>
                                 )}
                             </div>
 
                             {/* País */}
-                            <div>
+
+                            <div className="md:col-span-2">
+
                                 <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400">
                                     País
                                 </label>
@@ -769,26 +1620,15 @@ export const AddressesPage = () => {
                                     {...register(
                                         "country"
                                     )}
-                                    className={`h-12 w-full border bg-[#080B0D] px-4 text-sm text-white outline-none transition-colors focus:border-yellow-400 ${
-                                        errors.country
-                                            ? "border-red-400/70"
-                                            : "border-white/10"
-                                    }`}
+                                    readOnly
+                                    className="h-12 w-full cursor-not-allowed border border-white/10 bg-[#080B0D]/60 px-4 text-sm text-gray-500 outline-none"
                                 />
-
-                                {errors.country && (
-                                    <p className="mt-2 text-xs text-red-400">
-                                        {
-                                            errors
-                                                .country
-                                                .message
-                                        }
-                                    </p>
-                                )}
                             </div>
 
                             {/* Código postal */}
-                            <div>
+
+                            <div className="md:col-span-2">
+
                                 <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400">
                                     Código postal
                                 </label>
@@ -803,12 +1643,14 @@ export const AddressesPage = () => {
                             </div>
 
                             {/* Guardar */}
+
                             <div className="flex justify-end border-t border-white/10 pt-6 md:col-span-2">
 
                                 <button
                                     type="submit"
                                     disabled={
-                                        isPending
+                                        isPending ||
+                                        isRegionsLoading
                                     }
                                     className="flex w-full items-center justify-center gap-2 bg-yellow-400 px-6 py-3.5 text-xs font-black uppercase tracking-wider text-black transition-colors hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                                 >
@@ -849,32 +1691,61 @@ export const AddressesPage = () => {
                                     }`}
                                 >
 
-                                    {/* Predeterminada */}
                                     {address.is_default && (
                                         <div className="absolute right-4 top-4 flex items-center gap-1.5 border border-yellow-400/20 bg-yellow-400/5 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-yellow-400">
 
                                             <Star
-                                                size={
-                                                    11
-                                                }
+                                                size={11}
                                             />
 
                                             Predeterminada
                                         </div>
                                     )}
 
-                                    {/* Icono */}
                                     <div className="mb-5 flex h-11 w-11 items-center justify-center border border-yellow-400/20 bg-[#080B0D]">
 
                                         <MapPin
-                                            size={
-                                                21
-                                            }
+                                            size={21}
                                             className="text-yellow-400"
                                         />
                                     </div>
 
+                                    {/* Destinatario */}
+
+                                    {address.recipient_name && (
+                                        <div className="mb-5 border-b border-white/10 pb-5">
+
+                                            <p className="text-[10px] font-black uppercase tracking-[0.15em] text-gray-600">
+                                                Destinatario
+                                            </p>
+
+                                            <p className="mt-2 text-sm font-bold text-gray-200">
+                                                {
+                                                    address.recipient_name
+                                                }
+                                            </p>
+
+                                            {address.recipient_rut && (
+                                                <p className="mt-1 text-xs text-gray-500">
+                                                    RUT:{" "}
+                                                    {formatRut(
+                                                        address.recipient_rut
+                                                    )}
+                                                </p>
+                                            )}
+
+                                            {address.recipient_phone && (
+                                                <p className="mt-1 text-xs text-gray-500">
+                                                    {
+                                                        address.recipient_phone
+                                                    }
+                                                </p>
+                                            )}
+                                        </div>
+                                    )}
+
                                     {/* Dirección */}
+
                                     <h2 className="pr-28 text-base font-black">
                                         {
                                             address.address_line1
@@ -907,15 +1778,13 @@ export const AddressesPage = () => {
 
                                     {address.postal_code && (
                                         <p className="mt-1 text-xs text-gray-600">
-                                            Código
-                                            postal:{" "}
+                                            Código postal:{" "}
                                             {
                                                 address.postal_code
                                             }
                                         </p>
                                     )}
 
-                                    {/* Predeterminada */}
                                     {!address.is_default && (
                                         <button
                                             type="button"
@@ -930,16 +1799,13 @@ export const AddressesPage = () => {
                                             className="mt-6 flex w-full items-center justify-center gap-2 border border-yellow-400/20 bg-yellow-400/5 px-4 py-3 text-[10px] font-black uppercase tracking-wider text-yellow-400 transition-colors hover:border-yellow-400/50 hover:bg-yellow-400/10 disabled:cursor-not-allowed disabled:opacity-40"
                                         >
                                             <Check
-                                                size={
-                                                    14
-                                                }
+                                                size={14}
                                             />
 
                                             Usar como predeterminada
                                         </button>
                                     )}
 
-                                    {/* Acciones */}
                                     <div className="mt-4 flex gap-3 border-t border-white/10 pt-5">
 
                                         <button
@@ -952,9 +1818,7 @@ export const AddressesPage = () => {
                                             className="flex flex-1 items-center justify-center gap-2 border border-white/10 px-4 py-3 text-xs font-bold uppercase tracking-wider text-gray-300 transition-colors hover:border-yellow-400/40 hover:text-yellow-400"
                                         >
                                             <Edit3
-                                                size={
-                                                    15
-                                                }
+                                                size={15}
                                             />
 
                                             Editar
@@ -974,9 +1838,7 @@ export const AddressesPage = () => {
                                             className="flex h-11 w-11 items-center justify-center border border-white/10 text-gray-500 transition-colors hover:border-red-400/40 hover:text-red-400 disabled:opacity-40"
                                         >
                                             <Trash2
-                                                size={
-                                                    16
-                                                }
+                                                size={16}
                                             />
                                         </button>
                                     </div>

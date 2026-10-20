@@ -12,6 +12,7 @@ export const getCustomer = async (
             id,
             user_id,
             full_name,
+            rut,
             phone,
             email,
             created_at

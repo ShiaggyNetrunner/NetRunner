@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 import {
     ArrowLeft,
+    IdCard,
     Mail,
     Phone,
     Save,
@@ -31,6 +32,82 @@ import {
     profileSchema,
     type ProfileFormData,
 } from "../schemas/profile.schema";
+
+// =====================================================
+// TELÉFONO PARA MOSTRAR EN EL FORMULARIO
+// =====================================================
+
+const getPhoneForForm = (
+    phone?: string | null
+) => {
+    if (!phone) {
+        return "";
+    }
+
+    const digits =
+        phone.replace(/\D/g, "");
+
+    if (
+        digits.startsWith("56")
+    ) {
+        return digits.slice(2);
+    }
+
+    return digits;
+};
+
+// =====================================================
+// NORMALIZAR RUT PARA COMPARAR
+// =====================================================
+
+const normalizeRut = (
+    rut?: string | null
+) => {
+    if (!rut) {
+        return "";
+    }
+
+    return rut
+        .replace(/\./g, "")
+        .replace(/-/g, "")
+        .replace(/\s/g, "")
+        .toUpperCase();
+};
+
+// =====================================================
+// FORMATEAR RUT PARA MOSTRAR
+// =====================================================
+
+const formatRut = (
+    rut?: string | null
+) => {
+    if (!rut) {
+        return "";
+    }
+
+    const cleanRut =
+        normalizeRut(rut);
+
+    if (
+        cleanRut.length < 2
+    ) {
+        return cleanRut;
+    }
+
+    const body =
+        cleanRut.slice(0, -1);
+
+    const verifier =
+        cleanRut.slice(-1);
+
+    const formattedBody =
+        body.replace(
+            /\B(?=(\d{3})+(?!\d))/g,
+            "."
+        );
+
+    return `${formattedBody}-${verifier}`;
+};
 
 export const ProfilePage = () => {
     const queryClient =
@@ -77,6 +154,7 @@ export const ProfilePage = () => {
 
         defaultValues: {
             fullName: "",
+            rut: "",
             phone: "",
         },
     });
@@ -87,6 +165,9 @@ export const ProfilePage = () => {
 
     const currentFullName =
         watch("fullName");
+
+    const currentRut =
+        watch("rut");
 
     const currentPhone =
         watch("phone");
@@ -101,11 +182,16 @@ export const ProfilePage = () => {
                 customer?.full_name ??
                 ""
             ).trim() ||
+        normalizeRut(
+            currentRut
+        ) !==
+            normalizeRut(
+                customer?.rut
+            ) ||
         currentPhone.trim() !==
-            (
-                customer?.phone ??
-                ""
-            ).trim();
+            getPhoneForForm(
+                customer?.phone
+            );
 
     // =====================================================
     // CARGAR DATOS DEL CUSTOMER
@@ -121,9 +207,14 @@ export const ProfilePage = () => {
                 customer.full_name ??
                 "",
 
-            phone:
-                customer.phone ??
+            rut:
+                customer.rut ??
                 "",
+
+            phone:
+                getPhoneForForm(
+                    customer.phone
+                ),
         });
     }, [
         customer,
@@ -142,16 +233,19 @@ export const ProfilePage = () => {
             onSuccess: async (
                 updatedCustomer
             ) => {
-                // Convertimos los nuevos datos
-                // en la nueva base del formulario.
                 reset({
                     fullName:
                         updatedCustomer.full_name ??
                         "",
 
-                    phone:
-                        updatedCustomer.phone ??
+                    rut:
+                        updatedCustomer.rut ??
                         "",
+
+                    phone:
+                        getPhoneForForm(
+                            updatedCustomer.phone
+                        ),
                 });
 
                 await queryClient.invalidateQueries(
@@ -328,6 +422,14 @@ export const ProfilePage = () => {
                             {customer.email}
                         </p>
 
+                        {customer.rut && (
+                            <p className="mt-2 text-sm text-gray-500">
+                                {formatRut(
+                                    customer.rut
+                                )}
+                            </p>
+                        )}
+
                         {customer.phone && (
                             <p className="mt-2 text-sm text-gray-500">
                                 {
@@ -412,6 +514,54 @@ export const ProfilePage = () => {
                             </div>
 
                             {/* ================================= */}
+                            {/* RUT */}
+                            {/* ================================= */}
+
+                            <div>
+                                <label
+                                    htmlFor="rut"
+                                    className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400"
+                                >
+                                    RUT
+                                </label>
+
+                                <div
+                                    className={`flex items-center gap-3 border bg-[#080B0D] px-4 transition-colors focus-within:border-yellow-400 ${
+                                        errors.rut
+                                            ? "border-red-400/70"
+                                            : "border-white/10"
+                                    }`}
+                                >
+                                    <IdCard
+                                        size={18}
+                                        className="shrink-0 text-gray-500"
+                                    />
+
+                                    <input
+                                        id="rut"
+                                        type="text"
+                                        {...register(
+                                            "rut"
+                                        )}
+                                        placeholder="12.345.678-5"
+                                        maxLength={12}
+                                        autoComplete="off"
+                                        className="h-12 w-full bg-transparent text-sm uppercase text-white outline-none placeholder:text-gray-600"
+                                    />
+                                </div>
+
+                                {errors.rut && (
+                                    <p className="mt-2 text-xs font-medium text-red-400">
+                                        {
+                                            errors
+                                                .rut
+                                                .message
+                                        }
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* ================================= */}
                             {/* TELÉFONO */}
                             {/* ================================= */}
 
@@ -424,26 +574,53 @@ export const ProfilePage = () => {
                                 </label>
 
                                 <div
-                                    className={`flex items-center gap-3 border bg-[#080B0D] px-4 transition-colors focus-within:border-yellow-400 ${
+                                    className={`flex items-center border bg-[#080B0D] transition-colors focus-within:border-yellow-400 ${
                                         errors.phone
                                             ? "border-red-400/70"
                                             : "border-white/10"
                                     }`}
                                 >
-                                    <Phone
-                                        size={18}
-                                        className="shrink-0 text-gray-500"
-                                    />
+                                    <div className="flex h-12 shrink-0 items-center gap-3 px-4">
+                                        <Phone
+                                            size={18}
+                                            className="text-gray-500"
+                                        />
+
+                                        <span className="text-sm font-bold text-gray-300">
+                                            +56
+                                        </span>
+                                    </div>
+
+                                    <div className="h-6 w-px shrink-0 bg-white/10" />
 
                                     <input
                                         id="phone"
                                         type="tel"
+                                        inputMode="numeric"
+                                        maxLength={9}
                                         {...register(
-                                            "phone"
+                                            "phone",
+                                            {
+                                                onChange:
+                                                    (
+                                                        event
+                                                    ) => {
+                                                        event.target.value =
+                                                            event.target.value
+                                                                .replace(
+                                                                    /\D/g,
+                                                                    ""
+                                                                )
+                                                                .slice(
+                                                                    0,
+                                                                    9
+                                                                );
+                                                    },
+                                            }
                                         )}
-                                        placeholder="+56 9 1234 5678"
-                                        autoComplete="tel"
-                                        className="h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-gray-600"
+                                        placeholder="912345678"
+                                        autoComplete="tel-national"
+                                        className="h-12 w-full bg-transparent px-4 text-sm text-white outline-none placeholder:text-gray-600"
                                     />
                                 </div>
 
@@ -456,6 +633,10 @@ export const ProfilePage = () => {
                                         }
                                     </p>
                                 )}
+
+                                <p className="mt-2 text-xs text-gray-600">
+                                    Ingresa los 9 dígitos de tu celular.
+                                </p>
                             </div>
 
                             {/* ================================= */}
@@ -502,7 +683,6 @@ export const ProfilePage = () => {
 
                             <div className="flex items-center justify-between gap-4 border-t border-white/10 pt-6">
 
-                                {/* Estado de cambios */}
                                 <div>
                                     {hasChanges && (
                                         <p className="text-xs text-gray-500">

@@ -9,6 +9,45 @@ interface CreateAddressParams {
     data: AddressFormData;
 }
 
+// =====================================================
+// NORMALIZAR TELÉFONO
+// =====================================================
+
+const normalizePhone = (
+    phone: string
+) => {
+    const digits =
+        phone.replace(/\D/g, "");
+
+    return `+56${digits}`;
+};
+
+// =====================================================
+// NORMALIZAR RUT
+// =====================================================
+
+const normalizeRut = (
+    rut: string
+) => {
+    const cleanRut = rut
+        .replace(/\./g, "")
+        .replace(/-/g, "")
+        .replace(/\s/g, "")
+        .toUpperCase();
+
+    const body =
+        cleanRut.slice(0, -1);
+
+    const verifier =
+        cleanRut.slice(-1);
+
+    return `${body}-${verifier}`;
+};
+
+// =====================================================
+// CREAR DIRECCIÓN
+// =====================================================
+
 export const createAddress = async ({
     customerId,
     data,
@@ -21,6 +60,27 @@ export const createAddress = async ({
         .insert({
             customer_id:
                 customerId,
+
+            // =========================================
+            // DESTINATARIO
+            // =========================================
+
+            recipient_name:
+                data.recipientName.trim(),
+
+            recipient_rut:
+                normalizeRut(
+                    data.recipientRut
+                ),
+
+            recipient_phone:
+                normalizePhone(
+                    data.recipientPhone
+                ),
+
+            // =========================================
+            // DIRECCIÓN
+            // =========================================
 
             address_line1:
                 data.addressLine1.trim(),
@@ -41,6 +101,16 @@ export const createAddress = async ({
             postal_code:
                 data.postalCode?.trim() ||
                 null,
+
+            // =========================================
+            // CHILENVÍOS
+            // =========================================
+
+            shipping_region_code:
+                data.shippingRegionCode,
+
+            shipping_district_code:
+                data.shippingDistrictCode,
         })
         .select()
         .single();

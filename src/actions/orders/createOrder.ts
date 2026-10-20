@@ -15,6 +15,10 @@ interface CreateOrderParams {
     items: CheckoutItem[];
 }
 
+interface CreateOrderResponse {
+    orderId: string;
+}
+
 export const createOrder = async ({
     addressId,
     shippingOptionId,
@@ -34,29 +38,30 @@ export const createOrder = async ({
     const {
         data,
         error,
-    } = await supabase.rpc(
-        "create_order_from_cart",
-        {
-            p_address_id:
-                addressId,
-
-            p_items:
-                rpcItems,
-
-            p_shipping_option_id:
-                shippingOptionId,
-        }
-    );
+    } =
+        await supabase.functions.invoke<CreateOrderResponse>(
+            "create-order",
+            {
+                body: {
+                    addressId,
+                    shippingOptionId,
+                    items:
+                        rpcItems,
+                },
+            }
+        );
 
     if (error) {
         throw error;
     }
 
-    if (!data) {
+    if (
+        !data?.orderId
+    ) {
         throw new Error(
             "No se pudo obtener el ID del pedido."
         );
     }
 
-    return data;
+    return data.orderId;
 };

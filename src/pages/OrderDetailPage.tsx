@@ -4,10 +4,13 @@ import {
     CalendarDays,
     Clock3,
     CreditCard,
+    IdCard,
     MapPin,
     Package,
+    Phone,
     ReceiptText,
     Truck,
+    UserRound,
 } from "lucide-react";
 
 import {
@@ -19,6 +22,44 @@ import { useAuthStore } from "../store/auth.store";
 
 import { useCustomer } from "../hooks/customers/useCustomer";
 import { useOrder } from "../hooks/orders/useOrder";
+
+// =====================================================
+// FORMATEAR RUT
+// =====================================================
+
+const formatRut = (
+    rut?: string | null
+) => {
+    if (!rut) {
+        return "";
+    }
+
+    const cleanRut = rut
+        .replace(/\./g, "")
+        .replace(/-/g, "")
+        .replace(/\s/g, "")
+        .toUpperCase();
+
+    if (
+        cleanRut.length < 2
+    ) {
+        return cleanRut;
+    }
+
+    const body =
+        cleanRut.slice(0, -1);
+
+    const verifier =
+        cleanRut.slice(-1);
+
+    const formattedBody =
+        body.replace(
+            /\B(?=(\d{3})+(?!\d))/g,
+            "."
+        );
+
+    return `${formattedBody}-${verifier}`;
+};
 
 export const OrderDetailPage = () => {
     const {
@@ -83,7 +124,8 @@ export const OrderDetailPage = () => {
                 currency:
                     "CLP",
 
-                maximumFractionDigits: 0,
+                maximumFractionDigits:
+                    0,
             }
         );
     };
@@ -340,6 +382,55 @@ export const OrderDetailPage = () => {
         order.payment;
 
     // =====================================================
+    // SNAPSHOT DEL DESPACHO
+    // =====================================================
+
+    const hasShippingSnapshot =
+        Boolean(
+            order.shipping_address_line1
+        );
+
+    const shippingAddressLine1 =
+        hasShippingSnapshot
+            ? order.shipping_address_line1
+            : order.address
+                  ?.address_line1 ??
+              null;
+
+    const shippingAddressLine2 =
+        hasShippingSnapshot
+            ? order.shipping_address_line2
+            : order.address
+                  ?.address_line2 ??
+              null;
+
+    const shippingCity =
+        hasShippingSnapshot
+            ? order.shipping_city
+            : order.address?.city ??
+              null;
+
+    const shippingState =
+        hasShippingSnapshot
+            ? order.shipping_state
+            : order.address?.state ??
+              null;
+
+    const shippingCountry =
+        hasShippingSnapshot
+            ? order.shipping_country
+            : order.address
+                  ?.country ??
+              null;
+
+    const shippingPostalCode =
+        hasShippingSnapshot
+            ? order.shipping_postal_code
+            : order.address
+                  ?.postal_code ??
+              null;
+
+    // =====================================================
     // PÁGINA
     // =====================================================
 
@@ -529,9 +620,7 @@ export const OrderDetailPage = () => {
                                                         />
                                                     ) : (
                                                         <Package
-                                                            size={
-                                                                24
-                                                            }
+                                                            size={24}
                                                             className="text-gray-700"
                                                         />
                                                     )}
@@ -611,7 +700,7 @@ export const OrderDetailPage = () => {
                                             Empresa
                                         </p>
 
-                                        <p className="mt-2 text-sm font-bold capitalize text-gray-300">
+                                        <p className="mt-2 text-sm font-bold text-gray-300">
                                             {order.shipping_provider ??
                                                 "Sin información"}
                                         </p>
@@ -846,7 +935,99 @@ export const OrderDetailPage = () => {
                     <aside className="h-fit space-y-5 lg:sticky lg:top-6">
 
                         {/* ================================= */}
-                        {/* DIRECCIÓN */}
+                        {/* DESTINATARIO */}
+                        {/* ================================= */}
+
+                        {(order.shipping_recipient_name ||
+                            order.shipping_recipient_rut ||
+                            order.shipping_recipient_phone) && (
+                            <div className="border border-white/10 bg-[#101416] p-6">
+
+                                <div className="mb-5 flex items-center gap-2">
+
+                                    <UserRound
+                                        size={18}
+                                        className="text-yellow-400"
+                                    />
+
+                                    <h2 className="text-sm font-black uppercase">
+                                        Destinatario
+                                    </h2>
+                                </div>
+
+                                <div className="space-y-4">
+
+                                    {order.shipping_recipient_name && (
+                                        <div className="flex items-start gap-3">
+
+                                            <UserRound
+                                                size={16}
+                                                className="mt-0.5 shrink-0 text-gray-600"
+                                            />
+
+                                            <div>
+                                                <p className="text-[10px] font-black uppercase tracking-wider text-gray-600">
+                                                    Nombre
+                                                </p>
+
+                                                <p className="mt-1 text-sm font-bold text-gray-300">
+                                                    {
+                                                        order.shipping_recipient_name
+                                                    }
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {order.shipping_recipient_rut && (
+                                        <div className="flex items-start gap-3">
+
+                                            <IdCard
+                                                size={16}
+                                                className="mt-0.5 shrink-0 text-gray-600"
+                                            />
+
+                                            <div>
+                                                <p className="text-[10px] font-black uppercase tracking-wider text-gray-600">
+                                                    RUT
+                                                </p>
+
+                                                <p className="mt-1 text-sm font-bold text-gray-300">
+                                                    {formatRut(
+                                                        order.shipping_recipient_rut
+                                                    )}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {order.shipping_recipient_phone && (
+                                        <div className="flex items-start gap-3">
+
+                                            <Phone
+                                                size={16}
+                                                className="mt-0.5 shrink-0 text-gray-600"
+                                            />
+
+                                            <div>
+                                                <p className="text-[10px] font-black uppercase tracking-wider text-gray-600">
+                                                    Teléfono
+                                                </p>
+
+                                                <p className="mt-1 text-sm font-bold text-gray-300">
+                                                    {
+                                                        order.shipping_recipient_phone
+                                                    }
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* ================================= */}
+                        {/* DIRECCIÓN HISTÓRICA */}
                         {/* ================================= */}
 
                         <div className="border border-white/10 bg-[#101416] p-6">
@@ -863,61 +1044,59 @@ export const OrderDetailPage = () => {
                                 </h2>
                             </div>
 
-                            {order.address ? (
+                            {shippingAddressLine1 ? (
                                 <div className="text-sm leading-6 text-gray-400">
 
                                     <p className="font-bold text-gray-200">
                                         {
-                                            order
-                                                .address
-                                                .address_line1
+                                            shippingAddressLine1
                                         }
                                     </p>
 
-                                    {order
-                                        .address
-                                        .address_line2 && (
+                                    {shippingAddressLine2 && (
                                         <p>
                                             {
-                                                order
-                                                    .address
-                                                    .address_line2
+                                                shippingAddressLine2
                                             }
                                         </p>
                                     )}
 
-                                    <p className="mt-3">
-                                        {
-                                            order
-                                                .address
-                                                .city
-                                        }
-                                        ,{" "}
-                                        {
-                                            order
-                                                .address
-                                                .state
-                                        }
-                                    </p>
+                                    {(shippingCity ||
+                                        shippingState) && (
+                                        <p className="mt-3">
+                                            {shippingCity ??
+                                                ""}
 
-                                    <p>
-                                        {
-                                            order
-                                                .address
-                                                .country
-                                        }
-                                    </p>
+                                            {shippingCity &&
+                                                shippingState
+                                                ? ", "
+                                                : ""}
 
-                                    {order
-                                        .address
-                                        .postal_code && (
+                                            {shippingState ??
+                                                ""}
+                                        </p>
+                                    )}
+
+                                    {shippingCountry && (
+                                        <p>
+                                            {
+                                                shippingCountry
+                                            }
+                                        </p>
+                                    )}
+
+                                    {shippingPostalCode && (
                                         <p className="mt-2 text-xs text-gray-600">
                                             Código postal:{" "}
                                             {
-                                                order
-                                                    .address
-                                                    .postal_code
+                                                shippingPostalCode
                                             }
+                                        </p>
+                                    )}
+
+                                    {hasShippingSnapshot && (
+                                        <p className="mt-4 border-t border-white/10 pt-4 text-[10px] font-bold uppercase tracking-wider text-gray-700">
+                                            Datos registrados al realizar la compra
                                         </p>
                                     )}
                                 </div>

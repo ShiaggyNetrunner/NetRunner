@@ -27,6 +27,20 @@ export const getOrderById = async (
             shipping_estimated_days,
             shipping_tracking_number,
 
+            shipping_recipient_name,
+            shipping_recipient_rut,
+            shipping_recipient_phone,
+
+            shipping_address_line1,
+            shipping_address_line2,
+            shipping_city,
+            shipping_state,
+            shipping_country,
+            shipping_postal_code,
+
+            shipping_region_code,
+            shipping_district_code,
+
             paid_at,
             payment_expires_at,
 

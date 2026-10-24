@@ -8,6 +8,17 @@ export interface CreateAdminCardParams {
     imageUrl?: string | null;
     description?: string | null;
     galleryImages?: string[];
+
+    sku: string;
+    language: string;
+    price: number;
+
+    weightGrams: number;
+    lengthCm: number;
+    widthCm: number;
+    heightCm: number;
+
+    active: boolean;
 }
 
 export const createAdminCard =
@@ -19,59 +30,24 @@ export const createAdminCard =
         imageUrl,
         description,
         galleryImages = [],
+
+        sku,
+        language,
+        price,
+
+        weightGrams,
+        lengthCm,
+        widthCm,
+        heightCm,
+
+        active,
     }: CreateAdminCardParams) => {
         const normalizedName =
             name.trim();
 
         const normalizedCover =
-            imageUrl?.trim() ||
-            null;
-
-        // ==========================================
-        // CREAR CARTA
-        // ==========================================
-
-        const {
-            data: card,
-            error: cardError,
-        } = await supabase
-            .from("cards")
-            .insert({
-                set_id:
-                    setId,
-
-                name:
-                    normalizedName,
-
-                number:
-                    number?.trim() ||
-                    null,
-
-                rarity:
-                    rarity?.trim() ||
-                    null,
-
-                image_url:
-                    normalizedCover,
-
-                description:
-                    description?.trim() ||
-                    null,
-            })
-            .select(`
-                id,
-                set_id,
-                name,
-                number,
-                rarity,
-                image_url,
-                description
-            `)
-            .single();
-
-        if (cardError) {
-            throw cardError;
-        }
+            imageUrl?.trim() ??
+            "";
 
         // ==========================================
         // LIMPIAR GALERÍA
@@ -100,47 +76,83 @@ export const createAdminCard =
             );
 
         // ==========================================
-        // GUARDAR GALERÍA
+        // CARTA + PRODUCTO COMERCIAL
         // ==========================================
 
-        if (
-            cleanImages.length >
-            0
-        ) {
-            const {
-                error:
-                    imagesError,
-            } = await supabase
-                .from(
-                    "card_images"
-                )
-                .insert(
-                    cleanImages.map(
-                        (
-                            imageUrl,
-                            index
-                        ) => ({
-                            card_id:
-                                card.id,
+        const {
+            data,
+            error,
+        } = await supabase.rpc(
+            "admin_create_single_product",
+            {
+                p_set_id:
+                    setId,
 
-                            image_url:
-                                imageUrl,
+                p_name:
+                    normalizedName,
 
-                            alt_text:
-                                `${normalizedName} - imagen ${index + 2}`,
+                p_number:
+                    number?.trim() ??
+                    "",
 
-                            sort_order:
-                                index,
-                        })
-                    )
-                );
+                p_rarity:
+                    rarity?.trim() ??
+                    "",
 
-            if (
-                imagesError
-            ) {
-                throw imagesError;
+                p_image_url:
+                    normalizedCover,
+
+                p_description:
+                    description?.trim() ??
+                    "",
+
+                p_gallery_images:
+                    cleanImages,
+
+                p_sku:
+                    sku.trim(),
+
+                p_language:
+                    language
+                        .trim()
+                        .toUpperCase(),
+
+                p_price:
+                    price,
+
+                p_weight_grams:
+                    weightGrams,
+
+                p_length_cm:
+                    lengthCm,
+
+                p_width_cm:
+                    widthCm,
+
+                p_height_cm:
+                    heightCm,
+
+                p_active:
+                    active,
             }
+        );
+
+        if (
+            error
+        ) {
+            throw error;
         }
 
-        return card;
+        const result =
+            data?.[0];
+
+        if (
+            !result
+        ) {
+            throw new Error(
+                "No se pudo crear la carta y su producto comercial."
+            );
+        }
+
+        return result;
     };

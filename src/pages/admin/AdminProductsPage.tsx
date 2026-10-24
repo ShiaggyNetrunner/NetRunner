@@ -1,982 +1,615 @@
-import {
-    useMemo,
-    useState,
-} from "react";
+import { useMemo, useState } from "react";
 
-import {
-    Boxes,
-    Package,
-    Pencil,
-    Search,
-} from "lucide-react";
+import { Boxes, Package, Pencil, Search } from "lucide-react";
 
-import {
-    Link,
-} from "react-router-dom";
+import { Link } from "react-router-dom";
 
-import {
-    useAdminProducts,
-} from "../../hooks/admin/products/useAdminProducts";
+import { useAdminProducts } from "../../hooks/admin/products/useAdminProducts";
 
-export const AdminProductsPage =
-    () => {
-        // =====================================================
-        // PRODUCTOS
-        // =====================================================
+export const AdminProductsPage = () => {
+    // =====================================================
+    // PRODUCTOS
+    // =====================================================
 
-        const {
-            data: products = [],
-            isLoading,
-            isError,
-        } = useAdminProducts();
+    const { data: products = [], isLoading, isError } = useAdminProducts();
 
-        // =====================================================
-        // FILTROS
-        // =====================================================
+    // =====================================================
+    // FILTROS
+    // =====================================================
 
-        const [
-            search,
-            setSearch,
-        ] = useState("");
+    const [search, setSearch] = useState("");
 
-        const [
-            gameFilter,
-            setGameFilter,
-        ] = useState(
-            "all"
-        );
+    const [gameFilter, setGameFilter] = useState("all");
 
-        const [
-            typeFilter,
-            setTypeFilter,
-        ] = useState(
-            "all"
-        );
+    const [typeFilter, setTypeFilter] = useState("all");
 
-        const [
-            statusFilter,
-            setStatusFilter,
-        ] = useState(
-            "all"
-        );
+    const [statusFilter, setStatusFilter] = useState("all");
 
-        // =====================================================
-        // MONEDA
-        // =====================================================
+    // =====================================================
+    // MONEDA
+    // =====================================================
 
-        const formatCurrency = (
-            value:
-                | number
-                | string
-                | null
-                | undefined
-        ) => {
-            return Number(
-                value ?? 0
-            ).toLocaleString(
-                "es-CL",
-                {
-                    style:
-                        "currency",
+    const formatCurrency = (value: number | string | null | undefined) => {
+        return Number(value ?? 0).toLocaleString("es-CL", {
+            style: "currency",
+            currency: "CLP",
+            maximumFractionDigits: 0,
+        });
+    };
 
-                    currency:
-                        "CLP",
+    // =====================================================
+    // NOMBRE + IMAGEN
+    // =====================================================
 
-                    maximumFractionDigits:
-                        0,
-                }
-            );
-        };
-
-        // =====================================================
-        // NOMBRE + IMAGEN
-        // =====================================================
-
-        const getProductName = (
-            product:
-                (typeof products)[number]
-        ) => {
-            if (
-                product.type ===
-                "single"
-            ) {
-                return (
-                    product.card
-                        ?.name ??
-                    "Carta sin nombre"
-                );
-            }
-
-            return (
-                product
-                    .sealed_product
-                    ?.name ??
-                "Producto sellado sin nombre"
-            );
-        };
-
-        const getProductImage = (
-            product:
-                (typeof products)[number]
-        ) => {
-            if (
-                product.type ===
-                "single"
-            ) {
-                return (
-                    product.card
-                        ?.image_url ??
-                    null
-                );
-            }
-
-            return (
-                product
-                    .sealed_product
-                    ?.image_url ??
-                null
-            );
-        };
-
-        const getProductGame = (
-            product:
-                (typeof products)[number]
-        ) => {
-            if (
-                product.type ===
-                "single"
-            ) {
-                return (
-                    product.card
-                        ?.set
-                        ?.game ??
-                    null
-                );
-            }
-
-            return (
-                product
-                    .sealed_product
-                    ?.set
-                    ?.game ??
-                null
-            );
-        };
-
-        const getProductSet = (
-            product:
-                (typeof products)[number]
-        ) => {
-            if (
-                product.type ===
-                "single"
-            ) {
-                return (
-                    product.card
-                        ?.set ??
-                    null
-                );
-            }
-
-            return (
-                product
-                    .sealed_product
-                    ?.set ??
-                null
-            );
-        };
-
-        const availableGames =
-            useMemo(
-                () => {
-                    const gamesMap =
-                        new Map<
-                            string,
-                            {
-                                id: string;
-                                name: string;
-                            }
-                        >();
-
-                    products.forEach(
-                        (
-                            product
-                        ) => {
-                            const game =
-                                getProductGame(
-                                    product
-                                );
-
-                            if (game) {
-                                gamesMap.set(
-                                    game.id,
-                                    {
-                                        id:
-                                            game.id,
-                                        name:
-                                            game.name,
-                                    }
-                                );
-                            }
-                        }
-                    );
-
-                    return Array.from(
-                        gamesMap.values()
-                    ).sort(
-                        (
-                            a,
-                            b
-                        ) =>
-                            a.name.localeCompare(
-                                b.name
-                            )
-                    );
-                },
-                [
-                    products,
-                ]
-            );
-
-        // =====================================================
-        // FILTRADO
-        // =====================================================
-
-        const filteredProducts =
-            useMemo(
-                () => {
-                    const normalizedSearch =
-                        search
-                            .trim()
-                            .toLowerCase();
-
-                    return products.filter(
-                        (
-                            product
-                        ) => {
-                            const game =
-                                getProductGame(
-                                    product
-                                );
-
-                            const matchesGame =
-                                gameFilter ===
-                                    "all" ||
-                                game?.id ===
-                                    gameFilter;
-
-                            const matchesType =
-                                typeFilter ===
-                                    "all" ||
-                                product.type ===
-                                    typeFilter;
-
-                            const matchesStatus =
-                                statusFilter ===
-                                    "all" ||
-                                (
-                                    statusFilter ===
-                                        "active" &&
-                                    product.active
-                                ) ||
-                                (
-                                    statusFilter ===
-                                        "inactive" &&
-                                    !product.active
-                                );
-
-                            if (
-                                !matchesGame ||
-                                !matchesType ||
-                                !matchesStatus
-                            ) {
-                                return false;
-                            }
-
-                            if (
-                                !normalizedSearch
-                            ) {
-                                return true;
-                            }
-
-                            const name =
-                                getProductName(
-                                    product
-                                ).toLowerCase();
-
-                            const sku =
-                                product.sku
-                                    ?.toLowerCase() ??
-                                "";
-
-                            const language =
-                                product.language
-                                    ?.toLowerCase() ??
-                                "";
-
-                            return (
-                                name.includes(
-                                    normalizedSearch
-                                ) ||
-                                sku.includes(
-                                    normalizedSearch
-                                ) ||
-                                language.includes(
-                                    normalizedSearch
-                                )
-                            );
-                        }
-                    );
-                },
-                [
-                    products,
-                    search,
-                    gameFilter,
-                    typeFilter,
-                    statusFilter,
-                ]
-            );
-
-        // =====================================================
-        // ESTADÍSTICAS
-        // =====================================================
-
-        const totalProducts =
-            products.length;
-
-        const activeProducts =
-            products.filter(
-                (
-                    product
-                ) =>
-                    product.active
-            ).length;
-
-        const lowStockProducts =
-            products.filter(
-                (
-                    product
-                ) =>
-                    product.stock >
-                        0 &&
-                    product.stock <=
-                        3
-            ).length;
-
-        const outOfStockProducts =
-            products.filter(
-                (
-                    product
-                ) =>
-                    product.stock ===
-                    0
-            ).length;
-
-        // =====================================================
-        // CARGANDO
-        // =====================================================
-
-        if (
-            isLoading
-        ) {
-            return (
-                <p className="text-sm text-gray-500">
-                    Cargando productos...
-                </p>
-            );
+    const getProductName = (product: (typeof products)[number]) => {
+        if (product.type === "single") {
+            return product.card?.name ?? "Carta sin nombre";
         }
 
-        // =====================================================
-        // ERROR
-        // =====================================================
+        return product.sealed_product?.name ?? "Producto sellado sin nombre";
+    };
 
-        if (
-            isError
-        ) {
-            return (
-                <div className="border border-red-400/20 bg-red-400/[0.03] p-6">
-
-                    <p className="text-sm font-bold text-red-400">
-                        No pudimos cargar los productos.
-                    </p>
-
-                    <p className="mt-2 text-xs text-gray-600">
-                        Revisa la consola y las políticas RLS de Supabase.
-                    </p>
-
-                </div>
-            );
+    const getProductImage = (product: (typeof products)[number]) => {
+        if (product.type === "single") {
+            return product.card?.image_url ?? null;
         }
 
-        // =====================================================
-        // PÁGINA
-        // =====================================================
+        return product.sealed_product?.image_url ?? null;
+    };
 
+    const getProductGame = (product: (typeof products)[number]) => {
+        if (product.type === "single") {
+            return product.card?.set?.game ?? null;
+        }
+
+        return product.sealed_product?.set?.game ?? null;
+    };
+
+    const getProductSet = (product: (typeof products)[number]) => {
+        if (product.type === "single") {
+            return product.card?.set ?? null;
+        }
+
+        return product.sealed_product?.set ?? null;
+    };
+
+    const availableGames = useMemo(() => {
+        const gamesMap = new Map<string, { id: string; name: string }>();
+
+        products.forEach((product) => {
+            const game = getProductGame(product);
+
+            if (game) {
+                gamesMap.set(game.id, {
+                    id: game.id,
+                    name: game.name,
+                });
+            }
+        });
+
+        return Array.from(gamesMap.values()).sort((a, b) =>
+            a.name.localeCompare(b.name)
+        );
+    }, [products]);
+
+    // =====================================================
+    // FILTRADO
+    // =====================================================
+
+    const filteredProducts = useMemo(() => {
+        const normalizedSearch = search.trim().toLowerCase();
+
+        return products.filter((product) => {
+            const game = getProductGame(product);
+
+            const matchesGame = gameFilter === "all" || game?.id === gameFilter;
+
+            const matchesType =
+                typeFilter === "all" || product.type === typeFilter;
+
+            const matchesStatus =
+                statusFilter === "all" ||
+                (statusFilter === "active" && product.active) ||
+                (statusFilter === "inactive" && !product.active);
+
+            if (!matchesGame || !matchesType || !matchesStatus) {
+                return false;
+            }
+
+            if (!normalizedSearch) {
+                return true;
+            }
+
+            const name = getProductName(product).toLowerCase();
+
+            const sku = product.sku?.toLowerCase() ?? "";
+
+            const language = product.language?.toLowerCase() ?? "";
+
+            return (
+                name.includes(normalizedSearch) ||
+                sku.includes(normalizedSearch) ||
+                language.includes(normalizedSearch)
+            );
+        });
+    }, [products, search, gameFilter, typeFilter, statusFilter]);
+
+    // =====================================================
+    // ESTADÍSTICAS
+    // =====================================================
+
+    const totalProducts = products.length;
+
+    const activeProducts = products.filter((product) => product.active).length;
+
+    const lowStockProducts = products.filter(
+        (product) => product.stock > 0 && product.stock <= 3
+    ).length;
+
+    const outOfStockProducts = products.filter(
+        (product) => product.stock === 0
+    ).length;
+
+    const summaryItems = [
+        {
+            label: "Total productos",
+            value: totalProducts,
+            icon: Package,
+            accent: "er-accent-yellow",
+            text: "text-[#fcee0a]",
+            code: "PRD.01",
+        },
+        {
+            label: "Activos",
+            value: activeProducts,
+            icon: Package,
+            accent: "er-accent-cyan",
+            text: "text-[#00f0ff]",
+            code: "PRD.02",
+        },
+        {
+            label: "Stock bajo",
+            value: lowStockProducts,
+            icon: Boxes,
+            accent: "er-accent-yellow",
+            text: "text-[#fcee0a]",
+            code: "INV.03",
+        },
+        {
+            label: "Sin stock",
+            value: outOfStockProducts,
+            icon: Boxes,
+            accent: "er-accent-pink",
+            text: "text-[#ff2a6d]",
+            code: "INV.04",
+        },
+    ];
+
+    // =====================================================
+    // CLASES REUTILIZABLES
+    // =====================================================
+
+    const th =
+        "er-mono px-5 py-4 text-[10px] font-normal uppercase tracking-[0.2em] text-[#00f0ff]/70";
+
+    // =====================================================
+    // CARGANDO
+    // =====================================================
+
+    if (isLoading) {
         return (
-            <section>
+            <section className="er-root">
 
-                {/* ================================= */}
-                {/* HEADER */}
-                {/* ================================= */}
+                <p className="er-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                    &gt; Cargando productos
+                    <span className="er-blink">_</span>
+                </p>
+            </section>
+        );
+    }
 
-                <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+    // =====================================================
+    // ERROR
+    // =====================================================
 
-                    <div>
+    if (isError) {
+        return (
+            <section className="er-root">
 
-                        <p className="text-xs font-black uppercase tracking-[0.2em] text-yellow-400">
-                            Administración
+                <div className="er-frame er-accent-pink er-cut">
+                    <div className="er-inner er-cut p-6">
+                        <p className="er-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            // Error de sistema
                         </p>
 
-                        <h1 className="mt-2 text-3xl font-black uppercase">
-                            Productos
-                        </h1>
-
-                        <p className="mt-3 text-sm text-gray-500">
-                            Gestiona los productos
-                            disponibles en NetRunner.
+                        <p className="mt-2 text-xl font-bold uppercase tracking-wide text-[#ff2a6d]">
+                            No pudimos cargar los productos.
                         </p>
 
+                        <p className="er-mono mt-2 text-xs text-gray-500">
+                            Revisa la consola y las políticas RLS de Supabase.
+                        </p>
                     </div>
+                </div>
+            </section>
+        );
+    }
 
+    // =====================================================
+    // PÁGINA
+    // =====================================================
+
+    return (
+        <section className="er-root er-scan">
+
+            {/* ================================= */}
+            {/* HEADER */}
+            {/* ================================= */}
+
+            <div className="mb-8">
+                <div className="flex items-center gap-3">
+                    <div className="er-hazard h-3 w-16" />
+
+                    <p className="er-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                        NetRunner // Administración
+                    </p>
                 </div>
 
-                {/* ================================= */}
-                {/* RESUMEN */}
-                {/* ================================= */}
+                <h1
+                    className="er-glitch mt-3 text-5xl font-bold uppercase tracking-wider text-white sm:text-6xl"
+                    data-text="Productos"
+                >
+                    Productos
+                </h1>
 
-                <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <p className="er-mono mt-3 text-sm text-gray-400">
+                    &gt; Gestiona los productos disponibles en NetRunner
+                    <span className="er-blink text-[#fcee0a]">_</span>
+                </p>
+            </div>
 
-                    <div className="border border-white/10 bg-[#101416] p-5">
+            {/* ================================= */}
+            {/* RESUMEN */}
+            {/* ================================= */}
 
-                        <Package
-                            size={19}
-                            className="text-yellow-400"
-                        />
+            <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {summaryItems.map((item) => {
+                    const Icon = item.icon;
 
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-gray-600">
-                            Total productos
-                        </p>
+                    return (
+                        <div
+                            key={item.label}
+                            className={`er-frame er-cut ${item.accent}`}
+                        >
+                            <div className="er-inner er-cut p-5">
+                                <div className="flex items-center justify-between">
+                                    <Icon size={20} className={item.text} />
 
-                        <p className="mt-2 text-2xl font-black">
-                            {
-                                totalProducts
-                            }
-                        </p>
+                                    <span className="er-mono text-[9px] text-gray-600">
+                                        {item.code}
+                                    </span>
+                                </div>
 
-                    </div>
+                                <p className="er-mono mt-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                    {item.label}
+                                </p>
 
-                    <div className="border border-white/10 bg-[#101416] p-5">
+                                <p
+                                    className={`mt-1 text-4xl font-bold ${item.text}`}
+                                >
+                                    {item.value}
+                                </p>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
 
-                        <Package
-                            size={19}
-                            className="text-yellow-400"
-                        />
+            {/* ================================= */}
+            {/* FILTROS */}
+            {/* ================================= */}
 
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-gray-600">
-                            Activos
-                        </p>
-
-                        <p className="mt-2 text-2xl font-black">
-                            {
-                                activeProducts
-                            }
-                        </p>
-
-                    </div>
-
-                    <div className="border border-white/10 bg-[#101416] p-5">
-
-                        <Boxes
-                            size={19}
-                            className="text-yellow-400"
-                        />
-
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-gray-600">
-                            Stock bajo
-                        </p>
-
-                        <p className="mt-2 text-2xl font-black text-yellow-400">
-                            {
-                                lowStockProducts
-                            }
-                        </p>
-
-                    </div>
-
-                    <div className="border border-white/10 bg-[#101416] p-5">
-
-                        <Boxes
-                            size={19}
-                            className="text-red-400"
-                        />
-
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-gray-600">
-                            Sin stock
-                        </p>
-
-                        <p className="mt-2 text-2xl font-black text-red-400">
-                            {
-                                outOfStockProducts
-                            }
-                        </p>
-
-                    </div>
-
-                </div>
-
-                {/* ================================= */}
-                {/* FILTROS */}
-                {/* ================================= */}
-
-                <div className="mb-5 grid gap-3 border border-white/10 bg-[#101416] p-4 lg:grid-cols-[1fr_220px_220px_220px]">
-
+            <div className="er-frame er-accent-cyan er-cut mb-5">
+                <div className="er-inner er-cut grid gap-3 p-4 lg:grid-cols-[1fr_220px_220px_220px]">
                     <div className="relative flex-1">
-
                         <Search
                             size={16}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600"
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#00f0ff]/60"
                         />
 
                         <input
                             type="text"
-                            value={
-                                search
-                            }
-                            onChange={(
-                                event
-                            ) =>
-                                setSearch(
-                                    event.target.value
-                                )
-                            }
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
                             placeholder="Buscar por nombre, SKU o idioma..."
-                            className="w-full border border-white/10 bg-[#080B0D] py-3 pl-10 pr-4 text-sm text-white outline-none placeholder:text-gray-700 focus:border-yellow-400/50"
+                            className="er-input er-mono er-cut-sm w-full py-3 pl-10 pr-4 text-sm"
                         />
-
                     </div>
 
                     <select
-                        value={
-                            gameFilter
-                        }
-                        onChange={(
-                            event
-                        ) =>
-                            setGameFilter(
-                                event.target.value
-                            )
-                        }
-                        className="border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-gray-300 outline-none focus:border-yellow-400/50"
+                        value={gameFilter}
+                        onChange={(event) => setGameFilter(event.target.value)}
+                        className="er-input er-mono er-cut-sm px-4 py-3 text-sm uppercase tracking-wider"
                     >
-                        <option value="all">
-                            Todos los juegos
-                        </option>
+                        <option value="all">Todos los juegos</option>
 
-                        {availableGames.map(
-                            (
-                                game
-                            ) => (
-                                <option
-                                    key={
-                                        game.id
-                                    }
-                                    value={
-                                        game.id
-                                    }
-                                >
-                                    {
-                                        game.name
-                                    }
-                                </option>
-                            )
-                        )}
+                        {availableGames.map((game) => (
+                            <option key={game.id} value={game.id}>
+                                {game.name}
+                            </option>
+                        ))}
                     </select>
 
                     <select
-                        value={
-                            typeFilter
-                        }
-                        onChange={(
-                            event
-                        ) =>
-                            setTypeFilter(
-                                event.target.value
-                            )
-                        }
-                        className="border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-gray-300 outline-none focus:border-yellow-400/50"
+                        value={typeFilter}
+                        onChange={(event) => setTypeFilter(event.target.value)}
+                        className="er-input er-mono er-cut-sm px-4 py-3 text-sm uppercase tracking-wider"
                     >
-                        <option value="all">
-                            Todos los tipos
-                        </option>
+                        <option value="all">Todos los tipos</option>
 
-                        <option value="single">
-                            Singles
-                        </option>
+                        <option value="single">Singles</option>
 
-                        <option value="sealed">
-                            Sellados
-                        </option>
+                        <option value="sealed">Sellados</option>
                     </select>
 
                     <select
-                        value={
-                            statusFilter
+                        value={statusFilter}
+                        onChange={(event) =>
+                            setStatusFilter(event.target.value)
                         }
-                        onChange={(
-                            event
-                        ) =>
-                            setStatusFilter(
-                                event.target.value
-                            )
-                        }
-                        className="border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-gray-300 outline-none focus:border-yellow-400/50"
+                        className="er-input er-mono er-cut-sm px-4 py-3 text-sm uppercase tracking-wider"
                     >
-                        <option value="all">
-                            Todos los estados
-                        </option>
+                        <option value="all">Todos los estados</option>
 
-                        <option value="active">
-                            Activos
-                        </option>
+                        <option value="active">Activos</option>
 
-                        <option value="inactive">
-                            Inactivos
-                        </option>
+                        <option value="inactive">Inactivos</option>
                     </select>
-
                 </div>
+            </div>
 
-                {/* ================================= */}
-                {/* CANTIDAD */}
-                {/* ================================= */}
+            {/* ================================= */}
+            {/* CANTIDAD */}
+            {/* ================================= */}
 
-                <p className="mb-3 text-xs text-gray-600">
-                    {
-                        filteredProducts.length
-                    }{" "}
-                    producto
-                    {filteredProducts.length !==
-                    1
-                        ? "s"
-                        : ""}
-                </p>
+            <p className="er-mono mb-3 text-[11px] uppercase tracking-widest text-gray-500">
+                &gt; {filteredProducts.length} producto
+                {filteredProducts.length !== 1 ? "s" : ""} encontrado
+                {filteredProducts.length !== 1 ? "s" : ""}
+            </p>
 
-                {/* ================================= */}
-                {/* TABLA */}
-                {/* ================================= */}
+            {/* ================================= */}
+            {/* TABLA */}
+            {/* ================================= */}
 
-                <div className="overflow-x-auto border border-white/10 bg-[#101416]">
-
+            <div className="er-frame er-accent-yellow er-cut">
+                <div className="er-inner er-cut overflow-x-auto">
                     <table className="w-full min-w-[1350px] border-collapse">
-
                         <thead>
+                            <tr className="border-b border-[#fcee0a]/20 bg-[#fcee0a]/[0.03]">
+                                <th className={`${th} text-left`}>Producto</th>
 
-                            <tr className="border-b border-white/10 bg-white/[0.01]">
+                                <th className={`${th} text-left`}>Juego</th>
 
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Producto
-                                </th>
+                                <th className={`${th} text-left`}>Set</th>
 
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Juego
-                                </th>
+                                <th className={`${th} text-left`}>SKU</th>
 
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Set
-                                </th>
+                                <th className={`${th} text-left`}>Tipo</th>
 
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    SKU
-                                </th>
+                                <th className={`${th} text-left`}>Idioma</th>
 
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Tipo
-                                </th>
+                                <th className={`${th} text-right`}>Precio</th>
 
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Idioma
-                                </th>
+                                <th className={`${th} text-right`}>Stock</th>
 
-                                <th className="px-5 py-4 text-right text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Precio
-                                </th>
+                                <th className={`${th} text-left`}>Estado</th>
 
-                                <th className="px-5 py-4 text-right text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Stock
-                                </th>
-
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Estado
-                                </th>
-
-                                <th className="px-5 py-4 text-right text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Acción
-                                </th>
-
+                                <th className={`${th} text-right`}>Acción</th>
                             </tr>
-
                         </thead>
 
                         <tbody>
+                            {filteredProducts.length > 0 ? (
+                                filteredProducts.map((product) => {
+                                    const name = getProductName(product);
 
-                            {filteredProducts.length >
-                            0 ? (
-                                filteredProducts.map(
-                                    (
-                                        product
-                                    ) => {
-                                        const name =
-                                            getProductName(
-                                                product
-                                            );
+                                    const image = getProductImage(product);
 
-                                        const image =
-                                            getProductImage(
-                                                product
-                                            );
+                                    const game = getProductGame(product);
 
-                                        const game =
-                                            getProductGame(
-                                                product
-                                            );
+                                    const set = getProductSet(product);
 
-                                        const set =
-                                            getProductSet(
-                                                product
-                                            );
+                                    return (
+                                        <tr
+                                            key={product.id}
+                                            className="er-row border-b border-white/5 last:border-b-0"
+                                        >
+                                            {/* PRODUCTO */}
 
-                                        return (
-                                            <tr
-                                                key={
-                                                    product.id
-                                                }
-                                                className="border-b border-white/5 transition-colors last:border-b-0 hover:bg-white/[0.02]"
-                                            >
-
-                                                {/* PRODUCTO */}
-
-                                                <td className="px-5 py-4">
-
-                                                    <div className="flex items-center gap-4">
-
-                                                        <div className="flex h-16 w-16 shrink-0 items-center justify-center bg-[#080B0D] p-2">
-
-                                                            {image ? (
-                                                                <img
-                                                                    src={
-                                                                        image
-                                                                    }
-                                                                    alt={
-                                                                        name
-                                                                    }
-                                                                    className="h-full w-full object-contain"
-                                                                />
-                                                            ) : (
-                                                                <Package
-                                                                    size={20}
-                                                                    className="text-gray-700"
-                                                                />
-                                                            )}
-
-                                                        </div>
-
-                                                        <div className="min-w-0">
-
-                                                            <p className="max-w-[300px] truncate text-sm font-bold text-gray-200">
-                                                                {
-                                                                    name
-                                                                }
-                                                            </p>
-
-                                                            <p className="mt-1 font-mono text-[9px] text-gray-700">
-                                                                {product.id
-                                                                    .slice(
-                                                                        0,
-                                                                        8
-                                                                    )
-                                                                    .toUpperCase()}
-                                                            </p>
-
-                                                        </div>
-
+                                            <td className="px-5 py-4">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="er-cut-sm flex h-16 w-16 shrink-0 items-center justify-center bg-[#07070d] p-2 shadow-[inset_0_0_0_1px_rgba(0,240,255,0.2)]">
+                                                        {image ? (
+                                                            <img
+                                                                src={image}
+                                                                alt={name}
+                                                                className="h-full w-full object-contain"
+                                                            />
+                                                        ) : (
+                                                            <Package
+                                                                size={20}
+                                                                className="text-gray-700"
+                                                            />
+                                                        )}
                                                     </div>
 
-                                                </td>
-
-                                                {/* JUEGO */}
-
-                                                <td className="px-5 py-4">
-
-                                                    <p className="text-xs font-bold text-gray-300">
-                                                        {game?.name ??
-                                                            "—"}
-                                                    </p>
-
-                                                </td>
-
-                                                {/* SET */}
-
-                                                <td className="px-5 py-4">
-
-                                                    <p className="text-xs text-gray-400">
-                                                        {set?.name ??
-                                                            "—"}
-                                                    </p>
-
-                                                    {set?.code && (
-                                                        <p className="mt-1 font-mono text-[9px] text-gray-700">
-                                                            {
-                                                                set.code
-                                                            }
+                                                    <div className="min-w-0">
+                                                        <p className="max-w-[300px] truncate text-base font-semibold uppercase tracking-wide text-gray-200">
+                                                            {name}
                                                         </p>
-                                                    )}
 
-                                                </td>
+                                                        <p className="er-mono mt-1 text-[10px] text-gray-600">
+                                                            {product.id
+                                                                .slice(0, 8)
+                                                                .toUpperCase()}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </td>
 
-                                                {/* SKU */}
+                                            {/* JUEGO */}
 
-                                                <td className="px-5 py-4">
+                                            <td className="px-5 py-4">
+                                                <p className="text-sm font-semibold uppercase tracking-wide text-[#00f0ff]">
+                                                    {game?.name ?? "—"}
+                                                </p>
+                                            </td>
 
-                                                    <p className="font-mono text-xs text-gray-400">
-                                                        {product.sku ??
-                                                            "—"}
+                                            {/* SET */}
+
+                                            <td className="px-5 py-4">
+                                                <p className="text-sm font-medium text-gray-300">
+                                                    {set?.name ?? "—"}
+                                                </p>
+
+                                                {set?.code && (
+                                                    <p className="er-mono mt-1 text-[10px] text-gray-600">
+                                                        {set.code}
                                                     </p>
+                                                )}
+                                            </td>
 
-                                                </td>
+                                            {/* SKU */}
 
-                                                {/* TIPO */}
+                                            <td className="px-5 py-4">
+                                                <p className="er-mono text-xs text-gray-400">
+                                                    {product.sku ?? "—"}
+                                                </p>
+                                            </td>
 
-                                                <td className="px-5 py-4">
+                                            {/* TIPO */}
 
-                                                    <span className="border border-white/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-gray-400">
-
-                                                        {product.type ===
+                                            <td className="px-5 py-4">
+                                                <span
+                                                    className={`er-cut-sm er-mono inline-flex px-3 py-1 text-[10px] uppercase tracking-widest ${
+                                                        product.type ===
                                                         "single"
-                                                            ? "Single"
-                                                            : "Sellado"}
+                                                            ? "bg-[#00f0ff]/10 text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.5)]"
+                                                            : "bg-[#ff2a6d]/10 text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)]"
+                                                    }`}
+                                                >
+                                                    {product.type === "single"
+                                                        ? "Single"
+                                                        : "Sellado"}
+                                                </span>
+                                            </td>
 
-                                                    </span>
+                                            {/* IDIOMA */}
 
-                                                </td>
+                                            <td className="px-5 py-4">
+                                                <p className="er-mono text-xs uppercase text-gray-400">
+                                                    {product.language ?? "—"}
+                                                </p>
+                                            </td>
 
-                                                {/* IDIOMA */}
+                                            {/* PRECIO */}
 
-                                                <td className="px-5 py-4">
+                                            <td className="px-5 py-4 text-right">
+                                                <p className="text-xl font-bold text-[#fcee0a]">
+                                                    {formatCurrency(
+                                                        product.price
+                                                    )}
+                                                </p>
+                                            </td>
 
-                                                    <p className="text-xs uppercase text-gray-400">
-                                                        {product.language ??
-                                                            "—"}
-                                                    </p>
+                                            {/* STOCK */}
 
-                                                </td>
+                                            <td className="px-5 py-4 text-right">
+                                                <p
+                                                    className={`text-2xl font-bold ${
+                                                        product.stock === 0
+                                                            ? "text-[#ff2a6d]"
+                                                            : product.stock <= 3
+                                                              ? "text-[#fcee0a]"
+                                                              : "text-gray-300"
+                                                    }`}
+                                                >
+                                                    {product.stock}
+                                                </p>
+                                            </td>
 
-                                                {/* PRECIO */}
+                                            {/* ESTADO */}
 
-                                                <td className="px-5 py-4 text-right">
+                                            <td className="px-5 py-4">
+                                                <span
+                                                    className={`er-cut-sm er-mono inline-flex px-3 py-1 text-[10px] uppercase tracking-widest ${
+                                                        product.active
+                                                            ? "bg-[#39ff88]/10 text-[#39ff88] shadow-[inset_0_0_0_1px_rgba(57,255,136,0.5)]"
+                                                            : "bg-[#ff2a6d]/10 text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)]"
+                                                    }`}
+                                                >
+                                                    {product.active
+                                                        ? "Activo"
+                                                        : "Inactivo"}
+                                                </span>
+                                            </td>
 
-                                                    <p className="text-sm font-black text-yellow-400">
-                                                        {formatCurrency(
-                                                            product.price
-                                                        )}
-                                                    </p>
+                                            {/* ACCIÓN */}
 
-                                                </td>
+                                            <td className="px-5 py-4 text-right">
+                                                <Link
+                                                    to={`/admin/productos/${product.id}/editar`}
+                                                    className="er-cut-sm er-mono inline-flex items-center gap-2 bg-[#fcee0a] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black transition hover:bg-[#00f0ff]"
+                                                >
+                                                    <Pencil size={13} />
 
-                                                {/* STOCK */}
-
-                                                <td className="px-5 py-4 text-right">
-
-                                                    <p
-                                                        className={`text-sm font-black ${
-                                                            product.stock ===
-                                                            0
-                                                                ? "text-red-400"
-                                                                : product.stock <=
-                                                                    3
-                                                                  ? "text-yellow-400"
-                                                                  : "text-gray-300"
-                                                        }`}
-                                                    >
-                                                        {
-                                                            product.stock
-                                                        }
-                                                    </p>
-
-                                                </td>
-
-                                                {/* ESTADO */}
-
-                                                <td className="px-5 py-4">
-
-                                                    <span
-                                                        className={`inline-flex border px-2.5 py-1 text-[9px] font-black uppercase tracking-wider ${
-                                                            product.active
-                                                                ? "border-green-400/20 bg-green-400/5 text-green-300"
-                                                                : "border-red-400/20 bg-red-400/5 text-red-400"
-                                                        }`}
-                                                    >
-                                                        {product.active
-                                                            ? "Activo"
-                                                            : "Inactivo"}
-                                                    </span>
-
-                                                </td>
-
-                                                {/* ACCIÓN */}
-
-                                                <td className="px-5 py-4 text-right">
-
-                                                    <Link
-                                                        to={`/admin/productos/${product.id}/editar`}
-                                                        className="inline-flex items-center gap-2 border border-yellow-400/30 px-4 py-2 text-[10px] font-black uppercase tracking-wider text-yellow-400 transition-colors hover:bg-yellow-400 hover:text-black"
-                                                    >
-                                                        <Pencil
-                                                            size={13}
-                                                        />
-
-                                                        Editar
-                                                    </Link>
-
-                                                </td>
-
-                                            </tr>
-                                        );
-                                    }
-                                )
+                                                    Editar
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
                             ) : (
                                 <tr>
-
                                     <td
-                                        colSpan={
-                                            10
-                                        }
+                                        colSpan={10}
                                         className="px-5 py-16 text-center"
                                     >
-
                                         <Package
-                                            size={28}
-                                            className="mx-auto text-gray-800"
+                                            size={30}
+                                            className="mx-auto text-gray-700"
                                         />
 
-                                        <p className="mt-4 text-sm font-bold text-gray-500">
+                                        <p className="mt-4 text-lg font-bold uppercase tracking-wider text-gray-400">
                                             No encontramos productos
                                         </p>
 
-                                        <p className="mt-2 text-xs text-gray-700">
-                                            Prueba con otros filtros.
+                                        <p className="er-mono mt-2 text-xs text-gray-600">
+                                            &gt; Prueba con otros filtros
+                                            <span className="er-blink">_</span>
                                         </p>
-
                                     </td>
-
                                 </tr>
                             )}
-
                         </tbody>
-
                     </table>
-
                 </div>
+            </div>
 
-            </section>
-        );
-    };
+            {/* ================================= */}
+            {/* FRANJA INFERIOR */}
+            {/* ================================= */}
+
+            <div className="mt-8 flex items-center gap-3">
+                <div className="er-hazard h-2 w-24" />
+
+                <div className="h-px flex-1 bg-gradient-to-r from-[#fcee0a]/40 to-transparent" />
+
+                <p className="er-mono text-[9px] uppercase tracking-[0.3em] text-gray-600">
+                    NetRunner · Night City Ops
+                </p>
+            </div>
+        </section>
+    );
+};

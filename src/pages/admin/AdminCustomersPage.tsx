@@ -1,7 +1,4 @@
-import {
-    useMemo,
-    useState,
-} from "react";
+import { useMemo, useState } from "react";
 
 import {
     Eye,
@@ -12,567 +9,422 @@ import {
     Users,
 } from "lucide-react";
 
-import {
-    Link,
-} from "react-router-dom";
+import { Link } from "react-router-dom";
 
-import {
-    useAdminCustomers,
-} from "../../hooks/admin/customers/useAdminCustomers";
+import { useAdminCustomers } from "../../hooks/admin/customers/useAdminCustomers";
 
-export const AdminCustomersPage =
-    () => {
-        const {
-            data: customers = [],
-            isLoading,
-            isError,
-        } =
-            useAdminCustomers();
+export const AdminCustomersPage = () => {
+    const { data: customers = [], isLoading, isError } = useAdminCustomers();
 
-        const [
-            search,
-            setSearch,
-        ] = useState("");
+    const [search, setSearch] = useState("");
 
-        // ==========================================
-        // FORMATO
-        // ==========================================
+    // ==========================================
+    // FORMATO
+    // ==========================================
 
-        const formatMoney =
-            (
-                value: number
-            ) => {
-                return new Intl.NumberFormat(
-                    "es-CL",
-                    {
-                        style:
-                            "currency",
+    const formatMoney = (value: number) => {
+        return new Intl.NumberFormat("es-CL", {
+            style: "currency",
+            currency: "CLP",
+            maximumFractionDigits: 0,
+        }).format(value);
+    };
 
-                        currency:
-                            "CLP",
-
-                        maximumFractionDigits:
-                            0,
-                    }
-                ).format(
-                    value
-                );
-            };
-
-        const formatDate =
-            (
-                value:
-                    string | null
-            ) => {
-                if (
-                    !value
-                ) {
-                    return "—";
-                }
-
-                return new Date(
-                    value
-                ).toLocaleDateString(
-                    "es-CL"
-                );
-            };
-
-        // ==========================================
-        // MÉTRICAS
-        // ==========================================
-
-        const totalCustomers =
-            customers.length;
-
-        const customersWithOrders =
-            customers.filter(
-                (
-                    customer
-                ) =>
-                    customer.orders
-                        .length >
-                    0
-            ).length;
-
-        const customersWithoutOrders =
-            customers.filter(
-                (
-                    customer
-                ) =>
-                    customer.orders
-                        .length ===
-                    0
-            ).length;
-
-        const thirtyDaysAgo =
-            new Date();
-
-        thirtyDaysAgo.setDate(
-            thirtyDaysAgo.getDate() -
-                30
-        );
-
-        const newCustomers =
-            customers.filter(
-                (
-                    customer
-                ) =>
-                    new Date(
-                        customer.created_at
-                    ) >=
-                    thirtyDaysAgo
-            ).length;
-
-        // ==========================================
-        // FILTRADO
-        // ==========================================
-
-        const filteredCustomers =
-            useMemo(
-                () => {
-                    const query =
-                        search
-                            .trim()
-                            .toLowerCase();
-
-                    if (
-                        !query
-                    ) {
-                        return customers;
-                    }
-
-                    return customers.filter(
-                        (
-                            customer
-                        ) => {
-                            const values =
-                                [
-                                    customer.full_name,
-                                    customer.email,
-                                    customer.phone,
-                                    customer.rut,
-                                ];
-
-                            return values.some(
-                                (
-                                    value
-                                ) =>
-                                    value
-                                        ?.toLowerCase()
-                                        .includes(
-                                            query
-                                        )
-                            );
-                        }
-                    );
-                },
-                [
-                    customers,
-                    search,
-                ]
-            );
-
-        // ==========================================
-        // LOADING
-        // ==========================================
-
-        if (
-            isLoading
-        ) {
-            return (
-                <p className="text-sm text-gray-500">
-                    Cargando clientes...
-                </p>
-            );
+    const formatDate = (value: string | null) => {
+        if (!value) {
+            return "—";
         }
 
-        // ==========================================
-        // ERROR
-        // ==========================================
+        return new Date(value).toLocaleDateString("es-CL");
+    };
 
-        if (
-            isError
-        ) {
-            return (
-                <div className="border border-red-400/20 bg-red-400/[0.03] p-6">
+    // ==========================================
+    // MÉTRICAS
+    // ==========================================
 
-                    <p className="text-sm font-bold text-red-400">
-                        No pudimos cargar los clientes.
-                    </p>
+    const totalCustomers = customers.length;
 
-                </div>
-            );
+    const customersWithOrders = customers.filter(
+        (customer) => customer.orders.length > 0
+    ).length;
+
+    const customersWithoutOrders = customers.filter(
+        (customer) => customer.orders.length === 0
+    ).length;
+
+    const thirtyDaysAgo = new Date();
+
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const newCustomers = customers.filter(
+        (customer) => new Date(customer.created_at) >= thirtyDaysAgo
+    ).length;
+
+    const summaryItems = [
+        {
+            label: "Total clientes",
+            value: totalCustomers,
+            icon: Users,
+            accent: "er-accent-yellow",
+            text: "text-[#fcee0a]",
+            code: "USR.01",
+        },
+        {
+            label: "Con pedidos",
+            value: customersWithOrders,
+            icon: UserCheck,
+            accent: "er-accent-cyan",
+            text: "text-[#39ff88]",
+            code: "USR.02",
+        },
+        {
+            label: "Sin pedidos",
+            value: customersWithoutOrders,
+            icon: ShoppingBag,
+            accent: "er-accent-pink",
+            text: "text-gray-300",
+            code: "USR.03",
+        },
+        {
+            label: "Nuevos · 30 días",
+            value: newCustomers,
+            icon: UserPlus,
+            accent: "er-accent-yellow",
+            text: "text-[#00f0ff]",
+            code: "USR.04",
+        },
+    ];
+
+    // ==========================================
+    // FILTRADO
+    // ==========================================
+
+    const filteredCustomers = useMemo(() => {
+        const query = search.trim().toLowerCase();
+
+        if (!query) {
+            return customers;
         }
 
+        return customers.filter((customer) => {
+            const values = [
+                customer.full_name,
+                customer.email,
+                customer.phone,
+                customer.rut,
+            ];
+
+            return values.some((value) => value?.toLowerCase().includes(query));
+        });
+    }, [customers, search]);
+
+    // ==========================================
+    // CLASES REUTILIZABLES
+    // ==========================================
+
+    const th =
+        "er-mono px-5 py-4 text-[10px] font-normal uppercase tracking-[0.2em] text-[#00f0ff]/70";
+
+    // ==========================================
+    // LOADING
+    // ==========================================
+
+    if (isLoading) {
         return (
-            <section>
+            <section className="er-root">
 
-                {/* ================================= */}
-                {/* HEADER */}
-                {/* ================================= */}
+                <p className="er-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                    &gt; Cargando clientes
+                    <span className="er-blink">_</span>
+                </p>
+            </section>
+        );
+    }
 
-                <div className="mb-8">
+    // ==========================================
+    // ERROR
+    // ==========================================
 
-                    <p className="text-xs font-black uppercase tracking-[0.2em] text-yellow-400">
-                        Administración
+    if (isError) {
+        return (
+            <section className="er-root">
+
+                <div className="er-frame er-accent-pink er-cut">
+                    <div className="er-inner er-cut p-6">
+                        <p className="er-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            // Error de sistema
+                        </p>
+
+                        <p className="mt-2 text-xl font-bold uppercase tracking-wide text-[#ff2a6d]">
+                            No pudimos cargar los clientes.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        );
+    }
+
+    return (
+        <section className="er-root er-scan">
+
+            {/* ================================= */}
+            {/* HEADER */}
+            {/* ================================= */}
+
+            <div className="mb-8">
+                <div className="flex items-center gap-3">
+                    <div className="er-hazard h-3 w-16" />
+
+                    <p className="er-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                        NetRunner // Administración
                     </p>
-
-                    <h1 className="mt-2 text-3xl font-black uppercase">
-                        Clientes
-                    </h1>
-
-                    <p className="mt-3 text-sm text-gray-500">
-                        Consulta los clientes registrados,
-                        su actividad y sus pedidos.
-                    </p>
-
                 </div>
 
-                {/* ================================= */}
-                {/* MÉTRICAS */}
-                {/* ================================= */}
+                <h1
+                    className="er-glitch mt-3 text-5xl font-bold uppercase tracking-wider text-white sm:text-6xl"
+                    data-text="Clientes"
+                >
+                    Clientes
+                </h1>
 
-                <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <p className="er-mono mt-3 text-sm text-gray-400">
+                    &gt; Consulta los clientes registrados, su actividad y sus
+                    pedidos
+                    <span className="er-blink text-[#fcee0a]">_</span>
+                </p>
+            </div>
 
-                    <div className="border border-white/10 bg-[#101416] p-5">
+            {/* ================================= */}
+            {/* MÉTRICAS */}
+            {/* ================================= */}
 
-                        <Users
-                            size={19}
-                            className="text-yellow-400"
-                        />
+            <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {summaryItems.map((item) => {
+                    const Icon = item.icon;
 
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-gray-600">
-                            Total clientes
-                        </p>
+                    return (
+                        <div
+                            key={item.label}
+                            className={`er-frame er-cut ${item.accent}`}
+                        >
+                            <div className="er-inner er-cut p-5">
+                                <div className="flex items-center justify-between">
+                                    <Icon size={20} className={item.text} />
 
-                        <p className="mt-2 text-2xl font-black text-white">
-                            {
-                                totalCustomers
-                            }
-                        </p>
+                                    <span className="er-mono text-[9px] text-gray-600">
+                                        {item.code}
+                                    </span>
+                                </div>
 
-                    </div>
+                                <p className="er-mono mt-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                    {item.label}
+                                </p>
 
-                    <div className="border border-white/10 bg-[#101416] p-5">
+                                <p
+                                    className={`mt-1 text-4xl font-bold ${item.text}`}
+                                >
+                                    {item.value}
+                                </p>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
 
-                        <UserCheck
-                            size={19}
-                            className="text-green-400"
-                        />
+            {/* ================================= */}
+            {/* BUSCADOR */}
+            {/* ================================= */}
 
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-gray-600">
-                            Con pedidos
-                        </p>
-
-                        <p className="mt-2 text-2xl font-black text-white">
-                            {
-                                customersWithOrders
-                            }
-                        </p>
-
-                    </div>
-
-                    <div className="border border-white/10 bg-[#101416] p-5">
-
-                        <ShoppingBag
-                            size={19}
-                            className="text-gray-400"
-                        />
-
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-gray-600">
-                            Sin pedidos
-                        </p>
-
-                        <p className="mt-2 text-2xl font-black text-white">
-                            {
-                                customersWithoutOrders
-                            }
-                        </p>
-
-                    </div>
-
-                    <div className="border border-white/10 bg-[#101416] p-5">
-
-                        <UserPlus
-                            size={19}
-                            className="text-yellow-400"
-                        />
-
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-gray-600">
-                            Nuevos · 30 días
-                        </p>
-
-                        <p className="mt-2 text-2xl font-black text-white">
-                            {
-                                newCustomers
-                            }
-                        </p>
-
-                    </div>
-
-                </div>
-
-                {/* ================================= */}
-                {/* BUSCADOR */}
-                {/* ================================= */}
-
-                <div className="mb-5 border border-white/10 bg-[#101416] p-4">
-
+            <div className="er-frame er-accent-cyan er-cut mb-5">
+                <div className="er-inner er-cut p-4">
                     <div className="relative">
-
                         <Search
                             size={16}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600"
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#00f0ff]/60"
                         />
 
                         <input
                             type="text"
-                            value={
-                                search
-                            }
-                            onChange={(
-                                event
-                            ) =>
-                                setSearch(
-                                    event.target.value
-                                )
-                            }
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
                             placeholder="Buscar por nombre, correo, teléfono o RUT..."
-                            className="w-full border border-white/10 bg-[#080B0D] py-3 pl-10 pr-4 text-sm text-white outline-none placeholder:text-gray-700 focus:border-yellow-400/50"
+                            className="er-input er-mono er-cut-sm w-full py-3 pl-10 pr-4 text-sm"
                         />
-
                     </div>
-
                 </div>
+            </div>
 
-                {/* ================================= */}
-                {/* TABLA */}
-                {/* ================================= */}
+            {/* ================================= */}
+            {/* TABLA */}
+            {/* ================================= */}
 
-                <div className="overflow-x-auto border border-white/10 bg-[#101416]">
-
+            <div className="er-frame er-accent-yellow er-cut">
+                <div className="er-inner er-cut overflow-x-auto">
                     <table className="w-full min-w-[1100px]">
-
                         <thead>
+                            <tr className="border-b border-[#fcee0a]/20 bg-[#fcee0a]/[0.03]">
+                                <th className={`${th} text-left`}>Cliente</th>
 
-                            <tr className="border-b border-white/10">
+                                <th className={`${th} text-left`}>Contacto</th>
 
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Cliente
-                                </th>
+                                <th className={`${th} text-left`}>RUT</th>
 
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Contacto
-                                </th>
+                                <th className={`${th} text-right`}>Pedidos</th>
 
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    RUT
-                                </th>
-
-                                <th className="px-5 py-4 text-right text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Pedidos
-                                </th>
-
-                                <th className="px-5 py-4 text-right text-[10px] font-black uppercase tracking-wider text-gray-600">
+                                <th className={`${th} text-right`}>
                                     Total pagado
                                 </th>
 
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
+                                <th className={`${th} text-left`}>
                                     Último pedido
                                 </th>
 
-                                <th className="px-5 py-4 text-right text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Acción
-                                </th>
-
+                                <th className={`${th} text-right`}>Acción</th>
                             </tr>
-
                         </thead>
 
                         <tbody>
+                            {filteredCustomers.map((customer) => {
+                                const orders = customer.orders ?? [];
 
-                            {filteredCustomers.map(
-                                (
-                                    customer
-                                ) => {
-                                    const orders =
-                                        customer.orders ??
-                                        [];
+                                const paidOrders = orders.filter(
+                                    (order) => order.paid_at !== null
+                                );
 
-                                    const paidOrders =
-                                        orders.filter(
-                                            (
-                                                order
-                                            ) =>
-                                                order.paid_at !==
-                                                null
-                                        );
+                                const totalPaid = paidOrders.reduce(
+                                    (total, order) =>
+                                        total + Number(order.total_amount ?? 0),
+                                    0
+                                );
 
-                                    const totalPaid =
-                                        paidOrders.reduce(
-                                            (
-                                                total,
-                                                order
-                                            ) =>
-                                                total +
-                                                Number(
-                                                    order.total_amount ??
-                                                        0
-                                                ),
-                                            0
-                                        );
+                                const lastOrder =
+                                    [...orders].sort(
+                                        (a, b) =>
+                                            new Date(b.created_at).getTime() -
+                                            new Date(a.created_at).getTime()
+                                    )[0] ?? null;
 
-                                    const lastOrder =
-                                        [...orders]
-                                            .sort(
-                                                (
-                                                    a,
-                                                    b
-                                                ) =>
-                                                    new Date(
-                                                        b.created_at
-                                                    ).getTime() -
-                                                    new Date(
-                                                        a.created_at
-                                                    ).getTime()
-                                            )[0] ??
-                                        null;
+                                return (
+                                    <tr
+                                        key={customer.id}
+                                        className="er-row border-b border-white/5 last:border-0"
+                                    >
+                                        {/* CLIENTE */}
 
-                                    return (
-                                        <tr
-                                            key={
-                                                customer.id
-                                            }
-                                            className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]"
-                                        >
-
-                                            {/* CLIENTE */}
-
-                                            <td className="px-5 py-4">
-
-                                                <div>
-
-                                                    <p className="text-sm font-bold text-gray-200">
-                                                        {customer.full_name ??
-                                                            "Sin nombre"}
-                                                    </p>
-
-                                                    <p className="mt-1 text-[10px] text-gray-700">
-                                                        Registro:{" "}
-                                                        {formatDate(
-                                                            customer.created_at
-                                                        )}
-                                                    </p>
-
-                                                </div>
-
-                                            </td>
-
-                                            {/* CONTACTO */}
-
-                                            <td className="px-5 py-4">
-
-                                                <p className="text-xs text-gray-300">
-                                                    {customer.email ??
-                                                        "—"}
+                                        <td className="px-5 py-4">
+                                            <div>
+                                                <p className="text-xl font-semibold uppercase tracking-wide text-gray-100">
+                                                    {customer.full_name ??
+                                                        "Sin nombre"}
                                                 </p>
 
-                                                <p className="mt-1 text-[10px] text-gray-600">
-                                                    {customer.phone ??
-                                                        "Sin teléfono"}
-                                                </p>
-
-                                            </td>
-
-                                            {/* RUT */}
-
-                                            <td className="px-5 py-4 font-mono text-xs text-gray-400">
-                                                {customer.rut ??
-                                                    "—"}
-                                            </td>
-
-                                            {/* PEDIDOS */}
-
-                                            <td className="px-5 py-4 text-right">
-
-                                                <span className="text-sm font-black text-white">
-                                                    {
-                                                        orders.length
-                                                    }
-                                                </span>
-
-                                            </td>
-
-                                            {/* TOTAL */}
-
-                                            <td className="px-5 py-4 text-right">
-
-                                                <span className="text-sm font-black text-gray-200">
-                                                    {formatMoney(
-                                                        totalPaid
+                                                <p className="er-mono mt-1 text-[10px] text-gray-600">
+                                                    Registro:{" "}
+                                                    {formatDate(
+                                                        customer.created_at
                                                     )}
-                                                </span>
+                                                </p>
+                                            </div>
+                                        </td>
 
-                                            </td>
+                                        {/* CONTACTO */}
 
-                                            {/* ÚLTIMO */}
+                                        <td className="px-5 py-4">
+                                            <p className="er-mono text-xs text-[#00f0ff]/80">
+                                                {customer.email ?? "—"}
+                                            </p>
 
-                                            <td className="px-5 py-4 text-xs text-gray-500">
-                                                {lastOrder
-                                                    ? formatDate(
-                                                          lastOrder.created_at
-                                                      )
-                                                    : "Sin pedidos"}
-                                            </td>
+                                            <p className="er-mono mt-1 text-[10px] text-gray-500">
+                                                {customer.phone ??
+                                                    "Sin teléfono"}
+                                            </p>
+                                        </td>
 
-                                            {/* ACCIÓN */}
+                                        {/* RUT */}
 
-                                            <td className="px-5 py-4">
+                                        <td className="er-mono px-5 py-4 text-xs text-gray-400">
+                                            {customer.rut ?? "—"}
+                                        </td>
 
-                                                <div className="flex justify-end">
+                                        {/* PEDIDOS */}
 
-                                                    <Link
-                                                        to={`/admin/clientes/${customer.id}`}
-                                                        className="inline-flex items-center gap-2 border border-yellow-400/20 px-3 py-2 text-[10px] font-black uppercase tracking-wider text-yellow-400 transition-colors hover:bg-yellow-400 hover:text-black"
-                                                    >
-                                                        <Eye
-                                                            size={13}
-                                                        />
+                                        <td className="px-5 py-4 text-right">
+                                            <span className="text-2xl font-bold text-white">
+                                                {orders.length}
+                                            </span>
+                                        </td>
 
-                                                        Ver
-                                                    </Link>
+                                        {/* TOTAL */}
 
-                                                </div>
+                                        <td className="px-5 py-4 text-right">
+                                            <span className="text-xl font-bold text-[#fcee0a]">
+                                                {formatMoney(totalPaid)}
+                                            </span>
+                                        </td>
 
-                                            </td>
+                                        {/* ÚLTIMO */}
 
-                                        </tr>
-                                    );
-                                }
-                            )}
+                                        <td className="er-mono px-5 py-4 text-xs text-gray-500">
+                                            {lastOrder
+                                                ? formatDate(
+                                                      lastOrder.created_at
+                                                  )
+                                                : "Sin pedidos"}
+                                        </td>
 
+                                        {/* ACCIÓN */}
+
+                                        <td className="px-5 py-4">
+                                            <div className="flex justify-end">
+                                                <Link
+                                                    to={`/admin/clientes/${customer.id}`}
+                                                    className="er-cut-sm er-mono inline-flex items-center gap-2 bg-[#fcee0a] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black transition hover:bg-[#00f0ff]"
+                                                >
+                                                    <Eye size={13} />
+
+                                                    Ver
+                                                </Link>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
                         </tbody>
-
                     </table>
 
-                    {filteredCustomers.length ===
-                        0 && (
+                    {filteredCustomers.length === 0 && (
                         <div className="py-16 text-center">
-
                             <Users
-                                size={28}
-                                className="mx-auto text-gray-800"
+                                size={30}
+                                className="mx-auto text-gray-700"
                             />
 
-                            <p className="mt-4 text-sm font-bold text-gray-500">
-                                No encontramos clientes.
+                            <p className="mt-4 text-lg font-bold uppercase tracking-wider text-gray-400">
+                                No encontramos clientes
                             </p>
 
+                            <p className="er-mono mt-2 text-xs text-gray-600">
+                                &gt; Prueba con otro término de búsqueda
+                                <span className="er-blink">_</span>
+                            </p>
                         </div>
                     )}
-
                 </div>
+            </div>
 
-            </section>
-        );
-    };
+            {/* ================================= */}
+            {/* FRANJA INFERIOR */}
+            {/* ================================= */}
+
+            <div className="mt-8 flex items-center gap-3">
+                <div className="er-hazard h-2 w-24" />
+
+                <div className="h-px flex-1 bg-gradient-to-r from-[#fcee0a]/40 to-transparent" />
+
+                <p className="er-mono text-[9px] uppercase tracking-[0.3em] text-gray-600">
+                    NetRunner · Night City Ops
+                </p>
+            </div>
+        </section>
+    );
+};

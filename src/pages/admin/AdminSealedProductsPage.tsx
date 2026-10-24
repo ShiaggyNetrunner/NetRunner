@@ -1,7 +1,4 @@
-import {
-    useMemo,
-    useState,
-} from "react";
+import { useMemo, useState } from "react";
 
 import {
     ArrowLeft,
@@ -14,688 +11,444 @@ import {
     X,
 } from "lucide-react";
 
-import {
-    Link,
-} from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import toast from "react-hot-toast";
 
-import {
-    AdminGalleryEditor,
-} from "../../components/admin/AdminGalleryEditor";
+import { AdminGalleryEditor } from "../../components/admin/AdminGalleryEditor";
 
-import {
-    useAdminGames,
-} from "../../hooks/admin/catalog/useAdminGames";
+import { useAdminGames } from "../../hooks/admin/catalog/useAdminGames";
 
-import {
-    useAdminSets,
-} from "../../hooks/admin/catalog/useAdminSets";
+import { useAdminSets } from "../../hooks/admin/catalog/useAdminSets";
 
-import {
-    useAdminSealedProducts,
-} from "../../hooks/admin/catalog/useAdminSealedProducts";
+import { useAdminSealedProducts } from "../../hooks/admin/catalog/useAdminSealedProducts";
 
 import {
     useCreateAdminSealedProduct,
     useUpdateAdminSealedProduct,
 } from "../../hooks/admin/catalog/useAdminSealedProductMutations";
 
-export const AdminSealedProductsPage =
-    () => {
-        const {
-            data: games = [],
-            isLoading:
-                isGamesLoading,
-        } = useAdminGames();
+export const AdminSealedProductsPage = () => {
+    const { data: games = [], isLoading: isGamesLoading } = useAdminGames();
 
-        const {
-            data: sets = [],
-            isLoading:
-                isSetsLoading,
-        } = useAdminSets();
+    const { data: sets = [], isLoading: isSetsLoading } = useAdminSets();
 
-        const {
-            data: sealedProducts = [],
-            isLoading:
-                isSealedLoading,
-            isError,
-        } = useAdminSealedProducts();
+    const {
+        data: sealedProducts = [],
+        isLoading: isSealedLoading,
+        isError,
+    } = useAdminSealedProducts();
 
-        const createSealed =
-            useCreateAdminSealedProduct();
+    const createSealed = useCreateAdminSealedProduct();
 
-        const updateSealed =
-            useUpdateAdminSealedProduct();
+    const updateSealed = useUpdateAdminSealedProduct();
 
-        const [
-            search,
-            setSearch,
-        ] = useState("");
+    const [search, setSearch] = useState("");
 
-        const [
-            gameFilter,
-            setGameFilter,
-        ] = useState(
-            "all"
-        );
+    const [gameFilter, setGameFilter] = useState("all");
 
-        const [
-            setFilter,
-            setSetFilter,
-        ] = useState(
-            "all"
-        );
+    const [setFilter, setSetFilter] = useState("all");
 
-        const [
-            isCreating,
-            setIsCreating,
-        ] = useState(
-            false
-        );
+    const [isCreating, setIsCreating] = useState(false);
 
-        const [
-            editingId,
-            setEditingId,
-        ] = useState<
-            string | null
-        >(
-            null
-        );
+    const [editingId, setEditingId] = useState<string | null>(null);
 
-        const [
-            gameId,
-            setGameId,
-        ] = useState("");
+    const [gameId, setGameId] = useState("");
 
-        const [
-            setId,
-            setSetId,
-        ] = useState("");
+    const [setId, setSetId] = useState("");
 
-        const [
-            name,
-            setName,
-        ] = useState("");
+    const [name, setName] = useState("");
 
-        const [
-            type,
-            setType,
-        ] = useState("");
+    const [type, setType] = useState("");
 
-        const [
-            imageUrl,
-            setImageUrl,
-        ] = useState("");
+    const [imageUrl, setImageUrl] = useState("");
 
-        const [
-            galleryImages,
-            setGalleryImages,
-        ] = useState<
-            string[]
-        >([]);
+    const [galleryImages, setGalleryImages] = useState<string[]>([]);
 
-        const [
-            description,
-            setDescription,
-        ] = useState("");
+    const [description, setDescription] = useState("");
 
-        const availableSets =
-            useMemo(
-                () => {
-                    if (
-                        !gameId
-                    ) {
-                        return [];
-                    }
-
-                    return sets.filter(
-                        (
-                            set
-                        ) =>
-                            set.game_id ===
-                            gameId
-                    );
-                },
-                [
-                    sets,
-                    gameId,
-                ]
-            );
-
-        const filterSets =
-            useMemo(
-                () => {
-                    if (
-                        gameFilter ===
-                        "all"
-                    ) {
-                        return sets;
-                    }
-
-                    return sets.filter(
-                        (
-                            set
-                        ) =>
-                            set.game_id ===
-                            gameFilter
-                    );
-                },
-                [
-                    sets,
-                    gameFilter,
-                ]
-            );
-
-        const resetForm =
-            () => {
-                setGameId("");
-                setSetId("");
-                setName("");
-                setType("");
-                setImageUrl("");
-                setGalleryImages(
-                    []
-                );
-                setDescription("");
-
-                setEditingId(
-                    null
-                );
-
-                setIsCreating(
-                    false
-                );
-            };
-
-        const handleCreate =
-            async () => {
-                if (
-                    !gameId
-                ) {
-                    toast.error(
-                        "Selecciona un juego."
-                    );
-                    return;
-                }
-
-                if (
-                    !setId
-                ) {
-                    toast.error(
-                        "Selecciona un set."
-                    );
-                    return;
-                }
-
-                if (
-                    !name.trim()
-                ) {
-                    toast.error(
-                        "Ingresa el nombre del producto."
-                    );
-                    return;
-                }
-
-                if (
-                    !type.trim()
-                ) {
-                    toast.error(
-                        "Selecciona el tipo de producto."
-                    );
-                    return;
-                }
-
-                try {
-                    await createSealed.mutateAsync({
-                        setId,
-                        name:
-                            name.trim(),
-                        type:
-                            type.trim(),
-                        imageUrl:
-                            imageUrl.trim() ||
-                            null,
-                        description:
-                            description.trim() ||
-                            null,
-                        galleryImages,
-                    });
-
-                    toast.success(
-                        "Producto sellado creado correctamente."
-                    );
-
-                    resetForm();
-                } catch (
-                    error
-                ) {
-                    console.error(
-                        error
-                    );
-
-                    toast.error(
-                        "No se pudo crear el producto sellado."
-                    );
-                }
-            };
-
-        const startEditing =
-            (
-                product:
-                    (typeof sealedProducts)[number]
-            ) => {
-                setEditingId(
-                    product.id
-                );
-
-                setGameId(
-                    product.set
-                        ?.game_id ??
-                        ""
-                );
-
-                setSetId(
-                    product.set_id
-                );
-
-                setName(
-                    product.name
-                );
-
-                setType(
-                    product.type
-                );
-
-                setImageUrl(
-                    product.image_url ??
-                    ""
-                );
-
-                setGalleryImages(
-                    [
-                        ...(product.images ??
-                            []),
-                    ]
-                        .sort(
-                            (
-                                a,
-                                b
-                            ) =>
-                                a.sort_order -
-                                b.sort_order
-                        )
-                        .map(
-                            (
-                                image
-                            ) =>
-                                image.image_url
-                        )
-                );
-
-                setDescription(
-                    product.description ??
-                    ""
-                );
-
-                setIsCreating(
-                    false
-                );
-            };
-
-        const handleUpdate =
-            async () => {
-                if (
-                    !editingId
-                ) {
-                    return;
-                }
-
-                if (
-                    !setId
-                ) {
-                    toast.error(
-                        "Selecciona un set."
-                    );
-                    return;
-                }
-
-                if (
-                    !name.trim()
-                ) {
-                    toast.error(
-                        "Ingresa el nombre del producto."
-                    );
-                    return;
-                }
-
-                if (
-                    !type.trim()
-                ) {
-                    toast.error(
-                        "Selecciona el tipo de producto."
-                    );
-                    return;
-                }
-
-                try {
-                    await updateSealed.mutateAsync({
-                        id:
-                            editingId,
-                        setId,
-                        name:
-                            name.trim(),
-                        type:
-                            type.trim(),
-                        imageUrl:
-                            imageUrl.trim() ||
-                            null,
-                        description:
-                            description.trim() ||
-                            null,
-                        galleryImages,
-                    });
-
-                    toast.success(
-                        "Producto sellado actualizado correctamente."
-                    );
-
-                    resetForm();
-                } catch (
-                    error
-                ) {
-                    console.error(
-                        error
-                    );
-
-                    toast.error(
-                        "No se pudo actualizar el producto sellado."
-                    );
-                }
-            };
-
-        const handleGameChange =
-            (
-                value: string
-            ) => {
-                setGameId(
-                    value
-                );
-                setSetId("");
-            };
-
-        const filteredProducts =
-            useMemo(
-                () => {
-                    const normalizedSearch =
-                        search
-                            .trim()
-                            .toLowerCase();
-
-                    return sealedProducts.filter(
-                        (
-                            product
-                        ) => {
-                            const productGameId =
-                                product.set
-                                    ?.game_id ??
-                                "";
-
-                            if (
-                                gameFilter !==
-                                    "all" &&
-                                productGameId !==
-                                    gameFilter
-                            ) {
-                                return false;
-                            }
-
-                            if (
-                                setFilter !==
-                                    "all" &&
-                                product.set_id !==
-                                    setFilter
-                            ) {
-                                return false;
-                            }
-
-                            if (
-                                !normalizedSearch
-                            ) {
-                                return true;
-                            }
-
-                            const productName =
-                                product.name.toLowerCase();
-
-                            const productType =
-                                product.type.toLowerCase();
-
-                            const setName =
-                                product.set
-                                    ?.name
-                                    ?.toLowerCase() ??
-                                "";
-
-                            const gameName =
-                                product.set
-                                    ?.game
-                                    ?.name
-                                    ?.toLowerCase() ??
-                                "";
-
-                            return (
-                                productName.includes(
-                                    normalizedSearch
-                                ) ||
-                                productType.includes(
-                                    normalizedSearch
-                                ) ||
-                                setName.includes(
-                                    normalizedSearch
-                                ) ||
-                                gameName.includes(
-                                    normalizedSearch
-                                )
-                            );
-                        }
-                    );
-                },
-                [
-                    sealedProducts,
-                    search,
-                    gameFilter,
-                    setFilter,
-                ]
-            );
-
-        if (
-            isGamesLoading ||
-            isSetsLoading ||
-            isSealedLoading
-        ) {
-            return (
-                <p className="text-sm text-gray-500">
-                    Cargando productos sellados...
-                </p>
-            );
+    const availableSets = useMemo(() => {
+        if (!gameId) {
+            return [];
         }
 
-        if (
-            isError
-        ) {
-            return (
-                <div className="border border-red-400/20 bg-red-400/[0.03] p-6">
-                    <p className="text-sm font-bold text-red-400">
-                        No pudimos cargar los productos sellados.
-                    </p>
-                </div>
-            );
+        return sets.filter((set) => set.game_id === gameId);
+    }, [sets, gameId]);
+
+    const filterSets = useMemo(() => {
+        if (gameFilter === "all") {
+            return sets;
         }
 
+        return sets.filter((set) => set.game_id === gameFilter);
+    }, [sets, gameFilter]);
+
+    const resetForm = () => {
+        setGameId("");
+        setSetId("");
+        setName("");
+        setType("");
+        setImageUrl("");
+        setGalleryImages([]);
+        setDescription("");
+
+        setEditingId(null);
+
+        setIsCreating(false);
+    };
+
+    const handleCreate = async () => {
+        if (!gameId) {
+            toast.error("Selecciona un juego.");
+            return;
+        }
+
+        if (!setId) {
+            toast.error("Selecciona un set.");
+            return;
+        }
+
+        if (!name.trim()) {
+            toast.error("Ingresa el nombre del producto.");
+            return;
+        }
+
+        if (!type.trim()) {
+            toast.error("Selecciona el tipo de producto.");
+            return;
+        }
+
+        try {
+            await createSealed.mutateAsync({
+                setId,
+                name: name.trim(),
+                type: type.trim(),
+                imageUrl: imageUrl.trim() || null,
+                description: description.trim() || null,
+                galleryImages,
+            });
+
+            toast.success("Producto sellado creado correctamente.");
+
+            resetForm();
+        } catch (error) {
+            console.error(error);
+
+            toast.error("No se pudo crear el producto sellado.");
+        }
+    };
+
+    const startEditing = (product: (typeof sealedProducts)[number]) => {
+        setEditingId(product.id);
+
+        setGameId(product.set?.game_id ?? "");
+
+        setSetId(product.set_id);
+
+        setName(product.name);
+
+        setType(product.type);
+
+        setImageUrl(product.image_url ?? "");
+
+        setGalleryImages(
+            [...(product.images ?? [])]
+                .sort((a, b) => a.sort_order - b.sort_order)
+                .map((image) => image.image_url)
+        );
+
+        setDescription(product.description ?? "");
+
+        setIsCreating(false);
+    };
+
+    const handleUpdate = async () => {
+        if (!editingId) {
+            return;
+        }
+
+        if (!setId) {
+            toast.error("Selecciona un set.");
+            return;
+        }
+
+        if (!name.trim()) {
+            toast.error("Ingresa el nombre del producto.");
+            return;
+        }
+
+        if (!type.trim()) {
+            toast.error("Selecciona el tipo de producto.");
+            return;
+        }
+
+        try {
+            await updateSealed.mutateAsync({
+                id: editingId,
+                setId,
+                name: name.trim(),
+                type: type.trim(),
+                imageUrl: imageUrl.trim() || null,
+                description: description.trim() || null,
+                galleryImages,
+            });
+
+            toast.success("Producto sellado actualizado correctamente.");
+
+            resetForm();
+        } catch (error) {
+            console.error(error);
+
+            toast.error("No se pudo actualizar el producto sellado.");
+        }
+    };
+
+    const handleGameChange = (value: string) => {
+        setGameId(value);
+        setSetId("");
+    };
+
+    const filteredProducts = useMemo(() => {
+        const normalizedSearch = search.trim().toLowerCase();
+
+        return sealedProducts.filter((product) => {
+            const productGameId = product.set?.game_id ?? "";
+
+            if (gameFilter !== "all" && productGameId !== gameFilter) {
+                return false;
+            }
+
+            if (setFilter !== "all" && product.set_id !== setFilter) {
+                return false;
+            }
+
+            if (!normalizedSearch) {
+                return true;
+            }
+
+            const productName = product.name.toLowerCase();
+
+            const productType = product.type.toLowerCase();
+
+            const setName = product.set?.name?.toLowerCase() ?? "";
+
+            const gameName = product.set?.game?.name?.toLowerCase() ?? "";
+
+            return (
+                productName.includes(normalizedSearch) ||
+                productType.includes(normalizedSearch) ||
+                setName.includes(normalizedSearch) ||
+                gameName.includes(normalizedSearch)
+            );
+        });
+    }, [sealedProducts, search, gameFilter, setFilter]);
+
+    // =====================================================
+    // CLASES REUTILIZABLES
+    // =====================================================
+
+    const th =
+        "er-mono px-5 py-4 text-[10px] font-normal uppercase tracking-[0.2em] text-[#00f0ff]/70";
+
+    const labelClass =
+        "er-mono text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70";
+
+    const backLink =
+        "er-mono mb-7 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-500 transition-colors hover:text-[#fcee0a]";
+
+    const selectClass =
+        "er-input er-mono er-cut-sm mt-2 w-full px-4 py-3 text-sm uppercase tracking-wider";
+
+    const inputClass = "er-input er-mono er-cut-sm mt-2 w-full px-4 py-3 text-sm";
+
+    if (isGamesLoading || isSetsLoading || isSealedLoading) {
         return (
-            <section>
+            <section className="er-root">
 
-                <Link
-                    to="/admin/catalogo"
-                    className="mb-7 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-gray-500 transition-colors hover:text-yellow-400"
-                >
-                    <ArrowLeft size={15} />
-                    Volver al catálogo
-                </Link>
+                <p className="er-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                    &gt; Cargando productos sellados
+                    <span className="er-blink">_</span>
+                </p>
+            </section>
+        );
+    }
 
-                <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-                    <div>
-                        <p className="text-xs font-black uppercase tracking-[0.2em] text-yellow-400">
-                            Catálogo
+    if (isError) {
+        return (
+            <section className="er-root">
+
+                <div className="er-frame er-accent-pink er-cut">
+                    <div className="er-inner er-cut p-6">
+                        <p className="er-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            // Error de sistema
                         </p>
 
-                        <h1 className="mt-2 text-3xl font-black uppercase">
-                            Sellados
-                        </h1>
+                        <p className="mt-2 text-xl font-bold uppercase tracking-wide text-[#ff2a6d]">
+                            No pudimos cargar los productos sellados.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        );
+    }
 
-                        <p className="mt-3 text-sm text-gray-500">
-                            Gestiona ETB, booster boxes, decks y otros productos sellados.
+    return (
+        <section className="er-root er-scan">
+
+            {/* ================================= */}
+            {/* VOLVER */}
+            {/* ================================= */}
+
+            <Link to="/admin/catalogo" className={backLink}>
+                <ArrowLeft size={15} />
+                Volver al catálogo
+            </Link>
+
+            {/* ================================= */}
+            {/* HEADER */}
+            {/* ================================= */}
+
+            <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+                <div>
+                    <div className="flex items-center gap-3">
+                        <div className="er-hazard h-3 w-16" />
+
+                        <p className="er-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                            NetRunner // Catálogo
                         </p>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => {
-                            resetForm();
-                            setIsCreating(
-                                true
-                            );
-                        }}
-                        className="inline-flex items-center justify-center gap-2 bg-yellow-400 px-5 py-3.5 text-xs font-black uppercase tracking-wider text-black hover:bg-yellow-300"
+                    <h1
+                        className="er-glitch mt-3 text-5xl font-bold uppercase tracking-wider text-white sm:text-6xl"
+                        data-text="Sellados"
                     >
-                        <Plus size={16} />
-                        Nuevo sellado
-                    </button>
+                        Sellados
+                    </h1>
+
+                    <p className="er-mono mt-3 text-sm text-gray-400">
+                        &gt; Gestiona ETB, booster boxes, decks y otros
+                        productos sellados
+                        <span className="er-blink text-[#fcee0a]">_</span>
+                    </p>
                 </div>
 
-                {(isCreating ||
-                    editingId) && (
-                    <div className="mb-7 border border-yellow-400/20 bg-[#101416] p-6">
+                <button
+                    type="button"
+                    onClick={() => {
+                        resetForm();
+                        setIsCreating(true);
+                    }}
+                    className="er-btn-primary er-cut-sm inline-flex items-center justify-center gap-2 px-5 py-3.5 text-base font-bold uppercase tracking-widest"
+                >
+                    <Plus size={16} />
+                    Nuevo sellado
+                </button>
+            </div>
 
+            {/* ================================= */}
+            {/* FORMULARIO */}
+            {/* ================================= */}
+
+            {(isCreating || editingId) && (
+                <div
+                    className={`er-frame er-cut mb-7 ${
+                        editingId ? "er-accent-cyan" : "er-accent-yellow"
+                    }`}
+                >
+                    <div className="er-inner er-cut p-6">
                         <div className="flex items-center justify-between gap-4">
-                            <h2 className="text-sm font-black uppercase">
-                                {editingId
-                                    ? "Editar producto sellado"
-                                    : "Nuevo producto sellado"}
-                            </h2>
+                            <div>
+                                <p className="er-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                    // {editingId ? "Modo edición" : "Nuevo registro"}
+                                </p>
+
+                                <h2 className="mt-1 text-2xl font-bold uppercase tracking-wider text-white">
+                                    {editingId
+                                        ? "Editar producto sellado"
+                                        : "Nuevo producto sellado"}
+                                </h2>
+                            </div>
 
                             <button
                                 type="button"
                                 onClick={resetForm}
-                                className="text-gray-600 hover:text-white"
+                                aria-label="Cerrar formulario"
+                                className="text-gray-600 transition-colors hover:text-[#ff2a6d]"
                             >
-                                <X size={18} />
+                                <X size={20} />
                             </button>
                         </div>
 
                         <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                             <label>
-                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-                                    Juego
-                                </span>
+                                <span className={labelClass}>Juego</span>
 
                                 <select
                                     value={gameId}
                                     onChange={(event) =>
-                                        handleGameChange(
-                                            event.target.value
-                                        )
+                                        handleGameChange(event.target.value)
                                     }
-                                    className="mt-2 w-full border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-gray-300 outline-none focus:border-yellow-400/50"
+                                    className={selectClass}
                                 >
                                     <option value="">
                                         Seleccionar juego...
                                     </option>
 
-                                    {games.map(
-                                        (
-                                            game
-                                        ) => (
-                                            <option
-                                                key={game.id}
-                                                value={game.id}
-                                            >
-                                                {game.name}
-                                            </option>
-                                        )
-                                    )}
+                                    {games.map((game) => (
+                                        <option key={game.id} value={game.id}>
+                                            {game.name}
+                                        </option>
+                                    ))}
                                 </select>
                             </label>
 
                             <label>
-                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-                                    Set
-                                </span>
+                                <span className={labelClass}>Set</span>
 
                                 <select
                                     value={setId}
                                     onChange={(event) =>
-                                        setSetId(
-                                            event.target.value
-                                        )
+                                        setSetId(event.target.value)
                                     }
                                     disabled={!gameId}
-                                    className="mt-2 w-full border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-gray-300 outline-none disabled:opacity-40 focus:border-yellow-400/50"
+                                    className={selectClass}
                                 >
                                     <option value="">
                                         Seleccionar set...
                                     </option>
 
-                                    {availableSets.map(
-                                        (
-                                            set
-                                        ) => (
-                                            <option
-                                                key={set.id}
-                                                value={set.id}
-                                            >
-                                                {set.name}
-                                                {set.code
-                                                    ? ` (${set.code})`
-                                                    : ""}
-                                            </option>
-                                        )
-                                    )}
+                                    {availableSets.map((set) => (
+                                        <option key={set.id} value={set.id}>
+                                            {set.name}
+                                            {set.code ? ` (${set.code})` : ""}
+                                        </option>
+                                    ))}
                                 </select>
                             </label>
 
                             <label>
-                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-                                    Nombre
-                                </span>
+                                <span className={labelClass}>Nombre</span>
 
                                 <input
                                     type="text"
                                     value={name}
                                     onChange={(event) =>
-                                        setName(
-                                            event.target.value
-                                        )
+                                        setName(event.target.value)
                                     }
                                     placeholder="Ej: Elite Trainer Box"
-                                    className="mt-2 w-full border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-white outline-none placeholder:text-gray-700 focus:border-yellow-400/50"
+                                    className={inputClass}
                                 />
                             </label>
 
                             <label>
-                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-                                    Tipo
-                                </span>
+                                <span className={labelClass}>Tipo</span>
 
                                 <select
                                     value={type}
                                     onChange={(event) =>
-                                        setType(
-                                            event.target.value
-                                        )
+                                        setType(event.target.value)
                                     }
-                                    className="mt-2 w-full border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-gray-300 outline-none focus:border-yellow-400/50"
+                                    className={selectClass}
                                 >
                                     <option value="">
                                         Seleccionar tipo...
@@ -709,58 +462,42 @@ export const AdminSealedProductsPage =
                                     <option value="Booster Bundle">
                                         Booster Bundle
                                     </option>
-                                    <option value="Deck">
-                                        Deck
-                                    </option>
+                                    <option value="Deck">Deck</option>
                                     <option value="Collection">
                                         Collection
                                     </option>
-                                    <option value="Tin">
-                                        Tin
-                                    </option>
-                                    <option value="Blister">
-                                        Blister
-                                    </option>
-                                    <option value="Other">
-                                        Otro
-                                    </option>
+                                    <option value="Tin">Tin</option>
+                                    <option value="Blister">Blister</option>
+                                    <option value="Other">Otro</option>
                                 </select>
                             </label>
 
                             <label className="md:col-span-2">
-                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-                                    URL portada
-                                </span>
+                                <span className={labelClass}>URL portada</span>
 
                                 <input
                                     type="url"
                                     value={imageUrl}
                                     onChange={(event) =>
-                                        setImageUrl(
-                                            event.target.value
-                                        )
+                                        setImageUrl(event.target.value)
                                     }
                                     placeholder="https://..."
-                                    className="mt-2 w-full border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-white outline-none placeholder:text-gray-700 focus:border-yellow-400/50"
+                                    className={inputClass}
                                 />
                             </label>
                         </div>
 
                         <label className="mt-5 block">
-                            <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-                                Descripción
-                            </span>
+                            <span className={labelClass}>Descripción</span>
 
                             <textarea
                                 value={description}
                                 onChange={(event) =>
-                                    setDescription(
-                                        event.target.value
-                                    )
+                                    setDescription(event.target.value)
                                 }
                                 rows={4}
                                 placeholder="Descripción opcional..."
-                                className="mt-2 w-full resize-none border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-white outline-none placeholder:text-gray-700 focus:border-yellow-400/50"
+                                className={`${inputClass} resize-none`}
                             />
                         </label>
 
@@ -773,209 +510,174 @@ export const AdminSealedProductsPage =
 
                         <button
                             type="button"
-                            onClick={
-                                editingId
-                                    ? handleUpdate
-                                    : handleCreate
-                            }
+                            onClick={editingId ? handleUpdate : handleCreate}
                             disabled={
-                                createSealed.isPending ||
-                                updateSealed.isPending
+                                createSealed.isPending || updateSealed.isPending
                             }
-                            className="mt-6 inline-flex items-center gap-2 bg-yellow-400 px-5 py-3 text-xs font-black uppercase tracking-wider text-black hover:bg-yellow-300 disabled:bg-gray-700 disabled:text-gray-500"
+                            className="er-btn-primary er-cut-sm mt-6 inline-flex items-center gap-2 px-5 py-3 text-base font-bold uppercase tracking-widest"
                         >
                             <Save size={15} />
 
-                            {editingId
-                                ? "Guardar cambios"
-                                : "Crear sellado"}
+                            {editingId ? "Guardar cambios" : "Crear sellado"}
                         </button>
                     </div>
-                )}
+                </div>
+            )}
 
-                <div className="mb-5 grid gap-3 border border-white/10 bg-[#101416] p-4 lg:grid-cols-[1fr_220px_260px]">
+            {/* ================================= */}
+            {/* FILTROS */}
+            {/* ================================= */}
+
+            <div className="er-frame er-accent-cyan er-cut mb-5">
+                <div className="er-inner er-cut grid gap-3 p-4 lg:grid-cols-[1fr_220px_260px]">
                     <div className="relative">
                         <Search
                             size={16}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600"
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#00f0ff]/60"
                         />
 
                         <input
                             type="text"
                             value={search}
-                            onChange={(event) =>
-                                setSearch(
-                                    event.target.value
-                                )
-                            }
+                            onChange={(event) => setSearch(event.target.value)}
                             placeholder="Buscar nombre, tipo, set..."
-                            className="w-full border border-white/10 bg-[#080B0D] py-3 pl-10 pr-4 text-sm text-white outline-none placeholder:text-gray-700 focus:border-yellow-400/50"
+                            className="er-input er-mono er-cut-sm w-full py-3 pl-10 pr-4 text-sm"
                         />
                     </div>
 
                     <select
                         value={gameFilter}
                         onChange={(event) => {
-                            setGameFilter(
-                                event.target.value
-                            );
-                            setSetFilter(
-                                "all"
-                            );
+                            setGameFilter(event.target.value);
+                            setSetFilter("all");
                         }}
-                        className="border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-gray-300 outline-none focus:border-yellow-400/50"
+                        className="er-input er-mono er-cut-sm px-4 py-3 text-sm uppercase tracking-wider"
                     >
-                        <option value="all">
-                            Todos los juegos
-                        </option>
+                        <option value="all">Todos los juegos</option>
 
-                        {games.map(
-                            (
-                                game
-                            ) => (
-                                <option
-                                    key={game.id}
-                                    value={game.id}
-                                >
-                                    {game.name}
-                                </option>
-                            )
-                        )}
+                        {games.map((game) => (
+                            <option key={game.id} value={game.id}>
+                                {game.name}
+                            </option>
+                        ))}
                     </select>
 
                     <select
                         value={setFilter}
-                        onChange={(event) =>
-                            setSetFilter(
-                                event.target.value
-                            )
-                        }
-                        className="border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-gray-300 outline-none focus:border-yellow-400/50"
+                        onChange={(event) => setSetFilter(event.target.value)}
+                        className="er-input er-mono er-cut-sm px-4 py-3 text-sm uppercase tracking-wider"
                     >
-                        <option value="all">
-                            Todos los sets
-                        </option>
+                        <option value="all">Todos los sets</option>
 
-                        {filterSets.map(
-                            (
-                                set
-                            ) => (
-                                <option
-                                    key={set.id}
-                                    value={set.id}
-                                >
-                                    {set.name}
-                                </option>
-                            )
-                        )}
+                        {filterSets.map((set) => (
+                            <option key={set.id} value={set.id}>
+                                {set.name}
+                            </option>
+                        ))}
                     </select>
                 </div>
+            </div>
 
-                <p className="mb-3 text-xs text-gray-600">
-                    {filteredProducts.length}{" "}
-                    producto
-                    {filteredProducts.length !==
-                    1
-                        ? "s"
-                        : ""}
-                </p>
+            <p className="er-mono mb-3 text-[11px] uppercase tracking-widest text-gray-500">
+                &gt; {filteredProducts.length} producto
+                {filteredProducts.length !== 1 ? "s" : ""} encontrado
+                {filteredProducts.length !== 1 ? "s" : ""}
+            </p>
 
-                <div className="overflow-x-auto border border-white/10 bg-[#101416]">
+            {/* ================================= */}
+            {/* TABLA */}
+            {/* ================================= */}
+
+            <div className="er-frame er-accent-yellow er-cut">
+                <div className="er-inner er-cut overflow-x-auto">
                     <table className="w-full min-w-[950px]">
                         <thead>
-                            <tr className="border-b border-white/10">
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Producto
-                                </th>
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Juego
-                                </th>
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Set
-                                </th>
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Tipo
-                                </th>
-                                <th className="px-5 py-4 text-right text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Acción
-                                </th>
+                            <tr className="border-b border-[#fcee0a]/20 bg-[#fcee0a]/[0.03]">
+                                <th className={`${th} text-left`}>Producto</th>
+
+                                <th className={`${th} text-left`}>Juego</th>
+
+                                <th className={`${th} text-left`}>Set</th>
+
+                                <th className={`${th} text-left`}>Tipo</th>
+
+                                <th className={`${th} text-right`}>Acción</th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            {filteredProducts.length >
-                            0 ? (
-                                filteredProducts.map(
-                                    (
-                                        product
-                                    ) => (
-                                        <tr
-                                            key={product.id}
-                                            className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]"
-                                        >
-                                            <td className="px-5 py-4">
-                                                <div className="flex items-center gap-4">
-                                                    <div className="flex h-20 w-20 shrink-0 items-center justify-center bg-[#080B0D] p-2">
-                                                        {product.image_url ? (
-                                                            <img
-                                                                src={product.image_url}
-                                                                alt={product.name}
-                                                                className="h-full w-full object-contain"
-                                                            />
-                                                        ) : (
-                                                            <ImageIcon
-                                                                size={20}
-                                                                className="text-gray-700"
-                                                            />
-                                                        )}
-                                                    </div>
-
-                                                    <div>
-                                                        <p className="text-sm font-bold text-gray-200">
-                                                            {product.name}
-                                                        </p>
-
-                                                        <p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-gray-700">
-                                                            {product.images?.length ?? 0}{" "}
-                                                            {(product.images?.length ?? 0) === 1
-                                                                ? "foto adicional"
-                                                                : "fotos adicionales"}
-                                                        </p>
-                                                    </div>
+                            {filteredProducts.length > 0 ? (
+                                filteredProducts.map((product) => (
+                                    <tr
+                                        key={product.id}
+                                        className="er-row border-b border-white/5 last:border-0"
+                                    >
+                                        <td className="px-5 py-4">
+                                            <div className="flex items-center gap-4">
+                                                <div className="er-cut-sm flex h-20 w-20 shrink-0 items-center justify-center bg-[#07070d] p-2 shadow-[inset_0_0_0_1px_rgba(0,240,255,0.2)]">
+                                                    {product.image_url ? (
+                                                        <img
+                                                            src={
+                                                                product.image_url
+                                                            }
+                                                            alt={product.name}
+                                                            className="h-full w-full object-contain"
+                                                        />
+                                                    ) : (
+                                                        <ImageIcon
+                                                            size={20}
+                                                            className="text-gray-700"
+                                                        />
+                                                    )}
                                                 </div>
-                                            </td>
 
-                                            <td className="px-5 py-4 text-sm text-gray-400">
+                                                <div>
+                                                    <p className="text-xl font-semibold uppercase tracking-wide text-gray-100">
+                                                        {product.name}
+                                                    </p>
+
+                                                    <p className="er-mono mt-1 text-[10px] uppercase tracking-widest text-gray-600">
+                                                        {product.images
+                                                            ?.length ?? 0}{" "}
+                                                        {(product.images
+                                                            ?.length ?? 0) === 1
+                                                            ? "foto adicional"
+                                                            : "fotos adicionales"}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td className="px-5 py-4">
+                                            <p className="text-sm font-semibold uppercase tracking-wide text-[#00f0ff]">
                                                 {product.set?.game?.name ?? "—"}
-                                            </td>
+                                            </p>
+                                        </td>
 
-                                            <td className="px-5 py-4 text-sm text-gray-400">
-                                                {product.set?.name ?? "—"}
-                                            </td>
+                                        <td className="px-5 py-4 text-base font-medium text-gray-300">
+                                            {product.set?.name ?? "—"}
+                                        </td>
 
-                                            <td className="px-5 py-4">
-                                                <span className="border border-white/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-gray-400">
-                                                    {product.type}
-                                                </span>
-                                            </td>
+                                        <td className="px-5 py-4">
+                                            <span className="er-cut-sm er-mono inline-flex bg-[#ff2a6d]/10 px-3 py-1 text-[10px] uppercase tracking-widest text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)]">
+                                                {product.type}
+                                            </span>
+                                        </td>
 
-                                            <td className="px-5 py-4 text-right">
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        startEditing(
-                                                            product
-                                                        )
-                                                    }
-                                                    className="inline-flex items-center gap-2 border border-white/10 px-4 py-2 text-[10px] font-black uppercase tracking-wider text-gray-400 transition-colors hover:border-yellow-400/30 hover:text-yellow-400"
-                                                >
-                                                    <Pencil size={13} />
-                                                    Editar
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    )
-                                )
+                                        <td className="px-5 py-4 text-right">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    startEditing(product)
+                                                }
+                                                className="er-cut-sm er-mono inline-flex items-center gap-2 bg-[#fcee0a] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black transition hover:bg-[#00f0ff]"
+                                            >
+                                                <Pencil size={13} />
+                                                Editar
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))
                             ) : (
                                 <tr>
                                     <td
@@ -983,12 +685,17 @@ export const AdminSealedProductsPage =
                                         className="px-5 py-16 text-center"
                                     >
                                         <Box
-                                            size={28}
-                                            className="mx-auto text-gray-800"
+                                            size={30}
+                                            className="mx-auto text-gray-700"
                                         />
 
-                                        <p className="mt-4 text-sm font-bold text-gray-500">
+                                        <p className="mt-4 text-lg font-bold uppercase tracking-wider text-gray-400">
                                             No encontramos productos sellados
+                                        </p>
+
+                                        <p className="er-mono mt-2 text-xs text-gray-600">
+                                            &gt; Prueba con otros filtros
+                                            <span className="er-blink">_</span>
                                         </p>
                                     </td>
                                 </tr>
@@ -996,7 +703,21 @@ export const AdminSealedProductsPage =
                         </tbody>
                     </table>
                 </div>
+            </div>
 
-            </section>
-        );
-    };
+            {/* ================================= */}
+            {/* FRANJA INFERIOR */}
+            {/* ================================= */}
+
+            <div className="mt-8 flex items-center gap-3">
+                <div className="er-hazard h-2 w-24" />
+
+                <div className="h-px flex-1 bg-gradient-to-r from-[#fcee0a]/40 to-transparent" />
+
+                <p className="er-mono text-[9px] uppercase tracking-[0.3em] text-gray-600">
+                    NetRunner · Night City Ops
+                </p>
+            </div>
+        </section>
+    );
+};

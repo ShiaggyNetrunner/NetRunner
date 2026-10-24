@@ -1,7 +1,4 @@
-import {
-    useMemo,
-    useState,
-} from "react";
+import { useMemo, useState } from "react";
 
 import {
     ArrowLeft,
@@ -14,884 +11,587 @@ import {
     X,
 } from "lucide-react";
 
-import {
-    Link,
-} from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import toast from "react-hot-toast";
 
-import {
-    useAdminGames,
-} from "../../hooks/admin/catalog/useAdminGames";
+import { useAdminGames } from "../../hooks/admin/catalog/useAdminGames";
 
-import {
-    useAdminSets,
-} from "../../hooks/admin/catalog/useAdminSets";
+import { useAdminSets } from "../../hooks/admin/catalog/useAdminSets";
 
 import {
     useCreateAdminSet,
     useUpdateAdminSet,
 } from "../../hooks/admin/catalog/useAdminSetMutations";
 
-export const AdminSetsPage =
-    () => {
-        // =====================================================
-        // DATOS
-        // =====================================================
+export const AdminSetsPage = () => {
+    // =====================================================
+    // DATOS
+    // =====================================================
 
-        const {
-            data: games = [],
-            isLoading:
-                isGamesLoading,
-        } = useAdminGames();
+    const { data: games = [], isLoading: isGamesLoading } = useAdminGames();
 
-        const {
-            data: sets = [],
-            isLoading:
-                isSetsLoading,
-            isError,
-        } = useAdminSets();
+    const { data: sets = [], isLoading: isSetsLoading, isError } = useAdminSets();
 
-        const createSet =
-            useCreateAdminSet();
+    const createSet = useCreateAdminSet();
 
-        const updateSet =
-            useUpdateAdminSet();
+    const updateSet = useUpdateAdminSet();
 
-        // =====================================================
-        // FILTROS
-        // =====================================================
+    // =====================================================
+    // FILTROS
+    // =====================================================
 
-        const [
-            search,
-            setSearch,
-        ] = useState("");
+    const [search, setSearch] = useState("");
 
-        const [
-            gameFilter,
-            setGameFilter,
-        ] = useState(
-            "all"
-        );
+    const [gameFilter, setGameFilter] = useState("all");
 
-        // =====================================================
-        // FORMULARIO
-        // =====================================================
+    // =====================================================
+    // FORMULARIO
+    // =====================================================
 
-        const [
-            isCreating,
-            setIsCreating,
-        ] = useState(
-            false
-        );
+    const [isCreating, setIsCreating] = useState(false);
 
-        const [
-            editingId,
-            setEditingId,
-        ] = useState<
-            string | null
-        >(
-            null
-        );
+    const [editingId, setEditingId] = useState<string | null>(null);
 
-        const [
-            gameId,
-            setGameId,
-        ] = useState("");
+    const [gameId, setGameId] = useState("");
 
-        const [
-            name,
-            setName,
-        ] = useState("");
+    const [name, setName] = useState("");
 
-        const [
-            code,
-            setCode,
-        ] = useState("");
+    const [code, setCode] = useState("");
 
-        const [
-            releaseDate,
-            setReleaseDate,
-        ] = useState("");
+    const [releaseDate, setReleaseDate] = useState("");
 
-        // =====================================================
-        // LIMPIAR
-        // =====================================================
+    // =====================================================
+    // LIMPIAR
+    // =====================================================
 
-        const resetForm =
-            () => {
-                setGameId("");
-                setName("");
-                setCode("");
-                setReleaseDate("");
+    const resetForm = () => {
+        setGameId("");
+        setName("");
+        setCode("");
+        setReleaseDate("");
 
-                setEditingId(
-                    null
-                );
+        setEditingId(null);
 
-                setIsCreating(
-                    false
-                );
-            };
+        setIsCreating(false);
+    };
 
-        // =====================================================
-        // CREAR
-        // =====================================================
+    // =====================================================
+    // CREAR
+    // =====================================================
 
-        const handleCreate =
-            async () => {
-                if (
-                    !gameId
-                ) {
-                    toast.error(
-                        "Selecciona un juego."
-                    );
+    const handleCreate = async () => {
+        if (!gameId) {
+            toast.error("Selecciona un juego.");
 
-                    return;
-                }
-
-                if (
-                    !name.trim()
-                ) {
-                    toast.error(
-                        "Ingresa el nombre del set."
-                    );
-
-                    return;
-                }
-
-                try {
-                    await createSet.mutateAsync({
-                        gameId,
-
-                        name:
-                            name.trim(),
-
-                        code:
-                            code.trim() ||
-                            null,
-
-                        releaseDate:
-                            releaseDate ||
-                            null,
-                    });
-
-                    toast.success(
-                        "Set creado correctamente."
-                    );
-
-                    resetForm();
-                } catch (
-                    error
-                ) {
-                    console.error(
-                        error
-                    );
-
-                    toast.error(
-                        "No se pudo crear el set."
-                    );
-                }
-            };
-
-        // =====================================================
-        // EDITAR
-        // =====================================================
-
-        const startEditing =
-            (
-                set:
-                    (typeof sets)[number]
-            ) => {
-                setEditingId(
-                    set.id
-                );
-
-                setGameId(
-                    set.game_id
-                );
-
-                setName(
-                    set.name
-                );
-
-                setCode(
-                    set.code ??
-                    ""
-                );
-
-                setReleaseDate(
-                    set.release_date ??
-                    ""
-                );
-
-                setIsCreating(
-                    false
-                );
-            };
-
-        const handleUpdate =
-            async () => {
-                if (
-                    !editingId
-                ) {
-                    return;
-                }
-
-                if (
-                    !gameId
-                ) {
-                    toast.error(
-                        "Selecciona un juego."
-                    );
-
-                    return;
-                }
-
-                if (
-                    !name.trim()
-                ) {
-                    toast.error(
-                        "Ingresa el nombre del set."
-                    );
-
-                    return;
-                }
-
-                try {
-                    await updateSet.mutateAsync({
-                        id:
-                            editingId,
-
-                        gameId,
-
-                        name:
-                            name.trim(),
-
-                        code:
-                            code.trim() ||
-                            null,
-
-                        releaseDate:
-                            releaseDate ||
-                            null,
-                    });
-
-                    toast.success(
-                        "Set actualizado correctamente."
-                    );
-
-                    resetForm();
-                } catch (
-                    error
-                ) {
-                    console.error(
-                        error
-                    );
-
-                    toast.error(
-                        "No se pudo actualizar el set."
-                    );
-                }
-            };
-
-        // =====================================================
-        // FILTROS
-        // =====================================================
-
-        const filteredSets =
-            useMemo(
-                () => {
-                    const normalizedSearch =
-                        search
-                            .trim()
-                            .toLowerCase();
-
-                    return sets.filter(
-                        (
-                            set
-                        ) => {
-                            if (
-                                gameFilter !==
-                                    "all" &&
-                                set.game_id !==
-                                    gameFilter
-                            ) {
-                                return false;
-                            }
-
-                            if (
-                                !normalizedSearch
-                            ) {
-                                return true;
-                            }
-
-                            const setName =
-                                set.name.toLowerCase();
-
-                            const setCode =
-                                set.code
-                                    ?.toLowerCase() ??
-                                "";
-
-                            const gameName =
-                                set.game
-                                    ?.name
-                                    ?.toLowerCase() ??
-                                "";
-
-                            return (
-                                setName.includes(
-                                    normalizedSearch
-                                ) ||
-                                setCode.includes(
-                                    normalizedSearch
-                                ) ||
-                                gameName.includes(
-                                    normalizedSearch
-                                )
-                            );
-                        }
-                    );
-                },
-                [
-                    sets,
-                    search,
-                    gameFilter,
-                ]
-            );
-
-        // =====================================================
-        // FECHA
-        // =====================================================
-
-        const formatDate =
-            (
-                value:
-                    | string
-                    | null
-            ) => {
-                if (
-                    !value
-                ) {
-                    return "Sin fecha";
-                }
-
-                return new Date(
-                    `${value}T00:00:00`
-                ).toLocaleDateString(
-                    "es-CL"
-                );
-            };
-
-        // =====================================================
-        // CARGANDO
-        // =====================================================
-
-        if (
-            isGamesLoading ||
-            isSetsLoading
-        ) {
-            return (
-                <p className="text-sm text-gray-500">
-                    Cargando sets...
-                </p>
-            );
+            return;
         }
 
-        // =====================================================
-        // ERROR
-        // =====================================================
+        if (!name.trim()) {
+            toast.error("Ingresa el nombre del set.");
 
-        if (
-            isError
-        ) {
-            return (
-                <div className="border border-red-400/20 bg-red-400/[0.03] p-6">
-
-                    <p className="text-sm font-bold text-red-400">
-                        No pudimos cargar los sets.
-                    </p>
-
-                </div>
-            );
+            return;
         }
 
-        // =====================================================
-        // PÁGINA
-        // =====================================================
+        try {
+            await createSet.mutateAsync({
+                gameId,
+                name: name.trim(),
+                code: code.trim() || null,
+                releaseDate: releaseDate || null,
+            });
 
+            toast.success("Set creado correctamente.");
+
+            resetForm();
+        } catch (error) {
+            console.error(error);
+
+            toast.error("No se pudo crear el set.");
+        }
+    };
+
+    // =====================================================
+    // EDITAR
+    // =====================================================
+
+    const startEditing = (set: (typeof sets)[number]) => {
+        setEditingId(set.id);
+
+        setGameId(set.game_id);
+
+        setName(set.name);
+
+        setCode(set.code ?? "");
+
+        setReleaseDate(set.release_date ?? "");
+
+        setIsCreating(false);
+    };
+
+    const handleUpdate = async () => {
+        if (!editingId) {
+            return;
+        }
+
+        if (!gameId) {
+            toast.error("Selecciona un juego.");
+
+            return;
+        }
+
+        if (!name.trim()) {
+            toast.error("Ingresa el nombre del set.");
+
+            return;
+        }
+
+        try {
+            await updateSet.mutateAsync({
+                id: editingId,
+                gameId,
+                name: name.trim(),
+                code: code.trim() || null,
+                releaseDate: releaseDate || null,
+            });
+
+            toast.success("Set actualizado correctamente.");
+
+            resetForm();
+        } catch (error) {
+            console.error(error);
+
+            toast.error("No se pudo actualizar el set.");
+        }
+    };
+
+    // =====================================================
+    // FILTROS
+    // =====================================================
+
+    const filteredSets = useMemo(() => {
+        const normalizedSearch = search.trim().toLowerCase();
+
+        return sets.filter((set) => {
+            if (gameFilter !== "all" && set.game_id !== gameFilter) {
+                return false;
+            }
+
+            if (!normalizedSearch) {
+                return true;
+            }
+
+            const setName = set.name.toLowerCase();
+
+            const setCode = set.code?.toLowerCase() ?? "";
+
+            const gameName = set.game?.name?.toLowerCase() ?? "";
+
+            return (
+                setName.includes(normalizedSearch) ||
+                setCode.includes(normalizedSearch) ||
+                gameName.includes(normalizedSearch)
+            );
+        });
+    }, [sets, search, gameFilter]);
+
+    // =====================================================
+    // FECHA
+    // =====================================================
+
+    const formatDate = (value: string | null) => {
+        if (!value) {
+            return "Sin fecha";
+        }
+
+        return new Date(`${value}T00:00:00`).toLocaleDateString("es-CL");
+    };
+
+    // =====================================================
+    // CLASES REUTILIZABLES
+    // =====================================================
+
+    const th =
+        "er-mono px-5 py-4 text-[10px] font-normal uppercase tracking-[0.2em] text-[#00f0ff]/70";
+
+    const labelClass =
+        "er-mono text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70";
+
+    const backLink =
+        "er-mono mb-7 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-500 transition-colors hover:text-[#fcee0a]";
+
+    // =====================================================
+    // CARGANDO
+    // =====================================================
+
+    if (isGamesLoading || isSetsLoading) {
         return (
-            <section>
+            <section className="er-root">
 
-                {/* ================================= */}
-                {/* VOLVER */}
-                {/* ================================= */}
+                <p className="er-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                    &gt; Cargando sets
+                    <span className="er-blink">_</span>
+                </p>
+            </section>
+        );
+    }
 
-                <Link
-                    to="/admin/catalogo"
-                    className="mb-7 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-gray-500 transition-colors hover:text-yellow-400"
-                >
-                    <ArrowLeft
-                        size={15}
-                    />
+    // =====================================================
+    // ERROR
+    // =====================================================
 
-                    Volver al catálogo
-                </Link>
+    if (isError) {
+        return (
+            <section className="er-root">
 
-                {/* ================================= */}
-                {/* HEADER */}
-                {/* ================================= */}
-
-                <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-
-                    <div>
-
-                        <p className="text-xs font-black uppercase tracking-[0.2em] text-yellow-400">
-                            Catálogo
+                <div className="er-frame er-accent-pink er-cut">
+                    <div className="er-inner er-cut p-6">
+                        <p className="er-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            // Error de sistema
                         </p>
 
-                        <h1 className="mt-2 text-3xl font-black uppercase">
-                            Sets
-                        </h1>
-
-                        <p className="mt-3 text-sm text-gray-500">
-                            Gestiona las expansiones
-                            disponibles para cada
-                            TCG.
+                        <p className="mt-2 text-xl font-bold uppercase tracking-wide text-[#ff2a6d]">
+                            No pudimos cargar los sets.
                         </p>
+                    </div>
+                </div>
+            </section>
+        );
+    }
 
+    // =====================================================
+    // PÁGINA
+    // =====================================================
+
+    return (
+        <section className="er-root er-scan">
+
+            {/* ================================= */}
+            {/* VOLVER */}
+            {/* ================================= */}
+
+            <Link to="/admin/catalogo" className={backLink}>
+                <ArrowLeft size={15} />
+
+                Volver al catálogo
+            </Link>
+
+            {/* ================================= */}
+            {/* HEADER */}
+            {/* ================================= */}
+
+            <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+                <div>
+                    <div className="flex items-center gap-3">
+                        <div className="er-hazard h-3 w-16" />
+
+                        <p className="er-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                            NetRunner // Catálogo
+                        </p>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => {
-                            resetForm();
-
-                            setIsCreating(
-                                true
-                            );
-                        }}
-                        className="inline-flex items-center justify-center gap-2 bg-yellow-400 px-5 py-3.5 text-xs font-black uppercase tracking-wider text-black transition-colors hover:bg-yellow-300"
+                    <h1
+                        className="er-glitch mt-3 text-5xl font-bold uppercase tracking-wider text-white sm:text-6xl"
+                        data-text="Sets"
                     >
-                        <Plus
-                            size={16}
-                        />
+                        Sets
+                    </h1>
 
-                        Nuevo set
-                    </button>
-
+                    <p className="er-mono mt-3 text-sm text-gray-400">
+                        &gt; Gestiona las expansiones disponibles para cada TCG
+                        <span className="er-blink text-[#fcee0a]">_</span>
+                    </p>
                 </div>
 
-                {/* ================================= */}
-                {/* FORMULARIO */}
-                {/* ================================= */}
+                <button
+                    type="button"
+                    onClick={() => {
+                        resetForm();
 
-                {(isCreating ||
-                    editingId) && (
-                    <div className="mb-7 border border-yellow-400/20 bg-[#101416] p-6">
+                        setIsCreating(true);
+                    }}
+                    className="er-btn-primary er-cut-sm inline-flex items-center justify-center gap-2 px-5 py-3.5 text-base font-bold uppercase tracking-widest"
+                >
+                    <Plus size={16} />
 
+                    Nuevo set
+                </button>
+            </div>
+
+            {/* ================================= */}
+            {/* FORMULARIO */}
+            {/* ================================= */}
+
+            {(isCreating || editingId) && (
+                <div
+                    className={`er-frame er-cut mb-7 ${
+                        editingId ? "er-accent-cyan" : "er-accent-yellow"
+                    }`}
+                >
+                    <div className="er-inner er-cut p-6">
                         <div className="flex items-center justify-between">
+                            <div>
+                                <p className="er-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                    // {editingId ? "Modo edición" : "Nuevo registro"}
+                                </p>
 
-                            <h2 className="text-sm font-black uppercase">
-                                {editingId
-                                    ? "Editar set"
-                                    : "Nuevo set"}
-                            </h2>
+                                <h2 className="mt-1 text-2xl font-bold uppercase tracking-wider text-white">
+                                    {editingId ? "Editar set" : "Nuevo set"}
+                                </h2>
+                            </div>
 
                             <button
                                 type="button"
-                                onClick={
-                                    resetForm
-                                }
-                                className="text-gray-600 transition-colors hover:text-white"
+                                onClick={resetForm}
+                                aria-label="Cerrar formulario"
+                                className="text-gray-600 transition-colors hover:text-[#ff2a6d]"
                             >
-                                <X
-                                    size={18}
-                                />
+                                <X size={20} />
                             </button>
-
                         </div>
 
                         <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-
                             <label>
-
-                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-                                    Juego
-                                </span>
+                                <span className={labelClass}>Juego</span>
 
                                 <select
-                                    value={
-                                        gameId
+                                    value={gameId}
+                                    onChange={(event) =>
+                                        setGameId(event.target.value)
                                     }
-                                    onChange={(
-                                        event
-                                    ) =>
-                                        setGameId(
-                                            event.target.value
-                                        )
-                                    }
-                                    className="mt-2 w-full border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-gray-300 outline-none focus:border-yellow-400/50"
+                                    className="er-input er-mono er-cut-sm mt-2 w-full px-4 py-3 text-sm uppercase tracking-wider"
                                 >
                                     <option value="">
                                         Seleccionar juego...
                                     </option>
 
-                                    {games.map(
-                                        (
-                                            game
-                                        ) => (
-                                            <option
-                                                key={
-                                                    game.id
-                                                }
-                                                value={
-                                                    game.id
-                                                }
-                                            >
-                                                {
-                                                    game.name
-                                                }
-                                            </option>
-                                        )
-                                    )}
+                                    {games.map((game) => (
+                                        <option key={game.id} value={game.id}>
+                                            {game.name}
+                                        </option>
+                                    ))}
                                 </select>
-
                             </label>
 
                             <label>
-
-                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-                                    Nombre
-                                </span>
+                                <span className={labelClass}>Nombre</span>
 
                                 <input
                                     type="text"
-                                    value={
-                                        name
-                                    }
-                                    onChange={(
-                                        event
-                                    ) =>
-                                        setName(
-                                            event.target.value
-                                        )
+                                    value={name}
+                                    onChange={(event) =>
+                                        setName(event.target.value)
                                     }
                                     placeholder="Ej: Journey Together"
-                                    className="mt-2 w-full border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-white outline-none placeholder:text-gray-700 focus:border-yellow-400/50"
+                                    className="er-input er-mono er-cut-sm mt-2 w-full px-4 py-3 text-sm"
                                 />
-
                             </label>
 
                             <label>
-
-                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-                                    Código
-                                </span>
+                                <span className={labelClass}>Código</span>
 
                                 <input
                                     type="text"
-                                    value={
-                                        code
-                                    }
-                                    onChange={(
-                                        event
-                                    ) =>
-                                        setCode(
-                                            event.target.value
-                                        )
+                                    value={code}
+                                    onChange={(event) =>
+                                        setCode(event.target.value)
                                     }
                                     placeholder="Ej: JTG"
-                                    className="mt-2 w-full border border-white/10 bg-[#080B0D] px-4 py-3 text-sm uppercase text-white outline-none placeholder:text-gray-700 focus:border-yellow-400/50"
+                                    className="er-input er-mono er-cut-sm mt-2 w-full px-4 py-3 text-sm uppercase"
                                 />
-
                             </label>
 
                             <label>
-
-                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-                                    Lanzamiento
-                                </span>
+                                <span className={labelClass}>Lanzamiento</span>
 
                                 <input
                                     type="date"
-                                    value={
-                                        releaseDate
+                                    value={releaseDate}
+                                    onChange={(event) =>
+                                        setReleaseDate(event.target.value)
                                     }
-                                    onChange={(
-                                        event
-                                    ) =>
-                                        setReleaseDate(
-                                            event.target.value
-                                        )
-                                    }
-                                    className="mt-2 w-full border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-gray-300 outline-none focus:border-yellow-400/50"
+                                    className="er-input er-mono er-cut-sm mt-2 w-full px-4 py-3 text-sm"
                                 />
-
                             </label>
-
                         </div>
 
                         <button
                             type="button"
-                            onClick={
-                                editingId
-                                    ? handleUpdate
-                                    : handleCreate
-                            }
+                            onClick={editingId ? handleUpdate : handleCreate}
                             disabled={
-                                createSet.isPending ||
-                                updateSet.isPending
+                                createSet.isPending || updateSet.isPending
                             }
-                            className="mt-5 inline-flex items-center gap-2 bg-yellow-400 px-5 py-3 text-xs font-black uppercase tracking-wider text-black transition-colors hover:bg-yellow-300 disabled:bg-gray-700 disabled:text-gray-500"
+                            className="er-btn-primary er-cut-sm mt-5 inline-flex items-center gap-2 px-5 py-3 text-base font-bold uppercase tracking-widest"
                         >
-                            <Save
-                                size={15}
-                            />
+                            <Save size={15} />
 
-                            {editingId
-                                ? "Guardar cambios"
-                                : "Crear set"}
+                            {editingId ? "Guardar cambios" : "Crear set"}
                         </button>
-
                     </div>
-                )}
+                </div>
+            )}
 
-                {/* ================================= */}
-                {/* FILTROS */}
-                {/* ================================= */}
+            {/* ================================= */}
+            {/* FILTROS */}
+            {/* ================================= */}
 
-                <div className="mb-5 flex flex-col gap-3 border border-white/10 bg-[#101416] p-4 md:flex-row">
-
+            <div className="er-frame er-accent-cyan er-cut mb-5">
+                <div className="er-inner er-cut flex flex-col gap-3 p-4 md:flex-row">
                     <div className="relative flex-1">
-
                         <Search
                             size={16}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600"
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#00f0ff]/60"
                         />
 
                         <input
                             type="text"
-                            value={
-                                search
-                            }
-                            onChange={(
-                                event
-                            ) =>
-                                setSearch(
-                                    event.target.value
-                                )
-                            }
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
                             placeholder="Buscar set, código o juego..."
-                            className="w-full border border-white/10 bg-[#080B0D] py-3 pl-10 pr-4 text-sm text-white outline-none placeholder:text-gray-700 focus:border-yellow-400/50"
+                            className="er-input er-mono er-cut-sm w-full py-3 pl-10 pr-4 text-sm"
                         />
-
                     </div>
 
                     <select
-                        value={
-                            gameFilter
-                        }
-                        onChange={(
-                            event
-                        ) =>
-                            setGameFilter(
-                                event.target.value
-                            )
-                        }
-                        className="border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-gray-300 outline-none focus:border-yellow-400/50"
+                        value={gameFilter}
+                        onChange={(event) => setGameFilter(event.target.value)}
+                        className="er-input er-mono er-cut-sm px-4 py-3 text-sm uppercase tracking-wider"
                     >
-                        <option value="all">
-                            Todos los juegos
-                        </option>
+                        <option value="all">Todos los juegos</option>
 
-                        {games.map(
-                            (
-                                game
-                            ) => (
-                                <option
-                                    key={
-                                        game.id
-                                    }
-                                    value={
-                                        game.id
-                                    }
-                                >
-                                    {
-                                        game.name
-                                    }
-                                </option>
-                            )
-                        )}
+                        {games.map((game) => (
+                            <option key={game.id} value={game.id}>
+                                {game.name}
+                            </option>
+                        ))}
                     </select>
-
                 </div>
+            </div>
 
-                <p className="mb-3 text-xs text-gray-600">
-                    {
-                        filteredSets.length
-                    }{" "}
-                    set
-                    {filteredSets.length !==
-                    1
-                        ? "s"
-                        : ""}
-                </p>
+            <p className="er-mono mb-3 text-[11px] uppercase tracking-widest text-gray-500">
+                &gt; {filteredSets.length} set
+                {filteredSets.length !== 1 ? "s" : ""} encontrado
+                {filteredSets.length !== 1 ? "s" : ""}
+            </p>
 
-                {/* ================================= */}
-                {/* TABLA */}
-                {/* ================================= */}
+            {/* ================================= */}
+            {/* TABLA */}
+            {/* ================================= */}
 
-                <div className="overflow-x-auto border border-white/10 bg-[#101416]">
-
+            <div className="er-frame er-accent-yellow er-cut">
+                <div className="er-inner er-cut overflow-x-auto">
                     <table className="w-full min-w-[850px]">
-
                         <thead>
+                            <tr className="border-b border-[#fcee0a]/20 bg-[#fcee0a]/[0.03]">
+                                <th className={`${th} text-left`}>Set</th>
 
-                            <tr className="border-b border-white/10">
+                                <th className={`${th} text-left`}>Juego</th>
 
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Set
-                                </th>
+                                <th className={`${th} text-left`}>Código</th>
 
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Juego
-                                </th>
-
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Código
-                                </th>
-
-                                <th className="px-5 py-4 text-left text-[10px] font-black uppercase tracking-wider text-gray-600">
+                                <th className={`${th} text-left`}>
                                     Lanzamiento
                                 </th>
 
-                                <th className="px-5 py-4 text-right text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                    Acción
-                                </th>
-
+                                <th className={`${th} text-right`}>Acción</th>
                             </tr>
-
                         </thead>
 
                         <tbody>
+                            {filteredSets.length > 0 ? (
+                                filteredSets.map((set) => (
+                                    <tr
+                                        key={set.id}
+                                        className="er-row border-b border-white/5 last:border-0"
+                                    >
+                                        <td className="px-5 py-5">
+                                            <div className="flex items-center gap-3">
+                                                <Layers3
+                                                    size={18}
+                                                    className="text-[#fcee0a]"
+                                                />
 
-                            {filteredSets.length >
-                            0 ? (
-                                filteredSets.map(
-                                    (
-                                        set
-                                    ) => (
-                                        <tr
-                                            key={
-                                                set.id
-                                            }
-                                            className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]"
-                                        >
+                                                <p className="text-xl font-semibold uppercase tracking-wide text-gray-100">
+                                                    {set.name}
+                                                </p>
+                                            </div>
+                                        </td>
 
-                                            <td className="px-5 py-5">
+                                        <td className="px-5 py-5">
+                                            <p className="text-sm font-semibold uppercase tracking-wide text-[#00f0ff]">
+                                                {set.game?.name ?? "Sin juego"}
+                                            </p>
+                                        </td>
 
-                                                <div className="flex items-center gap-3">
+                                        <td className="px-5 py-5">
+                                            <span className="er-mono text-xs text-gray-400">
+                                                {set.code ?? "—"}
+                                            </span>
+                                        </td>
 
-                                                    <Layers3
-                                                        size={17}
-                                                        className="text-yellow-400"
-                                                    />
+                                        <td className="px-5 py-5">
+                                            <div className="er-mono flex items-center gap-2 text-xs text-gray-500">
+                                                <CalendarDays size={14} />
 
-                                                    <p className="font-bold text-gray-200">
-                                                        {
-                                                            set.name
-                                                        }
-                                                    </p>
+                                                {formatDate(set.release_date)}
+                                            </div>
+                                        </td>
 
-                                                </div>
+                                        <td className="px-5 py-5 text-right">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    startEditing(set)
+                                                }
+                                                className="er-cut-sm er-mono inline-flex items-center gap-2 bg-[#fcee0a] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black transition hover:bg-[#00f0ff]"
+                                            >
+                                                <Pencil size={13} />
 
-                                            </td>
-
-                                            <td className="px-5 py-5 text-sm text-gray-400">
-                                                {set.game?.name ??
-                                                    "Sin juego"}
-                                            </td>
-
-                                            <td className="px-5 py-5">
-
-                                                <span className="font-mono text-xs text-gray-400">
-                                                    {set.code ??
-                                                        "—"}
-                                                </span>
-
-                                            </td>
-
-                                            <td className="px-5 py-5">
-
-                                                <div className="flex items-center gap-2 text-xs text-gray-500">
-
-                                                    <CalendarDays
-                                                        size={14}
-                                                    />
-
-                                                    {formatDate(
-                                                        set.release_date
-                                                    )}
-
-                                                </div>
-
-                                            </td>
-
-                                            <td className="px-5 py-5 text-right">
-
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        startEditing(
-                                                            set
-                                                        )
-                                                    }
-                                                    className="inline-flex items-center gap-2 border border-white/10 px-4 py-2 text-[10px] font-black uppercase tracking-wider text-gray-400 transition-colors hover:border-yellow-400/30 hover:text-yellow-400"
-                                                >
-                                                    <Pencil
-                                                        size={13}
-                                                    />
-
-                                                    Editar
-                                                </button>
-
-                                            </td>
-
-                                        </tr>
-                                    )
-                                )
+                                                Editar
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))
                             ) : (
                                 <tr>
-
                                     <td
-                                        colSpan={
-                                            5
-                                        }
+                                        colSpan={5}
                                         className="px-5 py-16 text-center"
                                     >
-
                                         <Layers3
-                                            size={28}
-                                            className="mx-auto text-gray-800"
+                                            size={30}
+                                            className="mx-auto text-gray-700"
                                         />
 
-                                        <p className="mt-4 text-sm font-bold text-gray-500">
+                                        <p className="mt-4 text-lg font-bold uppercase tracking-wider text-gray-400">
                                             No encontramos sets
                                         </p>
 
+                                        <p className="er-mono mt-2 text-xs text-gray-600">
+                                            &gt; Prueba con otros filtros
+                                            <span className="er-blink">_</span>
+                                        </p>
                                     </td>
-
                                 </tr>
                             )}
-
                         </tbody>
-
                     </table>
-
                 </div>
+            </div>
 
-            </section>
-        );
-    };
+            {/* ================================= */}
+            {/* FRANJA INFERIOR */}
+            {/* ================================= */}
+
+            <div className="mt-8 flex items-center gap-3">
+                <div className="er-hazard h-2 w-24" />
+
+                <div className="h-px flex-1 bg-gradient-to-r from-[#fcee0a]/40 to-transparent" />
+
+                <p className="er-mono text-[9px] uppercase tracking-[0.3em] text-gray-600">
+                    NetRunner · Night City Ops
+                </p>
+            </div>
+        </section>
+    );
+};

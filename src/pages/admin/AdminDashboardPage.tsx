@@ -11,985 +11,709 @@ import {
     Users,
 } from "lucide-react";
 
-import {
-    Link,
-} from "react-router-dom";
+import { Link } from "react-router-dom";
 
-import {
-    useAdminDashboard,
-} from "../../hooks/admin/dashboard/useAdminDashboard";
+import { useAdminDashboard } from "../../hooks/admin/dashboard/useAdminDashboard";
 
-export const AdminDashboardPage =
-    () => {
-        const {
-            data,
-            isLoading,
-            isError,
-        } =
-            useAdminDashboard();
+export const AdminDashboardPage = () => {
+    const { data, isLoading, isError } = useAdminDashboard();
 
-        // ==========================================
-        // FORMATOS
-        // ==========================================
+    // ==========================================
+    // FORMATOS
+    // ==========================================
 
-        const formatMoney =
-            (
-                value: number
-            ) => {
-                return new Intl.NumberFormat(
-                    "es-CL",
-                    {
-                        style:
-                            "currency",
+    const formatMoney = (value: number) => {
+        return new Intl.NumberFormat("es-CL", {
+            style: "currency",
+            currency: "CLP",
+            maximumFractionDigits: 0,
+        }).format(value);
+    };
 
-                        currency:
-                            "CLP",
-
-                        maximumFractionDigits:
-                            0,
-                    }
-                ).format(
-                    value
-                );
-            };
-
-        const formatDate =
-            (
-                value:
-                    string | null
-            ) => {
-                if (
-                    !value
-                ) {
-                    return "—";
-                }
-
-                return new Date(
-                    value
-                ).toLocaleString(
-                    "es-CL",
-                    {
-                        dateStyle:
-                            "short",
-
-                        timeStyle:
-                            "short",
-                    }
-                );
-            };
-
-        const getStatusLabel =
-            (
-                status: string
-            ) => {
-                switch (
-                    status
-                ) {
-                    case "pending":
-                        return "Pendiente";
-
-                    case "pending_payment":
-                        return "Esperando pago";
-
-                    case "confirmed":
-                        return "Confirmado";
-
-                    case "processing":
-                        return "Preparando";
-
-                    case "shipped":
-                        return "Enviado";
-
-                    case "delivered":
-                        return "Entregado";
-
-                    case "cancelled":
-                        return "Cancelado";
-
-                    default:
-                        return status;
-                }
-            };
-
-        const getStatusClass =
-            (
-                status: string
-            ) => {
-                switch (
-                    status
-                ) {
-                    case "confirmed":
-                        return "border-green-400/20 bg-green-400/5 text-green-400";
-
-                    case "processing":
-                        return "border-yellow-400/20 bg-yellow-400/5 text-yellow-400";
-
-                    case "shipped":
-                        return "border-blue-400/20 bg-blue-400/5 text-blue-400";
-
-                    case "delivered":
-                        return "border-emerald-400/20 bg-emerald-400/5 text-emerald-400";
-
-                    case "cancelled":
-                        return "border-red-400/20 bg-red-400/5 text-red-400";
-
-                    case "pending":
-                    case "pending_payment":
-                        return "border-orange-400/20 bg-orange-400/5 text-orange-400";
-
-                    default:
-                        return "border-white/10 text-gray-400";
-                }
-            };
-
-        // ==========================================
-        // LOADING
-        // ==========================================
-
-        if (
-            isLoading
-        ) {
-            return (
-                <p className="text-sm text-gray-500">
-                    Cargando dashboard...
-                </p>
-            );
+    const formatDate = (value: string | null) => {
+        if (!value) {
+            return "—";
         }
 
-        // ==========================================
-        // ERROR
-        // ==========================================
+        return new Date(value).toLocaleString("es-CL", {
+            dateStyle: "short",
+            timeStyle: "short",
+        });
+    };
 
-        if (
-            isError ||
-            !data
-        ) {
-            return (
-                <div className="border border-red-400/20 bg-red-400/[0.03] p-6">
-
-                    <p className="text-sm font-bold text-red-400">
-                        No pudimos cargar el Dashboard.
-                    </p>
-
-                </div>
-            );
+    const getStatusLabel = (status: string) => {
+        switch (status) {
+            case "pending":
+                return "Pendiente";
+            case "pending_payment":
+                return "Esperando pago";
+            case "confirmed":
+                return "Confirmado";
+            case "processing":
+                return "Preparando";
+            case "shipped":
+                return "Enviado";
+            case "delivered":
+                return "Entregado";
+            case "cancelled":
+                return "Cancelado";
+            default:
+                return status;
         }
+    };
 
-        const {
-            orders,
-            customers,
-            products,
-        } = data;
+    const getStatusClass = (status: string) => {
+        switch (status) {
+            case "confirmed":
+                return "bg-[#00f0ff]/10 text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.5)]";
 
-        // ==========================================
-        // PEDIDOS PAGADOS
-        // ==========================================
+            case "processing":
+                return "bg-[#fcee0a]/10 text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]";
 
-        const paidOrders =
-            orders.filter(
-                (
-                    order
-                ) =>
-                    order.paid_at !==
-                    null
-            );
+            case "shipped":
+                return "bg-[#4d7cff]/10 text-[#7fa0ff] shadow-[inset_0_0_0_1px_rgba(77,124,255,0.5)]";
 
-        const paidSales =
-            paidOrders.reduce(
-                (
-                    total,
-                    order
-                ) =>
-                    total +
-                    Number(
-                        order.total_amount ??
-                            0
-                    ),
-                0
-            );
+            case "delivered":
+                return "bg-[#39ff88]/10 text-[#39ff88] shadow-[inset_0_0_0_1px_rgba(57,255,136,0.5)]";
 
-        // ==========================================
-        // CLIENTES NUEVOS
-        // ==========================================
+            case "cancelled":
+                return "bg-[#ff2a6d]/10 text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)]";
 
-        const thirtyDaysAgo =
-            new Date();
+            case "pending":
+            case "pending_payment":
+                return "bg-[#ff9a1f]/10 text-[#ff9a1f] shadow-[inset_0_0_0_1px_rgba(255,154,31,0.5)]";
 
-        thirtyDaysAgo.setDate(
-            thirtyDaysAgo.getDate() -
-                30
-        );
+            default:
+                return "bg-white/5 text-gray-400 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.15)]";
+        }
+    };
 
-        const newCustomers =
-            customers.filter(
-                (
-                    customer
-                ) =>
-                    new Date(
-                        customer.created_at
-                    ) >=
-                    thirtyDaysAgo
-            ).length;
+    // ==========================================
+    // LOADING
+    // ==========================================
 
-        // ==========================================
-        // INVENTARIO
-        // ==========================================
-
-        const lowStockProducts =
-            products.filter(
-                (
-                    product
-                ) =>
-                    product.stock >
-                        0 &&
-                    product.stock <=
-                        3
-            );
-
-        const outOfStockProducts =
-            products.filter(
-                (
-                    product
-                ) =>
-                    product.stock ===
-                    0
-            );
-
-        const criticalStock =
-            products.filter(
-                (
-                    product
-                ) =>
-                    product.stock <=
-                    3
-            );
-
-        // ==========================================
-        // PEDIDOS POR ESTADO
-        // ==========================================
-
-        const pendingOrders =
-            orders.filter(
-                (
-                    order
-                ) =>
-                    order.status ===
-                        "pending" ||
-                    order.status ===
-                        "pending_payment"
-            ).length;
-
-        const confirmedOrders =
-            orders.filter(
-                (
-                    order
-                ) =>
-                    order.status ===
-                    "confirmed"
-            ).length;
-
-        const processingOrders =
-            orders.filter(
-                (
-                    order
-                ) =>
-                    order.status ===
-                    "processing"
-            ).length;
-
-        const shippedOrders =
-            orders.filter(
-                (
-                    order
-                ) =>
-                    order.status ===
-                    "shipped"
-            ).length;
-
-        const deliveredOrders =
-            orders.filter(
-                (
-                    order
-                ) =>
-                    order.status ===
-                    "delivered"
-            ).length;
-
-        const cancelledOrders =
-            orders.filter(
-                (
-                    order
-                ) =>
-                    order.status ===
-                    "cancelled"
-            ).length;
-
-        const orderStatusItems =
-            [
-                {
-                    label:
-                        "Pendientes",
-
-                    value:
-                        pendingOrders,
-
-                    icon:
-                        Clock3,
-
-                    className:
-                        "text-orange-400",
-                },
-
-                {
-                    label:
-                        "Confirmados",
-
-                    value:
-                        confirmedOrders,
-
-                    icon:
-                        CheckCircle2,
-
-                    className:
-                        "text-green-400",
-                },
-
-                {
-                    label:
-                        "Preparando",
-
-                    value:
-                        processingOrders,
-
-                    icon:
-                        PackageCheck,
-
-                    className:
-                        "text-yellow-400",
-                },
-
-                {
-                    label:
-                        "Enviados",
-
-                    value:
-                        shippedOrders,
-
-                    icon:
-                        Truck,
-
-                    className:
-                        "text-blue-400",
-                },
-
-                {
-                    label:
-                        "Entregados",
-
-                    value:
-                        deliveredOrders,
-
-                    icon:
-                        CheckCircle2,
-
-                    className:
-                        "text-emerald-400",
-                },
-
-                {
-                    label:
-                        "Cancelados",
-
-                    value:
-                        cancelledOrders,
-
-                    icon:
-                        AlertTriangle,
-
-                    className:
-                        "text-red-400",
-                },
-            ];
-
-        // ==========================================
-        // PEDIDOS RECIENTES
-        // ==========================================
-
-        const recentOrders =
-            orders.slice(
-                0,
-                6
-            );
-
-        // ==========================================
-        // HELPERS PRODUCTOS
-        // ==========================================
-
-        const getProductName = (
-            product:
-                (typeof products)[number]
-        ) => {
-            if (
-                product.type ===
-                "single"
-            ) {
-                return (
-                    product.card
-                        ?.name ??
-                    "Carta sin nombre"
-                );
-            }
-
-            return (
-                product
-                    .sealed_product
-                    ?.name ??
-                "Producto sellado sin nombre"
-            );
-        };
-
-        const stockAttentionProducts =
-            criticalStock.slice(
-                0,
-                6
-            );
-
+    if (isLoading) {
         return (
-            <section>
+            <>
+                <p className="er-root er-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                    &gt; Conectando con la red
+                    <span className="er-blink">_</span>
+                </p>
+            </>
+        );
+    }
 
-                {/* ================================= */}
-                {/* HEADER */}
-                {/* ================================= */}
+    // ==========================================
+    // ERROR
+    // ==========================================
 
-                <div className="mb-8">
+    if (isError || !data) {
+        return (
+            <>
 
-                    <p className="text-xs font-black uppercase tracking-[0.2em] text-yellow-400">
-                        NetRunner Admin
+                <div className="er-root er-frame er-accent-pink er-cut">
+                    <div className="er-inner er-cut p-6">
+                        <p className="er-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            // Error de sistema
+                        </p>
+
+                        <p className="mt-2 text-xl font-bold uppercase tracking-wide text-[#ff2a6d]">
+                            No pudimos cargar el Dashboard.
+                        </p>
+                    </div>
+                </div>
+            </>
+        );
+    }
+
+    const { orders, customers, products } = data;
+
+    // ==========================================
+    // PEDIDOS PAGADOS
+    // ==========================================
+
+    const paidOrders = orders.filter((order) => order.paid_at !== null);
+
+    const paidSales = paidOrders.reduce(
+        (total, order) => total + Number(order.total_amount ?? 0),
+        0
+    );
+
+    // ==========================================
+    // CLIENTES NUEVOS
+    // ==========================================
+
+    const thirtyDaysAgo = new Date();
+
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const newCustomers = customers.filter(
+        (customer) => new Date(customer.created_at) >= thirtyDaysAgo
+    ).length;
+
+    // ==========================================
+    // INVENTARIO
+    // ==========================================
+
+    const lowStockProducts = products.filter(
+        (product) => product.stock > 0 && product.stock <= 3
+    );
+
+    const outOfStockProducts = products.filter(
+        (product) => product.stock === 0
+    );
+
+    const criticalStock = products.filter((product) => product.stock <= 3);
+
+    // ==========================================
+    // PEDIDOS POR ESTADO
+    // ==========================================
+
+    const pendingOrders = orders.filter(
+        (order) =>
+            order.status === "pending" || order.status === "pending_payment"
+    ).length;
+
+    const confirmedOrders = orders.filter(
+        (order) => order.status === "confirmed"
+    ).length;
+
+    const processingOrders = orders.filter(
+        (order) => order.status === "processing"
+    ).length;
+
+    const shippedOrders = orders.filter(
+        (order) => order.status === "shipped"
+    ).length;
+
+    const deliveredOrders = orders.filter(
+        (order) => order.status === "delivered"
+    ).length;
+
+    const cancelledOrders = orders.filter(
+        (order) => order.status === "cancelled"
+    ).length;
+
+    const orderStatusItems = [
+        {
+            label: "Pendientes",
+            value: pendingOrders,
+            icon: Clock3,
+            className: "text-[#ff9a1f]",
+        },
+        {
+            label: "Confirmados",
+            value: confirmedOrders,
+            icon: CheckCircle2,
+            className: "text-[#00f0ff]",
+        },
+        {
+            label: "Preparando",
+            value: processingOrders,
+            icon: PackageCheck,
+            className: "text-[#fcee0a]",
+        },
+        {
+            label: "Enviados",
+            value: shippedOrders,
+            icon: Truck,
+            className: "text-[#7fa0ff]",
+        },
+        {
+            label: "Entregados",
+            value: deliveredOrders,
+            icon: CheckCircle2,
+            className: "text-[#39ff88]",
+        },
+        {
+            label: "Cancelados",
+            value: cancelledOrders,
+            icon: AlertTriangle,
+            className: "text-[#ff2a6d]",
+        },
+    ];
+
+    // ==========================================
+    // PEDIDOS RECIENTES
+    // ==========================================
+
+    const recentOrders = orders.slice(0, 6);
+
+    // ==========================================
+    // HELPERS PRODUCTOS
+    // ==========================================
+
+    const getProductName = (product: (typeof products)[number]) => {
+        if (product.type === "single") {
+            return product.card?.name ?? "Carta sin nombre";
+        }
+
+        return product.sealed_product?.name ?? "Producto sellado sin nombre";
+    };
+
+    const stockAttentionProducts = criticalStock.slice(0, 6);
+
+    // ==========================================
+    // CLASES REUTILIZABLES
+    // ==========================================
+
+    const panelTitle =
+        "text-xl font-bold uppercase tracking-wider text-white";
+
+    const panelSubtitle = "er-mono mt-1 text-[11px] text-gray-500";
+
+    const panelLink =
+        "er-mono flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#fcee0a] transition hover:text-white";
+
+    const th =
+        "er-mono px-5 py-4 text-[10px] font-normal uppercase tracking-[0.2em] text-[#00f0ff]/70";
+
+    return (
+        <section className="er-root er-scan">
+
+            {/* ================================= */}
+            {/* HEADER */}
+            {/* ================================= */}
+
+            <div className="mb-8">
+                <div className="flex items-center gap-3">
+                    <div className="er-hazard h-3 w-16" />
+
+                    <p className="er-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                        NetRunner // Admin
                     </p>
-
-                    <h1 className="mt-2 text-3xl font-black uppercase">
-                        Dashboard
-                    </h1>
-
-                    <p className="mt-3 text-sm text-gray-500">
-                        Resumen general de la operación de
-                        NetRunner.
-                    </p>
-
                 </div>
 
-                {/* ================================= */}
-                {/* MÉTRICAS PRINCIPALES */}
-                {/* ================================= */}
+                <h1
+                    className="er-glitch mt-3 text-5xl font-bold uppercase tracking-wider text-white sm:text-6xl"
+                    data-text="Dashboard"
+                >
+                    Dashboard
+                </h1>
 
-                <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <p className="er-mono mt-3 text-sm text-gray-400">
+                    &gt; Resumen general de la operación de NetRunner
+                    <span className="er-blink text-[#fcee0a]">_</span>
+                </p>
+            </div>
 
-                    {/* VENTAS */}
+            {/* ================================= */}
+            {/* MÉTRICAS PRINCIPALES */}
+            {/* ================================= */}
 
-                    <div className="border border-white/10 bg-[#101416] p-5">
+            <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {/* VENTAS */}
 
-                        <DollarSign
-                            size={19}
-                            className="text-green-400"
-                        />
+                <div className="er-frame er-accent-yellow er-cut">
+                    <div className="er-inner er-cut p-5">
+                        <div className="flex items-center justify-between">
+                            <DollarSign size={20} className="text-[#fcee0a]" />
 
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-gray-600">
+                            <span className="er-mono text-[9px] text-[#fcee0a]/60">
+                                CRED.01
+                            </span>
+                        </div>
+
+                        <p className="er-mono mt-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
                             Ventas pagadas
                         </p>
 
-                        <p className="mt-2 text-2xl font-black text-white">
-                            {formatMoney(
-                                paidSales
-                            )}
+                        <p className="mt-1 text-4xl font-bold text-[#fcee0a]">
+                            {formatMoney(paidSales)}
                         </p>
 
-                        <p className="mt-2 text-[10px] text-gray-700">
-                            {
-                                paidOrders.length
-                            }{" "}
-                            pedidos pagados
+                        <p className="er-mono mt-2 text-[11px] text-gray-500">
+                            {paidOrders.length} pedidos pagados
                         </p>
-
                     </div>
+                </div>
 
-                    {/* PEDIDOS */}
+                {/* PEDIDOS */}
 
-                    <div className="border border-white/10 bg-[#101416] p-5">
+                <div className="er-frame er-accent-cyan er-cut">
+                    <div className="er-inner er-cut p-5">
+                        <div className="flex items-center justify-between">
+                            <ShoppingBag size={20} className="text-[#00f0ff]" />
 
-                        <ShoppingBag
-                            size={19}
-                            className="text-yellow-400"
-                        />
+                            <span className="er-mono text-[9px] text-[#00f0ff]/60">
+                                ORD.02
+                            </span>
+                        </div>
 
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-gray-600">
+                        <p className="er-mono mt-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
                             Pedidos
                         </p>
 
-                        <p className="mt-2 text-2xl font-black text-white">
-                            {
-                                orders.length
-                            }
+                        <p className="mt-1 text-4xl font-bold text-[#00f0ff]">
+                            {orders.length}
                         </p>
 
-                        <p className="mt-2 text-[10px] text-gray-700">
-                            {
-                                confirmedOrders +
-                                processingOrders
-                            }{" "}
-                            requieren preparación
+                        <p className="er-mono mt-2 text-[11px] text-gray-500">
+                            {confirmedOrders + processingOrders} requieren
+                            preparación
                         </p>
-
                     </div>
+                </div>
 
-                    {/* CLIENTES */}
+                {/* CLIENTES */}
 
-                    <div className="border border-white/10 bg-[#101416] p-5">
+                <div className="er-frame er-accent-pink er-cut">
+                    <div className="er-inner er-cut p-5">
+                        <div className="flex items-center justify-between">
+                            <Users size={20} className="text-[#ff2a6d]" />
 
-                        <Users
-                            size={19}
-                            className="text-yellow-400"
-                        />
+                            <span className="er-mono text-[9px] text-[#ff2a6d]/60">
+                                USR.03
+                            </span>
+                        </div>
 
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-gray-600">
+                        <p className="er-mono mt-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
                             Clientes
                         </p>
 
-                        <p className="mt-2 text-2xl font-black text-white">
-                            {
-                                customers.length
-                            }
+                        <p className="mt-1 text-4xl font-bold text-[#ff2a6d]">
+                            {customers.length}
                         </p>
 
-                        <p className="mt-2 text-[10px] text-gray-700">
-                            +
-                            {
-                                newCustomers
-                            }{" "}
-                            últimos 30 días
+                        <p className="er-mono mt-2 text-[11px] text-gray-500">
+                            +{newCustomers} últimos 30 días
                         </p>
-
                     </div>
+                </div>
 
-                    {/* STOCK */}
+                {/* STOCK */}
 
-                    <div className="border border-white/10 bg-[#101416] p-5">
+                <div
+                    className={`er-frame er-cut ${
+                        criticalStock.length > 0
+                            ? "er-accent-pink"
+                            : "er-accent-cyan"
+                    }`}
+                >
+                    <div className="er-inner er-cut p-5">
+                        <div className="flex items-center justify-between">
+                            <AlertTriangle
+                                size={20}
+                                className={
+                                    criticalStock.length > 0
+                                        ? "text-[#ff2a6d]"
+                                        : "text-[#39ff88]"
+                                }
+                            />
 
-                        <AlertTriangle
-                            size={19}
-                            className={
-                                criticalStock.length >
-                                0
-                                    ? "text-red-400"
-                                    : "text-green-400"
-                            }
-                        />
+                            <span
+                                className={`er-mono text-[9px] ${
+                                    criticalStock.length > 0
+                                        ? "text-[#ff2a6d]/60"
+                                        : "text-[#39ff88]/60"
+                                }`}
+                            >
+                                INV.04
+                            </span>
+                        </div>
 
-                        <p className="mt-4 text-[10px] font-black uppercase tracking-wider text-gray-600">
+                        <p className="er-mono mt-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
                             Stock crítico
                         </p>
 
                         <p
-                            className={`mt-2 text-2xl font-black ${
-                                criticalStock.length >
-                                0
-                                    ? "text-red-400"
-                                    : "text-white"
+                            className={`mt-1 text-4xl font-bold ${
+                                criticalStock.length > 0
+                                    ? "text-[#ff2a6d]"
+                                    : "text-[#39ff88]"
                             }`}
                         >
-                            {
-                                criticalStock.length
-                            }
+                            {criticalStock.length}
                         </p>
 
-                        <p className="mt-2 text-[10px] text-gray-700">
-                            {
-                                outOfStockProducts.length
-                            }{" "}
-                            sin stock ·{" "}
-                            {
-                                lowStockProducts.length
-                            }{" "}
-                            con stock bajo
+                        <p className="er-mono mt-2 text-[11px] text-gray-500">
+                            {outOfStockProducts.length} sin stock ·{" "}
+                            {lowStockProducts.length} con stock bajo
                         </p>
-
                     </div>
-
                 </div>
+            </div>
 
+            {/* ================================= */}
+            {/* ESTADOS + STOCK */}
+            {/* ================================= */}
+
+            <div className="mb-8 grid gap-6 xl:grid-cols-[1fr_1fr]">
                 {/* ================================= */}
-                {/* ESTADOS + STOCK */}
+                {/* ESTADOS DE PEDIDOS */}
                 {/* ================================= */}
 
-                <div className="mb-8 grid gap-6 xl:grid-cols-[1fr_1fr]">
-
-                    {/* ================================= */}
-                    {/* ESTADOS DE PEDIDOS */}
-                    {/* ================================= */}
-
-                    <div className="border border-white/10 bg-[#101416]">
-
-                        <div className="flex items-center justify-between border-b border-white/10 p-5">
-
+                <div className="er-frame er-accent-cyan er-cut">
+                    <div className="er-inner er-cut h-full">
+                        <div className="flex items-center justify-between border-b border-[#00f0ff]/20 p-5">
                             <div>
-
-                                <h2 className="text-sm font-black uppercase">
+                                <h2 className={panelTitle}>
                                     Estado de pedidos
                                 </h2>
 
-                                <p className="mt-2 text-xs text-gray-600">
+                                <p className={panelSubtitle}>
                                     Distribución actual de los pedidos.
                                 </p>
-
                             </div>
 
-                            <Link
-                                to="/admin/pedidos"
-                                className="flex items-center gap-2 text-[9px] font-black uppercase tracking-wider text-yellow-400 hover:text-yellow-300"
-                            >
+                            <Link to="/admin/pedidos" className={panelLink}>
                                 Ver pedidos
-
-                                <ArrowRight
-                                    size={13}
-                                />
+                                <ArrowRight size={13} />
                             </Link>
-
                         </div>
 
-                        <div className="grid grid-cols-2 gap-px bg-white/5 sm:grid-cols-3">
+                        <div className="grid grid-cols-2 gap-px bg-[#00f0ff]/10 sm:grid-cols-3">
+                            {orderStatusItems.map((item) => {
+                                const Icon = item.icon;
 
-                            {orderStatusItems.map(
-                                (
-                                    item
-                                ) => {
-                                    const Icon =
-                                        item.icon;
+                                return (
+                                    <div
+                                        key={item.label}
+                                        className="bg-[#0d0d16] p-5 transition hover:bg-[#12121e]"
+                                    >
+                                        <Icon
+                                            size={18}
+                                            className={item.className}
+                                        />
 
-                                    return (
-                                        <div
-                                            key={
-                                                item.label
-                                            }
-                                            className="bg-[#101416] p-5"
+                                        <p className="er-mono mt-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                            {item.label}
+                                        </p>
+
+                                        <p
+                                            className={`mt-1 text-3xl font-bold ${item.className}`}
                                         >
-
-                                            <Icon
-                                                size={17}
-                                                className={
-                                                    item.className
-                                                }
-                                            />
-
-                                            <p className="mt-4 text-[9px] font-black uppercase tracking-wider text-gray-600">
-                                                {
-                                                    item.label
-                                                }
-                                            </p>
-
-                                            <p className="mt-2 text-xl font-black text-white">
-                                                {
-                                                    item.value
-                                                }
-                                            </p>
-
-                                        </div>
-                                    );
-                                }
-                            )}
-
+                                            {item.value}
+                                        </p>
+                                    </div>
+                                );
+                            })}
                         </div>
-
                     </div>
+                </div>
 
-                    {/* ================================= */}
-                    {/* STOCK CRÍTICO */}
-                    {/* ================================= */}
+                {/* ================================= */}
+                {/* STOCK CRÍTICO */}
+                {/* ================================= */}
 
-                    <div className="border border-white/10 bg-[#101416]">
-
-                        <div className="flex items-center justify-between border-b border-white/10 p-5">
-
+                <div className="er-frame er-accent-pink er-cut">
+                    <div className="er-inner er-cut h-full">
+                        <div className="flex items-center justify-between border-b border-[#ff2a6d]/20 p-5">
                             <div>
-
-                                <h2 className="text-sm font-black uppercase">
+                                <h2 className={panelTitle}>
                                     Atención de inventario
                                 </h2>
 
-                                <p className="mt-2 text-xs text-gray-600">
+                                <p className={panelSubtitle}>
                                     Productos con tres unidades o menos.
                                 </p>
-
                             </div>
 
-                            <Link
-                                to="/admin/inventario"
-                                className="flex items-center gap-2 text-[9px] font-black uppercase tracking-wider text-yellow-400 hover:text-yellow-300"
-                            >
+                            <Link to="/admin/inventario" className={panelLink}>
                                 Ver inventario
-
-                                <ArrowRight
-                                    size={13}
-                                />
+                                <ArrowRight size={13} />
                             </Link>
-
                         </div>
 
-                        {stockAttentionProducts.length >
-                        0 ? (
+                        {stockAttentionProducts.length > 0 ? (
                             <div className="divide-y divide-white/5">
+                                {stockAttentionProducts.map((product) => (
+                                    <div
+                                        key={product.id}
+                                        className="flex items-center justify-between gap-5 p-4 transition hover:bg-[#ff2a6d]/5"
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="truncate text-base font-semibold uppercase tracking-wide text-gray-200">
+                                                {getProductName(product)}
+                                            </p>
 
-                                {stockAttentionProducts.map(
-                                    (
-                                        product
-                                    ) => (
-                                        <div
-                                            key={
-                                                product.id
-                                            }
-                                            className="flex items-center justify-between gap-5 p-4"
-                                        >
-
-                                            <div className="min-w-0">
-
-                                                <p className="truncate text-sm font-bold text-gray-300">
-                                                    {getProductName(
-                                                        product
-                                                    )}
-                                                </p>
-
-                                                <p className="mt-1 font-mono text-[9px] text-gray-700">
-                                                    {product.sku ??
-                                                        "Sin SKU"}
-                                                </p>
-
-                                            </div>
-
-                                            <div className="shrink-0 text-right">
-
-                                                <p
-                                                    className={`text-lg font-black ${
-                                                        product.stock ===
-                                                        0
-                                                            ? "text-red-400"
-                                                            : "text-yellow-400"
-                                                    }`}
-                                                >
-                                                    {
-                                                        product.stock
-                                                    }
-                                                </p>
-
-                                                <p className="text-[8px] font-black uppercase text-gray-700">
-                                                    unidades
-                                                </p>
-
-                                            </div>
-
+                                            <p className="er-mono mt-1 text-[10px] text-gray-600">
+                                                {product.sku ?? "Sin SKU"}
+                                            </p>
                                         </div>
-                                    )
-                                )}
 
+                                        <div className="shrink-0 text-right">
+                                            <p
+                                                className={`text-3xl font-bold leading-none ${
+                                                    product.stock === 0
+                                                        ? "text-[#ff2a6d]"
+                                                        : "text-[#fcee0a]"
+                                                }`}
+                                            >
+                                                {product.stock}
+                                            </p>
+
+                                            <p className="er-mono mt-1 text-[9px] uppercase tracking-widest text-gray-600">
+                                                unidades
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         ) : (
                             <div className="px-6 py-12 text-center">
-
                                 <Boxes
-                                    size={28}
-                                    className="mx-auto text-green-400/40"
+                                    size={30}
+                                    className="mx-auto text-[#39ff88]/50"
                                 />
 
-                                <p className="mt-4 text-sm font-bold text-gray-400">
+                                <p className="mt-4 text-lg font-bold uppercase tracking-wider text-[#39ff88]">
                                     Inventario saludable
                                 </p>
 
-                                <p className="mt-2 text-xs text-gray-700">
+                                <p className="er-mono mt-2 text-xs text-gray-600">
                                     No existen productos con stock crítico.
                                 </p>
-
                             </div>
                         )}
-
                     </div>
-
                 </div>
+            </div>
 
-                {/* ================================= */}
-                {/* PEDIDOS RECIENTES */}
-                {/* ================================= */}
+            {/* ================================= */}
+            {/* PEDIDOS RECIENTES */}
+            {/* ================================= */}
 
-                <div className="border border-white/10 bg-[#101416]">
-
-                    <div className="flex items-center justify-between border-b border-white/10 p-5">
-
+            <div className="er-frame er-accent-yellow er-cut">
+                <div className="er-inner er-cut">
+                    <div className="flex items-center justify-between border-b border-[#fcee0a]/20 p-5">
                         <div>
+                            <h2 className={panelTitle}>Pedidos recientes</h2>
 
-                            <h2 className="text-sm font-black uppercase">
-                                Pedidos recientes
-                            </h2>
-
-                            <p className="mt-2 text-xs text-gray-600">
+                            <p className={panelSubtitle}>
                                 Últimos pedidos registrados en NetRunner.
                             </p>
-
                         </div>
 
-                        <Link
-                            to="/admin/pedidos"
-                            className="flex items-center gap-2 text-[9px] font-black uppercase tracking-wider text-yellow-400 hover:text-yellow-300"
-                        >
+                        <Link to="/admin/pedidos" className={panelLink}>
                             Ver todos
-
-                            <ArrowRight
-                                size={13}
-                            />
+                            <ArrowRight size={13} />
                         </Link>
-
                     </div>
 
-                    {recentOrders.length >
-                    0 ? (
+                    {recentOrders.length > 0 ? (
                         <div className="overflow-x-auto">
-
                             <table className="w-full min-w-[900px]">
-
                                 <thead>
-
-                                    <tr className="border-b border-white/5">
-
-                                        <th className="px-5 py-4 text-left text-[9px] font-black uppercase tracking-wider text-gray-700">
+                                    <tr className="border-b border-white/10">
+                                        <th className={`${th} text-left`}>
                                             Pedido
                                         </th>
 
-                                        <th className="px-5 py-4 text-left text-[9px] font-black uppercase tracking-wider text-gray-700">
+                                        <th className={`${th} text-left`}>
                                             Cliente
                                         </th>
 
-                                        <th className="px-5 py-4 text-left text-[9px] font-black uppercase tracking-wider text-gray-700">
+                                        <th className={`${th} text-left`}>
                                             Estado
                                         </th>
 
-                                        <th className="px-5 py-4 text-left text-[9px] font-black uppercase tracking-wider text-gray-700">
+                                        <th className={`${th} text-left`}>
                                             Fecha
                                         </th>
 
-                                        <th className="px-5 py-4 text-right text-[9px] font-black uppercase tracking-wider text-gray-700">
+                                        <th className={`${th} text-right`}>
                                             Total
                                         </th>
 
-                                        <th className="px-5 py-4 text-right text-[9px] font-black uppercase tracking-wider text-gray-700">
+                                        <th className={`${th} text-right`}>
                                             Acción
                                         </th>
-
                                     </tr>
-
                                 </thead>
 
                                 <tbody>
+                                    {recentOrders.map((order) => (
+                                        <tr
+                                            key={order.id}
+                                            className="er-row border-b border-white/5 last:border-0"
+                                        >
+                                            <td className="px-5 py-4">
+                                                <p className="er-mono text-sm text-[#fcee0a]">
+                                                    #
+                                                    {order.id
+                                                        .slice(0, 8)
+                                                        .toUpperCase()}
+                                                </p>
 
-                                    {recentOrders.map(
-                                        (
-                                            order
-                                        ) => (
-                                            <tr
-                                                key={
-                                                    order.id
-                                                }
-                                                className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]"
-                                            >
-
-                                                <td className="px-5 py-4">
-
-                                                    <p className="font-mono text-xs font-bold text-gray-300">
-                                                        #
-                                                        {order.id
-                                                            .slice(
-                                                                0,
-                                                                8
-                                                            )
-                                                            .toUpperCase()}
+                                                {order.paid_at && (
+                                                    <p className="er-mono mt-1 text-[9px] uppercase tracking-widest text-[#39ff88]">
+                                                        ● Pagado
                                                     </p>
+                                                )}
+                                            </td>
 
-                                                    {order.paid_at && (
-                                                        <p className="mt-1 text-[9px] font-black uppercase text-green-400">
-                                                            Pagado
-                                                        </p>
+                                            <td className="px-5 py-4 text-base font-medium uppercase tracking-wide text-gray-300">
+                                                {order.shipping_recipient_name ??
+                                                    "Sin nombre"}
+                                            </td>
+
+                                            <td className="px-5 py-4">
+                                                <span
+                                                    className={`er-cut-sm er-mono inline-flex px-3 py-1 text-[10px] uppercase tracking-widest ${getStatusClass(
+                                                        order.status
+                                                    )}`}
+                                                >
+                                                    {getStatusLabel(
+                                                        order.status
                                                     )}
+                                                </span>
+                                            </td>
 
-                                                </td>
+                                            <td className="er-mono px-5 py-4 text-xs text-gray-500">
+                                                {formatDate(order.created_at)}
+                                            </td>
 
-                                                <td className="px-5 py-4 text-xs text-gray-400">
-                                                    {order.shipping_recipient_name ??
-                                                        "Sin nombre"}
-                                                </td>
+                                            <td className="px-5 py-4 text-right text-xl font-bold text-white">
+                                                {formatMoney(
+                                                    Number(order.total_amount)
+                                                )}
+                                            </td>
 
-                                                <td className="px-5 py-4">
-
-                                                    <span
-                                                        className={`inline-flex border px-2 py-1 text-[8px] font-black uppercase tracking-wider ${getStatusClass(
-                                                            order.status
-                                                        )}`}
+                                            <td className="px-5 py-4">
+                                                <div className="flex justify-end">
+                                                    <Link
+                                                        to={`/admin/pedidos/${order.id}`}
+                                                        className="er-cut-sm er-mono bg-[#fcee0a] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black transition hover:bg-[#00f0ff]"
                                                     >
-                                                        {getStatusLabel(
-                                                            order.status
-                                                        )}
-                                                    </span>
-
-                                                </td>
-
-                                                <td className="px-5 py-4 text-xs text-gray-600">
-                                                    {formatDate(
-                                                        order.created_at
-                                                    )}
-                                                </td>
-
-                                                <td className="px-5 py-4 text-right text-sm font-black text-gray-200">
-                                                    {formatMoney(
-                                                        Number(
-                                                            order.total_amount
-                                                        )
-                                                    )}
-                                                </td>
-
-                                                <td className="px-5 py-4">
-
-                                                    <div className="flex justify-end">
-
-                                                        <Link
-                                                            to={`/admin/pedidos/${order.id}`}
-                                                            className="text-[9px] font-black uppercase tracking-wider text-yellow-400 hover:text-yellow-300"
-                                                        >
-                                                            Ver pedido
-                                                        </Link>
-
-                                                    </div>
-
-                                                </td>
-
-                                            </tr>
-                                        )
-                                    )}
-
+                                                        Ver pedido
+                                                    </Link>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
                                 </tbody>
-
                             </table>
-
                         </div>
                     ) : (
                         <div className="py-14 text-center">
-
                             <ShoppingBag
-                                size={28}
-                                className="mx-auto text-gray-800"
+                                size={30}
+                                className="mx-auto text-gray-700"
                             />
 
-                            <p className="mt-4 text-sm text-gray-600">
-                                Todavía no hay pedidos registrados.
+                            <p className="er-mono mt-4 text-sm text-gray-500">
+                                &gt; Todavía no hay pedidos registrados
+                                <span className="er-blink">_</span>
                             </p>
-
                         </div>
                     )}
-
                 </div>
+            </div>
 
-            </section>
-        );
-    };
+            {/* ================================= */}
+            {/* FRANJA INFERIOR */}
+            {/* ================================= */}
+
+            <div className="mt-8 flex items-center gap-3">
+                <div className="er-hazard h-2 w-24" />
+
+                <div className="h-px flex-1 bg-gradient-to-r from-[#fcee0a]/40 to-transparent" />
+
+                <p className="er-mono text-[9px] uppercase tracking-[0.3em] text-gray-600">
+                    NetRunner · Night City Ops
+                </p>
+            </div>
+        </section>
+    );
+};

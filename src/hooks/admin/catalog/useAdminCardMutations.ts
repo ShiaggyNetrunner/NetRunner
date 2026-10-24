@@ -41,7 +41,31 @@ export const useCreateAdminCard =
 
                         queryClient.invalidateQueries({
                             queryKey: [
+                                "admin-products",
+                            ],
+                        }),
+
+                        queryClient.invalidateQueries({
+                            queryKey: [
                                 "admin-product-catalog",
+                            ],
+                        }),
+
+                        queryClient.invalidateQueries({
+                            queryKey: [
+                                "admin-inventory-movements",
+                            ],
+                        }),
+
+                        queryClient.invalidateQueries({
+                            queryKey: [
+                                "products",
+                            ],
+                        }),
+
+                        queryClient.invalidateQueries({
+                            queryKey: [
+                                "singles",
                             ],
                         }),
                     ]);
@@ -77,7 +101,25 @@ export const useUpdateAdminCard =
 
                         queryClient.invalidateQueries({
                             queryKey: [
+                                "admin-products",
+                            ],
+                        }),
+
+                        queryClient.invalidateQueries({
+                            queryKey: [
                                 "admin-product-catalog",
+                            ],
+                        }),
+
+                        queryClient.invalidateQueries({
+                            queryKey: [
+                                "products",
+                            ],
+                        }),
+
+                        queryClient.invalidateQueries({
+                            queryKey: [
+                                "singles",
                             ],
                         }),
                     ]);

@@ -1,517 +1,388 @@
-import {
-    useState,
-} from "react";
+import { useState } from "react";
 
-import {
-    ArrowLeft,
-    Pencil,
-    Plus,
-    Save,
-    Swords,
-    X,
-} from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Save, Swords, X } from "lucide-react";
 
-import {
-    Link,
-} from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import toast from "react-hot-toast";
 
-import {
-    useAdminGames,
-} from "../../hooks/admin/catalog/useAdminGames";
+import { useAdminGames } from "../../hooks/admin/catalog/useAdminGames";
 
 import {
     useCreateAdminGame,
     useUpdateAdminGame,
 } from "../../hooks/admin/catalog/useAdminGameMutations";
 
-const createSlug = (
-    value: string
-) => {
+const createSlug = (value: string) => {
     return value
-        .normalize(
-            "NFD"
-        )
-        .replace(
-            /[\u0300-\u036f]/g,
-            ""
-        )
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .trim()
-        .replace(
-            /[^a-z0-9]+/g,
-            "-"
-        )
-        .replace(
-            /^-+|-+$/g,
-            ""
-        );
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
 };
 
-export const AdminGamesPage =
-    () => {
-        const {
-            data: games = [],
-            isLoading,
-            isError,
-        } = useAdminGames();
+export const AdminGamesPage = () => {
+    const { data: games = [], isLoading, isError } = useAdminGames();
 
-        const createGame =
-            useCreateAdminGame();
+    const createGame = useCreateAdminGame();
 
-        const updateGame =
-            useUpdateAdminGame();
+    const updateGame = useUpdateAdminGame();
 
-        const [
-            isCreating,
-            setIsCreating,
-        ] = useState(
-            false
-        );
+    const [isCreating, setIsCreating] = useState(false);
 
-        const [
-            editingId,
-            setEditingId,
-        ] = useState<
-            string | null
-        >(
-            null
-        );
+    const [editingId, setEditingId] = useState<string | null>(null);
 
-        const [
-            name,
-            setName,
-        ] = useState("");
+    const [name, setName] = useState("");
 
-        const [
-            slug,
-            setSlug,
-        ] = useState("");
+    const [slug, setSlug] = useState("");
 
-        // =====================================================
-        // LIMPIAR FORMULARIO
-        // =====================================================
+    // =====================================================
+    // LIMPIAR FORMULARIO
+    // =====================================================
 
-        const resetForm =
-            () => {
-                setName("");
-                setSlug("");
-                setEditingId(
-                    null
-                );
-                setIsCreating(
-                    false
-                );
-            };
+    const resetForm = () => {
+        setName("");
+        setSlug("");
+        setEditingId(null);
+        setIsCreating(false);
+    };
 
-        // =====================================================
-        // CREAR
-        // =====================================================
+    // =====================================================
+    // CREAR
+    // =====================================================
 
-        const handleCreate =
-            async () => {
-                if (
-                    !name.trim()
-                ) {
-                    toast.error(
-                        "Ingresa el nombre del juego."
-                    );
+    const handleCreate = async () => {
+        if (!name.trim()) {
+            toast.error("Ingresa el nombre del juego.");
 
-                    return;
-                }
-
-                const finalSlug =
-                    slug.trim() ||
-                    createSlug(
-                        name
-                    );
-
-                if (
-                    !finalSlug
-                ) {
-                    toast.error(
-                        "Ingresa un slug válido."
-                    );
-
-                    return;
-                }
-
-                try {
-                    await createGame.mutateAsync({
-                        name:
-                            name.trim(),
-
-                        slug:
-                            finalSlug,
-                    });
-
-                    toast.success(
-                        "Juego creado correctamente."
-                    );
-
-                    resetForm();
-                } catch (
-                    error
-                ) {
-                    console.error(
-                        error
-                    );
-
-                    toast.error(
-                        "No se pudo crear el juego."
-                    );
-                }
-            };
-
-        // =====================================================
-        // EDITAR
-        // =====================================================
-
-        const startEditing =
-            (
-                game:
-                    (typeof games)[number]
-            ) => {
-                setEditingId(
-                    game.id
-                );
-
-                setName(
-                    game.name
-                );
-
-                setSlug(
-                    game.slug
-                );
-
-                setIsCreating(
-                    false
-                );
-            };
-
-        const handleUpdate =
-            async () => {
-                if (
-                    !editingId ||
-                    !name.trim() ||
-                    !slug.trim()
-                ) {
-                    toast.error(
-                        "Completa nombre y slug."
-                    );
-
-                    return;
-                }
-
-                try {
-                    await updateGame.mutateAsync({
-                        id:
-                            editingId,
-
-                        name:
-                            name.trim(),
-
-                        slug:
-                            createSlug(
-                                slug
-                            ),
-                    });
-
-                    toast.success(
-                        "Juego actualizado correctamente."
-                    );
-
-                    resetForm();
-                } catch (
-                    error
-                ) {
-                    console.error(
-                        error
-                    );
-
-                    toast.error(
-                        "No se pudo actualizar el juego."
-                    );
-                }
-            };
-
-        if (
-            isLoading
-        ) {
-            return (
-                <p className="text-sm text-gray-500">
-                    Cargando juegos...
-                </p>
-            );
+            return;
         }
 
-        if (
-            isError
-        ) {
-            return (
-                <div className="border border-red-400/20 bg-red-400/[0.03] p-6 text-sm text-red-400">
-                    No pudimos cargar los juegos.
-                </div>
-            );
+        const finalSlug = slug.trim() || createSlug(name);
+
+        if (!finalSlug) {
+            toast.error("Ingresa un slug válido.");
+
+            return;
         }
 
+        try {
+            await createGame.mutateAsync({
+                name: name.trim(),
+                slug: finalSlug,
+            });
+
+            toast.success("Juego creado correctamente.");
+
+            resetForm();
+        } catch (error) {
+            console.error(error);
+
+            toast.error("No se pudo crear el juego.");
+        }
+    };
+
+    // =====================================================
+    // EDITAR
+    // =====================================================
+
+    const startEditing = (game: (typeof games)[number]) => {
+        setEditingId(game.id);
+
+        setName(game.name);
+
+        setSlug(game.slug);
+
+        setIsCreating(false);
+    };
+
+    const handleUpdate = async () => {
+        if (!editingId || !name.trim() || !slug.trim()) {
+            toast.error("Completa nombre y slug.");
+
+            return;
+        }
+
+        try {
+            await updateGame.mutateAsync({
+                id: editingId,
+                name: name.trim(),
+                slug: createSlug(slug),
+            });
+
+            toast.success("Juego actualizado correctamente.");
+
+            resetForm();
+        } catch (error) {
+            console.error(error);
+
+            toast.error("No se pudo actualizar el juego.");
+        }
+    };
+
+    // =====================================================
+    // CLASES REUTILIZABLES
+    // =====================================================
+
+    const labelClass =
+        "er-mono text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70";
+
+    const backLink =
+        "er-mono mb-7 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-500 transition-colors hover:text-[#fcee0a]";
+
+    // =====================================================
+    // CARGANDO
+    // =====================================================
+
+    if (isLoading) {
         return (
-            <section>
+            <section className="er-root">
 
-                <Link
-                    to="/admin/catalogo"
-                    className="mb-7 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-gray-500 transition-colors hover:text-yellow-400"
-                >
-                    <ArrowLeft
-                        size={15}
-                    />
+                <p className="er-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                    &gt; Cargando juegos
+                    <span className="er-blink">_</span>
+                </p>
+            </section>
+        );
+    }
 
-                    Volver al catálogo
-                </Link>
+    // =====================================================
+    // ERROR
+    // =====================================================
 
-                <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+    if (isError) {
+        return (
+            <section className="er-root">
 
-                    <div>
-
-                        <p className="text-xs font-black uppercase tracking-[0.2em] text-yellow-400">
-                            Catálogo
+                <div className="er-frame er-accent-pink er-cut">
+                    <div className="er-inner er-cut p-6">
+                        <p className="er-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            // Error de sistema
                         </p>
 
-                        <h1 className="mt-2 text-3xl font-black uppercase">
-                            Juegos
-                        </h1>
-
-                        <p className="mt-3 text-sm text-gray-500">
-                            Administra los TCG
-                            disponibles en NetRunner.
+                        <p className="mt-2 text-xl font-bold uppercase tracking-wide text-[#ff2a6d]">
+                            No pudimos cargar los juegos.
                         </p>
+                    </div>
+                </div>
+            </section>
+        );
+    }
 
+    return (
+        <section className="er-root er-scan">
+
+            {/* ================================= */}
+            {/* VOLVER */}
+            {/* ================================= */}
+
+            <Link to="/admin/catalogo" className={backLink}>
+                <ArrowLeft size={15} />
+
+                Volver al catálogo
+            </Link>
+
+            {/* ================================= */}
+            {/* HEADER */}
+            {/* ================================= */}
+
+            <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+                <div>
+                    <div className="flex items-center gap-3">
+                        <div className="er-hazard h-3 w-16" />
+
+                        <p className="er-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                            NetRunner // Catálogo
+                        </p>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => {
-                            resetForm();
-
-                            setIsCreating(
-                                true
-                            );
-                        }}
-                        className="inline-flex items-center justify-center gap-2 bg-yellow-400 px-5 py-3.5 text-xs font-black uppercase tracking-wider text-black hover:bg-yellow-300"
+                    <h1
+                        className="er-glitch mt-3 text-5xl font-bold uppercase tracking-wider text-white sm:text-6xl"
+                        data-text="Juegos"
                     >
-                        <Plus
-                            size={16}
-                        />
+                        Juegos
+                    </h1>
 
-                        Nuevo juego
-                    </button>
-
+                    <p className="er-mono mt-3 text-sm text-gray-400">
+                        &gt; Administra los TCG disponibles en NetRunner
+                        <span className="er-blink text-[#fcee0a]">_</span>
+                    </p>
                 </div>
 
-                {(isCreating ||
-                    editingId) && (
-                    <div className="mb-6 border border-yellow-400/20 bg-[#101416] p-6">
+                <button
+                    type="button"
+                    onClick={() => {
+                        resetForm();
 
+                        setIsCreating(true);
+                    }}
+                    className="er-btn-primary er-cut-sm inline-flex items-center justify-center gap-2 px-5 py-3.5 text-base font-bold uppercase tracking-widest"
+                >
+                    <Plus size={16} />
+
+                    Nuevo juego
+                </button>
+            </div>
+
+            {/* ================================= */}
+            {/* FORMULARIO */}
+            {/* ================================= */}
+
+            {(isCreating || editingId) && (
+                <div
+                    className={`er-frame er-cut mb-6 ${
+                        editingId ? "er-accent-cyan" : "er-accent-yellow"
+                    }`}
+                >
+                    <div className="er-inner er-cut p-6">
                         <div className="flex items-center justify-between gap-4">
+                            <div>
+                                <p className="er-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                    // {editingId ? "Modo edición" : "Nuevo registro"}
+                                </p>
 
-                            <h2 className="text-sm font-black uppercase">
-                                {editingId
-                                    ? "Editar juego"
-                                    : "Nuevo juego"}
-                            </h2>
+                                <h2 className="mt-1 text-2xl font-bold uppercase tracking-wider text-white">
+                                    {editingId ? "Editar juego" : "Nuevo juego"}
+                                </h2>
+                            </div>
 
                             <button
                                 type="button"
-                                onClick={
-                                    resetForm
-                                }
-                                className="text-gray-600 hover:text-white"
+                                onClick={resetForm}
+                                aria-label="Cerrar formulario"
+                                className="text-gray-600 transition-colors hover:text-[#ff2a6d]"
                             >
-                                <X
-                                    size={18}
-                                />
+                                <X size={20} />
                             </button>
-
                         </div>
 
                         <div className="mt-5 grid gap-4 md:grid-cols-2">
-
                             <label>
-
-                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-                                    Nombre
-                                </span>
+                                <span className={labelClass}>Nombre</span>
 
                                 <input
-                                    value={
-                                        name
-                                    }
-                                    onChange={(
-                                        event
-                                    ) => {
-                                        const value =
-                                            event
-                                                .target
-                                                .value;
+                                    value={name}
+                                    onChange={(event) => {
+                                        const value = event.target.value;
 
-                                        setName(
-                                            value
-                                        );
+                                        setName(value);
 
-                                        if (
-                                            !editingId
-                                        ) {
-                                            setSlug(
-                                                createSlug(
-                                                    value
-                                                )
-                                            );
+                                        if (!editingId) {
+                                            setSlug(createSlug(value));
                                         }
                                     }}
-                                    className="mt-2 w-full border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-white outline-none focus:border-yellow-400/50"
+                                    className="er-input er-mono er-cut-sm mt-2 w-full px-4 py-3 text-sm"
                                 />
-
                             </label>
 
                             <label>
-
-                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-                                    Slug
-                                </span>
+                                <span className={labelClass}>Slug</span>
 
                                 <input
-                                    value={
-                                        slug
+                                    value={slug}
+                                    onChange={(event) =>
+                                        setSlug(createSlug(event.target.value))
                                     }
-                                    onChange={(
-                                        event
-                                    ) =>
-                                        setSlug(
-                                            createSlug(
-                                                event
-                                                    .target
-                                                    .value
-                                            )
-                                        )
-                                    }
-                                    className="mt-2 w-full border border-white/10 bg-[#080B0D] px-4 py-3 text-sm text-white outline-none focus:border-yellow-400/50"
+                                    className="er-input er-mono er-cut-sm mt-2 w-full px-4 py-3 text-sm"
                                 />
-
                             </label>
-
                         </div>
 
                         <button
                             type="button"
-                            onClick={
-                                editingId
-                                    ? handleUpdate
-                                    : handleCreate
-                            }
+                            onClick={editingId ? handleUpdate : handleCreate}
                             disabled={
-                                createGame.isPending ||
-                                updateGame.isPending
+                                createGame.isPending || updateGame.isPending
                             }
-                            className="mt-5 inline-flex items-center gap-2 bg-yellow-400 px-5 py-3 text-xs font-black uppercase tracking-wider text-black hover:bg-yellow-300 disabled:bg-gray-700"
+                            className="er-btn-primary er-cut-sm mt-5 inline-flex items-center gap-2 px-5 py-3 text-base font-bold uppercase tracking-widest"
                         >
-                            <Save
-                                size={15}
-                            />
+                            <Save size={15} />
 
-                            {editingId
-                                ? "Guardar cambios"
-                                : "Crear juego"}
+                            {editingId ? "Guardar cambios" : "Crear juego"}
                         </button>
-
                     </div>
-                )}
+                </div>
+            )}
 
-                <div className="overflow-hidden border border-white/10 bg-[#101416]">
+            {/* ================================= */}
+            {/* LISTADO */}
+            {/* ================================= */}
 
-                    {games.length >
-                    0 ? (
-                        <div className="divide-y divide-white/10">
-
-                            {games.map(
-                                (
-                                    game
-                                ) => (
-                                    <div
-                                        key={
-                                            game.id
-                                        }
-                                        className="flex items-center justify-between gap-5 p-5"
-                                    >
-
-                                        <div className="flex min-w-0 items-center gap-4">
-
-                                            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-white/10 bg-[#080B0D]">
-
-                                                <Swords
-                                                    size={18}
-                                                    className="text-yellow-400"
-                                                />
-
-                                            </div>
-
-                                            <div className="min-w-0">
-
-                                                <p className="font-bold text-gray-200">
-                                                    {
-                                                        game.name
-                                                    }
-                                                </p>
-
-                                                <p className="mt-1 font-mono text-xs text-gray-600">
-                                                    /
-                                                    {
-                                                        game.slug
-                                                    }
-                                                </p>
-
-                                            </div>
-
+            <div className="er-frame er-accent-yellow er-cut">
+                <div className="er-inner er-cut overflow-hidden">
+                    {games.length > 0 ? (
+                        <div className="divide-y divide-white/5">
+                            {games.map((game) => (
+                                <div
+                                    key={game.id}
+                                    className="er-row flex items-center justify-between gap-5 p-5"
+                                >
+                                    <div className="flex min-w-0 items-center gap-4">
+                                        <div className="er-cut-sm flex h-12 w-12 shrink-0 items-center justify-center bg-[#07070d] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.35)]">
+                                            <Swords
+                                                size={20}
+                                                className="text-[#fcee0a]"
+                                            />
                                         </div>
 
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                startEditing(
-                                                    game
-                                                )
-                                            }
-                                            className="inline-flex items-center gap-2 border border-white/10 px-4 py-2 text-[10px] font-black uppercase tracking-wider text-gray-400 transition-colors hover:border-yellow-400/30 hover:text-yellow-400"
-                                        >
-                                            <Pencil
-                                                size={13}
-                                            />
+                                        <div className="min-w-0">
+                                            <p className="text-xl font-semibold uppercase tracking-wide text-gray-100">
+                                                {game.name}
+                                            </p>
 
-                                            Editar
-                                        </button>
-
+                                            <p className="er-mono mt-1 text-xs text-[#00f0ff]/70">
+                                                /{game.slug}
+                                            </p>
+                                        </div>
                                     </div>
-                                )
-                            )}
 
+                                    <button
+                                        type="button"
+                                        onClick={() => startEditing(game)}
+                                        className="er-cut-sm er-mono inline-flex items-center gap-2 bg-[#fcee0a] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black transition hover:bg-[#00f0ff]"
+                                    >
+                                        <Pencil size={13} />
+
+                                        Editar
+                                    </button>
+                                </div>
+                            ))}
                         </div>
                     ) : (
                         <div className="p-12 text-center">
-
                             <Swords
-                                size={28}
-                                className="mx-auto text-gray-800"
+                                size={30}
+                                className="mx-auto text-gray-700"
                             />
 
-                            <p className="mt-4 text-sm font-bold text-gray-500">
+                            <p className="mt-4 text-lg font-bold uppercase tracking-wider text-gray-400">
                                 No hay juegos registrados
                             </p>
 
+                            <p className="er-mono mt-2 text-xs text-gray-600">
+                                &gt; Crea el primero con "Nuevo juego"
+                                <span className="er-blink">_</span>
+                            </p>
                         </div>
                     )}
-
                 </div>
+            </div>
 
-            </section>
-        );
-    };
+            {/* ================================= */}
+            {/* FRANJA INFERIOR */}
+            {/* ================================= */}
+
+            <div className="mt-8 flex items-center gap-3">
+                <div className="er-hazard h-2 w-24" />
+
+                <div className="h-px flex-1 bg-gradient-to-r from-[#fcee0a]/40 to-transparent" />
+
+                <p className="er-mono text-[9px] uppercase tracking-[0.3em] text-gray-600">
+                    NetRunner · Night City Ops
+                </p>
+            </div>
+        </section>
+    );
+};

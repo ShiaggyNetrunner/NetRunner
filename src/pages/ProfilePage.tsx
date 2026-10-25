@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import {
     ArrowLeft,
@@ -15,10 +15,7 @@ import { useForm } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import {
-    useMutation,
-    useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import toast from "react-hot-toast";
 
@@ -33,23 +30,215 @@ import {
     type ProfileFormData,
 } from "../schemas/profile.schema";
 
+// ==========================================
+// ESTILOS CYBERPUNK: PERFIL
+// Autocontenido (clases er-pf-*).
+// Paleta: amarillo #fcee0a · cian #00f0ff · magenta #ff2a6d · fondo #07070d
+// ==========================================
+
+const profileStyles = `
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+
+.er-pf {
+    font-family: 'Rajdhani', sans-serif;
+}
+
+.er-pf-mono {
+    font-family: 'Share Tech Mono', ui-monospace, monospace;
+}
+
+.er-pf-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 18px) 0,
+        100% 18px,
+        100% 100%,
+        18px 100%,
+        0 calc(100% - 18px)
+    );
+}
+
+.er-pf-cut-sm {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 8px) 0,
+        100% 8px,
+        100% 100%,
+        8px 100%,
+        0 calc(100% - 8px)
+    );
+}
+
+.er-pf-hazard {
+    background: repeating-linear-gradient(
+        -45deg,
+        #fcee0a 0px,
+        #fcee0a 8px,
+        #07070d 8px,
+        #07070d 16px
+    );
+}
+
+/* Título con glitch */
+.er-pf-glitch {
+    position: relative;
+    display: inline-block;
+    text-shadow: 2px 0 #ff2a6d, -2px 0 #00f0ff;
+    animation: er-pf-skew 4s infinite steps(1);
+}
+
+.er-pf-glitch::before,
+.er-pf-glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.er-pf-glitch::before {
+    color: #00f0ff;
+    transform: translate(-2px, 0);
+    clip-path: inset(0 0 60% 0);
+    animation: er-pf-a 3s infinite steps(1);
+}
+
+.er-pf-glitch::after {
+    color: #ff2a6d;
+    transform: translate(2px, 0);
+    clip-path: inset(60% 0 0 0);
+    animation: er-pf-b 3.4s infinite steps(1);
+}
+
+@keyframes er-pf-a {
+    0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
+    93% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); }
+    95% { clip-path: inset(50% 0 20% 0); transform: translate(3px, 0); }
+    97% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 0); }
+}
+
+@keyframes er-pf-b {
+    0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
+    91% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
+    94% { clip-path: inset(20% 0 55% 0); transform: translate(-3px, 0); }
+    96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
+}
+
+@keyframes er-pf-skew {
+    0%, 94%, 100% { transform: none; }
+    95% { transform: skewX(-6deg); }
+    96% { transform: skewX(4deg); }
+}
+
+.er-pf-blink {
+    animation: er-pf-blink 1s infinite steps(1);
+}
+
+@keyframes er-pf-blink {
+    50% { opacity: 0; }
+}
+
+/* Marcos de neón */
+.er-pf-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #fcee0a) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #fcee0a) 100%
+    );
+}
+
+.er-pf-frame.is-yellow { --accent: #fcee0a; }
+.er-pf-frame.is-cyan   { --accent: #00f0ff; }
+.er-pf-frame.is-pink   { --accent: #ff2a6d; }
+
+.er-pf-inner {
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+}
+
+/* Campos: el borde es un fondo con 1px de padding */
+.er-pf-field {
+    padding: 1px;
+    background: rgba(0, 240, 255, 0.3);
+    transition: background 0.15s, filter 0.15s;
+}
+
+.er-pf-field:focus-within {
+    background: #00f0ff;
+    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.45));
+}
+
+.er-pf-field.has-error {
+    background: rgba(255, 42, 109, 0.8);
+}
+
+.er-pf-field.has-error:focus-within {
+    background: #ff2a6d;
+    filter: drop-shadow(0 0 8px rgba(255, 42, 109, 0.5));
+}
+
+.er-pf-field.is-disabled {
+    background: rgba(255, 255, 255, 0.12);
+    filter: none;
+}
+
+.er-pf-field-inner {
+    background: #07070d;
+}
+
+/* Botón principal */
+.er-pf-btn {
+    background: #fcee0a;
+    color: #000;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.er-pf-btn:hover:not(:disabled) {
+    background: #00f0ff;
+    box-shadow: 0 0 26px rgba(0, 240, 255, 0.5);
+}
+
+.er-pf-btn:disabled {
+    background: #2a2a35;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-pf-glitch,
+    .er-pf-glitch::before,
+    .er-pf-glitch::after,
+    .er-pf-blink {
+        animation: none;
+    }
+
+    .er-pf-field {
+        transition: none;
+    }
+}
+`;
+
 // =====================================================
 // TELÉFONO PARA MOSTRAR EN EL FORMULARIO
 // =====================================================
 
-const getPhoneForForm = (
-    phone?: string | null
-) => {
+const getPhoneForForm = (phone?: string | null) => {
     if (!phone) {
         return "";
     }
 
-    const digits =
-        phone.replace(/\D/g, "");
+    const digits = phone.replace(/\D/g, "");
 
-    if (
-        digits.startsWith("56")
-    ) {
+    if (digits.startsWith("56")) {
         return digits.slice(2);
     }
 
@@ -60,9 +249,7 @@ const getPhoneForForm = (
 // NORMALIZAR RUT PARA COMPARAR
 // =====================================================
 
-const normalizeRut = (
-    rut?: string | null
-) => {
+const normalizeRut = (rut?: string | null) => {
     if (!rut) {
         return "";
     }
@@ -78,60 +265,102 @@ const normalizeRut = (
 // FORMATEAR RUT PARA MOSTRAR
 // =====================================================
 
-const formatRut = (
-    rut?: string | null
-) => {
+const formatRut = (rut?: string | null) => {
     if (!rut) {
         return "";
     }
 
-    const cleanRut =
-        normalizeRut(rut);
+    const cleanRut = normalizeRut(rut);
 
-    if (
-        cleanRut.length < 2
-    ) {
+    if (cleanRut.length < 2) {
         return cleanRut;
     }
 
-    const body =
-        cleanRut.slice(0, -1);
+    const body = cleanRut.slice(0, -1);
 
-    const verifier =
-        cleanRut.slice(-1);
+    const verifier = cleanRut.slice(-1);
 
-    const formattedBody =
-        body.replace(
-            /\B(?=(\d{3})+(?!\d))/g,
-            "."
-        );
+    const formattedBody = body.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
     return `${formattedBody}-${verifier}`;
 };
 
+// =====================================================
+// COMPONENTE DE APOYO: CAMPO DEL FORMULARIO
+// =====================================================
+
+const Field = ({
+    label,
+    htmlFor,
+    icon,
+    error,
+    hint,
+    disabled = false,
+    children,
+}: {
+    label: string;
+    htmlFor: string;
+    icon: ReactNode;
+    error?: string;
+    hint?: string;
+    disabled?: boolean;
+    children: ReactNode;
+}) => (
+    <div>
+        <label
+            htmlFor={htmlFor}
+            className="er-pf-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
+        >
+            {label}
+        </label>
+
+        <div
+            className={`er-pf-field er-pf-cut-sm ${
+                error ? "has-error" : ""
+            } ${disabled ? "is-disabled" : ""}`}
+        >
+            <div
+                className={`er-pf-field-inner er-pf-cut-sm flex items-center gap-3 px-4 ${
+                    disabled ? "opacity-60" : ""
+                }`}
+            >
+                {icon}
+
+                {children}
+            </div>
+        </div>
+
+        {error && (
+            <p className="er-pf-mono mt-2 text-xs uppercase tracking-wider text-[#ff2a6d]">
+                // {error}
+            </p>
+        )}
+
+        {hint && (
+            <p className="er-pf-mono mt-2 text-xs text-gray-600">&gt; {hint}</p>
+        )}
+    </div>
+);
+
+const iconClass = "shrink-0 text-[#00f0ff]/70";
+
+const inputClass =
+    "er-pf-mono h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-gray-600";
+
 export const ProfilePage = () => {
-    const queryClient =
-        useQueryClient();
+    const queryClient = useQueryClient();
 
     // =====================================================
     // USUARIO AUTENTICADO
     // =====================================================
 
-    const user = useAuthStore(
-        (state) => state.user
-    );
+    const user = useAuthStore((state) => state.user);
 
     // =====================================================
     // CUSTOMER
     // =====================================================
 
-    const {
-        data: customer,
-        isLoading,
-        isError,
-    } = useCustomer(
-        user?.id
-    );
+    const { data: customer, isLoading, isError } = useCustomer(user?.id);
 
     // =====================================================
     // FORMULARIO
@@ -143,14 +372,9 @@ export const ProfilePage = () => {
         reset,
         watch,
 
-        formState: {
-            errors,
-        },
+        formState: { errors },
     } = useForm<ProfileFormData>({
-        resolver:
-            zodResolver(
-                profileSchema
-            ),
+        resolver: zodResolver(profileSchema),
 
         defaultValues: {
             fullName: "",
@@ -163,35 +387,20 @@ export const ProfilePage = () => {
     // VALORES ACTUALES DEL FORMULARIO
     // =====================================================
 
-    const currentFullName =
-        watch("fullName");
+    const currentFullName = watch("fullName");
 
-    const currentRut =
-        watch("rut");
+    const currentRut = watch("rut");
 
-    const currentPhone =
-        watch("phone");
+    const currentPhone = watch("phone");
 
     // =====================================================
     // DETECTAR CAMBIOS
     // =====================================================
 
     const hasChanges =
-        currentFullName.trim() !==
-            (
-                customer?.full_name ??
-                ""
-            ).trim() ||
-        normalizeRut(
-            currentRut
-        ) !==
-            normalizeRut(
-                customer?.rut
-            ) ||
-        currentPhone.trim() !==
-            getPhoneForForm(
-                customer?.phone
-            );
+        currentFullName.trim() !== (customer?.full_name ?? "").trim() ||
+        normalizeRut(currentRut) !== normalizeRut(customer?.rut) ||
+        currentPhone.trim() !== getPhoneForForm(customer?.phone);
 
     // =====================================================
     // CARGAR DATOS DEL CUSTOMER
@@ -203,93 +412,55 @@ export const ProfilePage = () => {
         }
 
         reset({
-            fullName:
-                customer.full_name ??
-                "",
+            fullName: customer.full_name ?? "",
 
-            rut:
-                customer.rut ??
-                "",
+            rut: customer.rut ?? "",
 
-            phone:
-                getPhoneForForm(
-                    customer.phone
-                ),
+            phone: getPhoneForForm(customer.phone),
         });
-    }, [
-        customer,
-        reset,
-    ]);
+    }, [customer, reset]);
 
     // =====================================================
     // ACTUALIZAR CUSTOMER
     // =====================================================
 
-    const updateMutation =
-        useMutation({
-            mutationFn:
-                updateCustomer,
+    const updateMutation = useMutation({
+        mutationFn: updateCustomer,
 
-            onSuccess: async (
-                updatedCustomer
-            ) => {
-                reset({
-                    fullName:
-                        updatedCustomer.full_name ??
-                        "",
+        onSuccess: async (updatedCustomer) => {
+            reset({
+                fullName: updatedCustomer.full_name ?? "",
 
-                    rut:
-                        updatedCustomer.rut ??
-                        "",
+                rut: updatedCustomer.rut ?? "",
 
-                    phone:
-                        getPhoneForForm(
-                            updatedCustomer.phone
-                        ),
-                });
+                phone: getPhoneForForm(updatedCustomer.phone),
+            });
 
-                await queryClient.invalidateQueries(
-                    {
-                        queryKey: [
-                            "customer",
-                            user?.id,
-                        ],
-                    }
-                );
+            await queryClient.invalidateQueries({
+                queryKey: ["customer", user?.id],
+            });
 
-                toast.success(
-                    "Perfil actualizado correctamente"
-                );
-            },
+            toast.success("Perfil actualizado correctamente");
+        },
 
-            onError: (
-                error
-            ) => {
-                console.error(
-                    "Error actualizando perfil:",
-                    error
-                );
+        onError: (error) => {
+            console.error("Error actualizando perfil:", error);
 
-                toast.error(
-                    "No se pudo actualizar el perfil."
-                );
-            },
-        });
+            toast.error("No se pudo actualizar el perfil.");
+        },
+    });
 
     // =====================================================
     // SUBMIT
     // =====================================================
 
-    const onSubmit = (
-        data: ProfileFormData
-    ) => {
+    const onSubmit = (data: ProfileFormData) => {
         if (!customer) {
             return;
         }
 
         updateMutation.mutate({
-            customerId:
-                customer.id,
+            customerId: customer.id,
 
             data,
         });
@@ -301,11 +472,13 @@ export const ProfilePage = () => {
 
     if (isLoading) {
         return (
-            <section className="min-h-screen bg-[#080B0D] py-16 text-white">
-                <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
+            <section className="er-pf min-h-screen bg-[#07070d] py-16 text-white">
+                <style>{profileStyles}</style>
 
-                    <p className="text-sm text-gray-400">
-                        Cargando perfil...
+                <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
+                    <p className="er-pf-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                        &gt; Cargando perfil
+                        <span className="er-pf-blink">_</span>
                     </p>
                 </div>
             </section>
@@ -316,29 +489,30 @@ export const ProfilePage = () => {
     // ERROR
     // =====================================================
 
-    if (
-        isError ||
-        !customer
-    ) {
+    if (isError || !customer) {
         return (
-            <section className="min-h-screen bg-[#080B0D] py-16 text-white">
+            <section className="er-pf min-h-screen bg-[#07070d] py-16 text-white">
+                <style>{profileStyles}</style>
+
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
+                    <div className="er-pf-frame is-pink er-pf-cut">
+                        <div className="er-pf-inner er-pf-cut p-8">
+                            <p className="er-pf-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                                // Error
+                            </p>
 
-                    <div className="border border-red-400/20 bg-[#101416] p-8">
+                            <h1 className="mt-3 text-3xl font-bold uppercase tracking-wider text-[#ff2a6d]">
+                                No encontramos tu perfil
+                            </h1>
 
-                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-400">
-                            Error
-                        </p>
-
-                        <h1 className="mt-3 text-2xl font-black uppercase">
-                            No encontramos tu perfil
-                        </h1>
-
-                        <p className="mt-3 text-sm text-gray-400">
-                            No se pudo cargar la
-                            información asociada a tu
-                            cuenta.
-                        </p>
+                            <p className="er-pf-mono mt-3 text-sm text-gray-400">
+                                &gt; No se pudo cargar la información asociada
+                                a tu cuenta
+                                <span className="er-pf-blink text-[#fcee0a]">
+                                    _
+                                </span>
+                            </p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -350,21 +524,19 @@ export const ProfilePage = () => {
     // =====================================================
 
     return (
-        <section className="min-h-screen bg-[#080B0D] py-12 text-white sm:py-16">
+        <section className="er-pf min-h-screen bg-[#07070d] py-12 text-white sm:py-16">
+            <style>{profileStyles}</style>
 
             <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-
                 {/* ================================= */}
                 {/* VOLVER */}
                 {/* ================================= */}
 
                 <Link
                     to="/mi-cuenta"
-                    className="mb-8 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 transition-colors hover:text-yellow-400"
+                    className="er-pf-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]"
                 >
-                    <ArrowLeft
-                        size={16}
-                    />
+                    <ArrowLeft size={16} />
 
                     Volver a mi cuenta
                 </Link>
@@ -373,343 +545,245 @@ export const ProfilePage = () => {
                 {/* ENCABEZADO */}
                 {/* ================================= */}
 
-                <div className="mb-10 border-b border-white/10 pb-8">
+                <div className="mb-10 border-b border-dashed border-[#00f0ff]/25 pb-8">
+                    <div className="flex items-center gap-3">
+                        <div
+                            aria-hidden="true"
+                            className="er-pf-hazard h-3 w-16"
+                        />
 
-                    <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-yellow-400">
-                        Mi cuenta
-                    </p>
+                        <p className="er-pf-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                            Mi cuenta
+                        </p>
+                    </div>
 
-                    <h1 className="text-3xl font-black uppercase tracking-tight sm:text-4xl lg:text-5xl">
+                    <h1 className="mt-3 text-5xl font-bold uppercase leading-[0.95] tracking-wider sm:text-6xl lg:text-7xl">
                         Mi{" "}
-                        <span className="text-yellow-400">
+                        <span
+                            className="er-pf-glitch text-[#fcee0a]"
+                            data-text="perfil"
+                        >
                             perfil
                         </span>
                     </h1>
 
-                    <p className="mt-4 max-w-2xl text-sm leading-7 text-gray-400 sm:text-base">
-                        Administra los datos
-                        asociados a tu cuenta
-                        NetRunner.
+                    <p className="er-pf-mono mt-4 max-w-2xl text-sm leading-7 text-gray-400 sm:text-base">
+                        &gt; Administra los datos asociados a tu cuenta
+                        NetRunner
+                        <span className="er-pf-blink text-[#fcee0a]">_</span>
                     </p>
                 </div>
 
                 <div className="grid gap-8 lg:grid-cols-[300px_1fr]">
-
                     {/* ================================= */}
                     {/* RESUMEN */}
                     {/* ================================= */}
 
-                    <aside className="h-fit border border-white/10 bg-[#101416] p-6">
+                    <aside className="h-fit">
+                        <div className="er-pf-frame is-cyan er-pf-cut">
+                            <div className="er-pf-inner er-pf-cut relative p-6">
+                                <span className="er-pf-mono absolute right-6 top-3 text-[9px] text-gray-600">
+                                    PRF.01
+                                </span>
 
-                        <div className="flex h-16 w-16 items-center justify-center border border-yellow-400/30 bg-yellow-400/5">
+                                <div className="er-pf-cut-sm flex h-16 w-16 items-center justify-center bg-[#fcee0a]/10 shadow-[inset_0_0_0_1px_rgba(252,238,10,0.55)]">
+                                    <UserRound
+                                        size={28}
+                                        className="text-[#fcee0a]"
+                                    />
+                                </div>
 
-                            <UserRound
-                                size={28}
-                                className="text-yellow-400"
-                            />
-                        </div>
+                                <p className="er-pf-mono mt-5 text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                    // Perfil
+                                </p>
 
-                        <p className="mt-5 text-xs font-bold uppercase tracking-[0.15em] text-yellow-400">
-                            Perfil
-                        </p>
+                                <h2 className="mt-2 text-3xl font-bold uppercase leading-none tracking-wide">
+                                    {customer.full_name || "Usuario NetRunner"}
+                                </h2>
 
-                        <h2 className="mt-2 text-xl font-black">
-                            {customer.full_name ||
-                                "Usuario NetRunner"}
-                        </h2>
+                                <p className="er-pf-mono mt-2 break-all text-sm text-[#00f0ff]/80">
+                                    {customer.email}
+                                </p>
 
-                        <p className="mt-2 break-all text-sm text-gray-500">
-                            {customer.email}
-                        </p>
-
-                        {customer.rut && (
-                            <p className="mt-2 text-sm text-gray-500">
-                                {formatRut(
-                                    customer.rut
+                                {customer.rut && (
+                                    <p className="er-pf-mono mt-2 text-sm text-gray-400">
+                                        {formatRut(customer.rut)}
+                                    </p>
                                 )}
-                            </p>
-                        )}
 
-                        {customer.phone && (
-                            <p className="mt-2 text-sm text-gray-500">
-                                {
-                                    customer.phone
-                                }
-                            </p>
-                        )}
+                                {customer.phone && (
+                                    <p className="er-pf-mono mt-2 text-sm text-gray-400">
+                                        {customer.phone}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
                     </aside>
 
                     {/* ================================= */}
                     {/* FORMULARIO */}
                     {/* ================================= */}
 
-                    <div className="border border-white/10 bg-[#101416] p-6 sm:p-8">
+                    <div className="er-pf-frame is-yellow er-pf-cut">
+                        <div className="er-pf-inner er-pf-cut p-6 sm:p-8">
+                            <div className="mb-7 flex items-start justify-between gap-4">
+                                <div>
+                                    <p className="er-pf-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                        // Datos personales
+                                    </p>
 
-                        <div className="mb-7">
+                                    <h2 className="mt-2 text-3xl font-bold uppercase leading-none tracking-wider">
+                                        Información de la cuenta
+                                    </h2>
+                                </div>
 
-                            <p className="text-xs font-bold uppercase tracking-[0.15em] text-gray-500">
-                                Datos personales
-                            </p>
+                                <span className="er-pf-mono text-[9px] text-gray-600">
+                                    PRF.02
+                                </span>
+                            </div>
 
-                            <h2 className="mt-2 text-xl font-black uppercase">
-                                Información de la cuenta
-                            </h2>
-                        </div>
-
-                        <form
-                            onSubmit={
-                                handleSubmit(
-                                    onSubmit
-                                )
-                            }
-                            noValidate
-                            className="space-y-6"
-                        >
-
-                            {/* ================================= */}
-                            {/* NOMBRE COMPLETO */}
-                            {/* ================================= */}
-
-                            <div>
-                                <label
+                            <form
+                                onSubmit={handleSubmit(onSubmit)}
+                                noValidate
+                                className="space-y-6"
+                            >
+                                {/* Nombre completo */}
+                                <Field
+                                    label="Nombre completo"
                                     htmlFor="fullName"
-                                    className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400"
+                                    icon={
+                                        <UserRound
+                                            size={18}
+                                            className={iconClass}
+                                        />
+                                    }
+                                    error={errors.fullName?.message}
                                 >
-                                    Nombre completo
-                                </label>
-
-                                <div
-                                    className={`flex items-center gap-3 border bg-[#080B0D] px-4 transition-colors focus-within:border-yellow-400 ${
-                                        errors.fullName
-                                            ? "border-red-400/70"
-                                            : "border-white/10"
-                                    }`}
-                                >
-                                    <UserRound
-                                        size={18}
-                                        className="shrink-0 text-gray-500"
-                                    />
-
                                     <input
                                         id="fullName"
                                         type="text"
-                                        {...register(
-                                            "fullName"
-                                        )}
+                                        {...register("fullName")}
                                         autoComplete="name"
                                         placeholder="Nombre completo"
-                                        className="h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-gray-600"
+                                        className={inputClass}
                                     />
-                                </div>
+                                </Field>
 
-                                {errors.fullName && (
-                                    <p className="mt-2 text-xs font-medium text-red-400">
-                                        {
-                                            errors
-                                                .fullName
-                                                .message
-                                        }
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* ================================= */}
-                            {/* RUT */}
-                            {/* ================================= */}
-
-                            <div>
-                                <label
+                                {/* RUT */}
+                                <Field
+                                    label="RUT"
                                     htmlFor="rut"
-                                    className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400"
+                                    icon={
+                                        <IdCard
+                                            size={18}
+                                            className={iconClass}
+                                        />
+                                    }
+                                    error={errors.rut?.message}
                                 >
-                                    RUT
-                                </label>
-
-                                <div
-                                    className={`flex items-center gap-3 border bg-[#080B0D] px-4 transition-colors focus-within:border-yellow-400 ${
-                                        errors.rut
-                                            ? "border-red-400/70"
-                                            : "border-white/10"
-                                    }`}
-                                >
-                                    <IdCard
-                                        size={18}
-                                        className="shrink-0 text-gray-500"
-                                    />
-
                                     <input
                                         id="rut"
                                         type="text"
-                                        {...register(
-                                            "rut"
-                                        )}
+                                        {...register("rut")}
                                         placeholder="12.345.678-5"
                                         maxLength={12}
                                         autoComplete="off"
-                                        className="h-12 w-full bg-transparent text-sm uppercase text-white outline-none placeholder:text-gray-600"
+                                        className={`${inputClass} uppercase`}
                                     />
-                                </div>
+                                </Field>
 
-                                {errors.rut && (
-                                    <p className="mt-2 text-xs font-medium text-red-400">
-                                        {
-                                            errors
-                                                .rut
-                                                .message
-                                        }
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* ================================= */}
-                            {/* TELÉFONO */}
-                            {/* ================================= */}
-
-                            <div>
-                                <label
+                                {/* Teléfono */}
+                                <Field
+                                    label="Teléfono"
                                     htmlFor="phone"
-                                    className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400"
+                                    icon={
+                                        <>
+                                            <Phone
+                                                size={18}
+                                                className={iconClass}
+                                            />
+
+                                            <span className="er-pf-mono text-sm text-[#fcee0a]">
+                                                +56
+                                            </span>
+
+                                            <span className="h-6 w-px shrink-0 bg-white/10" />
+                                        </>
+                                    }
+                                    error={errors.phone?.message}
+                                    hint="Ingresa los 9 dígitos de tu celular."
                                 >
-                                    Teléfono
-                                </label>
-
-                                <div
-                                    className={`flex items-center border bg-[#080B0D] transition-colors focus-within:border-yellow-400 ${
-                                        errors.phone
-                                            ? "border-red-400/70"
-                                            : "border-white/10"
-                                    }`}
-                                >
-                                    <div className="flex h-12 shrink-0 items-center gap-3 px-4">
-                                        <Phone
-                                            size={18}
-                                            className="text-gray-500"
-                                        />
-
-                                        <span className="text-sm font-bold text-gray-300">
-                                            +56
-                                        </span>
-                                    </div>
-
-                                    <div className="h-6 w-px shrink-0 bg-white/10" />
-
                                     <input
                                         id="phone"
                                         type="tel"
                                         inputMode="numeric"
                                         maxLength={9}
-                                        {...register(
-                                            "phone",
-                                            {
-                                                onChange:
-                                                    (
-                                                        event
-                                                    ) => {
-                                                        event.target.value =
-                                                            event.target.value
-                                                                .replace(
-                                                                    /\D/g,
-                                                                    ""
-                                                                )
-                                                                .slice(
-                                                                    0,
-                                                                    9
-                                                                );
-                                                    },
-                                            }
-                                        )}
+                                        {...register("phone", {
+                                            onChange: (event) => {
+                                                event.target.value =
+                                                    event.target.value
+                                                        .replace(/\D/g, "")
+                                                        .slice(0, 9);
+                                            },
+                                        })}
                                         placeholder="912345678"
                                         autoComplete="tel-national"
-                                        className="h-12 w-full bg-transparent px-4 text-sm text-white outline-none placeholder:text-gray-600"
+                                        className={inputClass}
                                     />
-                                </div>
+                                </Field>
 
-                                {errors.phone && (
-                                    <p className="mt-2 text-xs font-medium text-red-400">
-                                        {
-                                            errors
-                                                .phone
-                                                .message
-                                        }
-                                    </p>
-                                )}
-
-                                <p className="mt-2 text-xs text-gray-600">
-                                    Ingresa los 9 dígitos de tu celular.
-                                </p>
-                            </div>
-
-                            {/* ================================= */}
-                            {/* CORREO */}
-                            {/* ================================= */}
-
-                            <div>
-                                <label
+                                {/* Correo */}
+                                <Field
+                                    label="Correo electrónico"
                                     htmlFor="email"
-                                    className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-400"
+                                    disabled
+                                    icon={
+                                        <Mail
+                                            size={18}
+                                            className="shrink-0 text-gray-600"
+                                        />
+                                    }
+                                    hint="El correo de acceso no se puede modificar desde esta sección."
                                 >
-                                    Correo electrónico
-                                </label>
-
-                                <div className="flex items-center gap-3 border border-white/10 bg-[#080B0D]/60 px-4">
-
-                                    <Mail
-                                        size={18}
-                                        className="shrink-0 text-gray-600"
-                                    />
-
                                     <input
                                         id="email"
                                         type="email"
-                                        value={
-                                            customer.email ??
-                                            ""
-                                        }
+                                        value={customer.email ?? ""}
                                         disabled
-                                        className="h-12 w-full cursor-not-allowed bg-transparent text-sm text-gray-500 outline-none"
+                                        className="er-pf-mono h-12 w-full cursor-not-allowed bg-transparent text-sm text-gray-500 outline-none"
                                     />
+                                </Field>
+
+                                {/* Guardar */}
+                                <div className="flex items-center justify-between gap-4 border-t border-dashed border-[#00f0ff]/25 pt-6">
+                                    <div>
+                                        {hasChanges && (
+                                            <p className="er-pf-mono text-xs uppercase tracking-widest text-[#fcee0a]">
+                                                &gt; Tienes cambios sin guardar
+                                                <span className="er-pf-blink">
+                                                    _
+                                                </span>
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        disabled={
+                                            updateMutation.isPending ||
+                                            !hasChanges
+                                        }
+                                        className="er-pf-btn er-pf-cut-sm flex w-full items-center justify-center gap-2 px-6 py-3.5 text-lg font-bold uppercase tracking-widest sm:w-auto"
+                                    >
+                                        <Save size={17} />
+
+                                        {updateMutation.isPending
+                                            ? "Guardando..."
+                                            : "Guardar cambios"}
+                                    </button>
                                 </div>
-
-                                <p className="mt-2 text-xs text-gray-600">
-                                    El correo de acceso
-                                    no se puede modificar
-                                    desde esta sección.
-                                </p>
-                            </div>
-
-                            {/* ================================= */}
-                            {/* GUARDAR */}
-                            {/* ================================= */}
-
-                            <div className="flex items-center justify-between gap-4 border-t border-white/10 pt-6">
-
-                                <div>
-                                    {hasChanges && (
-                                        <p className="text-xs text-gray-500">
-                                            Tienes cambios
-                                            sin guardar.
-                                        </p>
-                                    )}
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    disabled={
-                                        updateMutation.isPending ||
-                                        !hasChanges
-                                    }
-                                    className="flex w-full items-center justify-center gap-2 bg-yellow-400 px-6 py-3.5 text-xs font-black uppercase tracking-wider text-black transition-colors hover:bg-yellow-300 disabled:cursor-not-allowed disabled:bg-gray-700 disabled:text-gray-500 sm:w-auto"
-                                >
-                                    <Save
-                                        size={17}
-                                    />
-
-                                    {updateMutation.isPending
-                                        ? "Guardando..."
-                                        : "Guardar cambios"}
-                                </button>
-                            </div>
-                        </form>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>

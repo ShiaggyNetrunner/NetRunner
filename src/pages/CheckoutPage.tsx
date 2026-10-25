@@ -1,7 +1,4 @@
-import {
-    useEffect,
-    useMemo,
-} from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 
 import {
     ArrowLeft,
@@ -10,6 +7,7 @@ import {
     Package,
     ShieldCheck,
     Truck,
+    type LucideIcon,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
@@ -39,70 +37,289 @@ import {
     type CheckoutFormData,
 } from "../schemas/checkout.schema";
 
+// ==========================================
+// ESTILOS CYBERPUNK: CHECKOUT
+// Autocontenido (clases er-co-*).
+// Paleta: amarillo #fcee0a · cian #00f0ff · magenta #ff2a6d · fondo #07070d
+// ==========================================
+
+const checkoutStyles = `
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+
+.er-co {
+    font-family: 'Rajdhani', sans-serif;
+}
+
+.er-co-mono {
+    font-family: 'Share Tech Mono', ui-monospace, monospace;
+}
+
+.er-co-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 18px) 0,
+        100% 18px,
+        100% 100%,
+        18px 100%,
+        0 calc(100% - 18px)
+    );
+}
+
+.er-co-cut-sm {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 8px) 0,
+        100% 8px,
+        100% 100%,
+        8px 100%,
+        0 calc(100% - 8px)
+    );
+}
+
+.er-co-hazard {
+    background: repeating-linear-gradient(
+        -45deg,
+        #fcee0a 0px,
+        #fcee0a 8px,
+        #07070d 8px,
+        #07070d 16px
+    );
+}
+
+/* Título con glitch */
+.er-co-glitch {
+    position: relative;
+    display: inline-block;
+    text-shadow: 2px 0 #ff2a6d, -2px 0 #00f0ff;
+    animation: er-co-skew 4s infinite steps(1);
+}
+
+.er-co-glitch::before,
+.er-co-glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.er-co-glitch::before {
+    color: #00f0ff;
+    transform: translate(-2px, 0);
+    clip-path: inset(0 0 60% 0);
+    animation: er-co-a 3s infinite steps(1);
+}
+
+.er-co-glitch::after {
+    color: #ff2a6d;
+    transform: translate(2px, 0);
+    clip-path: inset(60% 0 0 0);
+    animation: er-co-b 3.4s infinite steps(1);
+}
+
+@keyframes er-co-a {
+    0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
+    93% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); }
+    95% { clip-path: inset(50% 0 20% 0); transform: translate(3px, 0); }
+    97% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 0); }
+}
+
+@keyframes er-co-b {
+    0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
+    91% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
+    94% { clip-path: inset(20% 0 55% 0); transform: translate(-3px, 0); }
+    96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
+}
+
+@keyframes er-co-skew {
+    0%, 94%, 100% { transform: none; }
+    95% { transform: skewX(-6deg); }
+    96% { transform: skewX(4deg); }
+}
+
+.er-co-blink {
+    animation: er-co-blink 1s infinite steps(1);
+}
+
+@keyframes er-co-blink {
+    50% { opacity: 0; }
+}
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-co-frame {
+    padding: 1px;
+    height: 100%;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #00f0ff) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #00f0ff) 100%
+    );
+    transition: background 0.2s, filter 0.2s;
+}
+
+.er-co-frame.is-yellow { --accent: #fcee0a; }
+.er-co-frame.is-cyan   { --accent: #00f0ff; }
+.er-co-frame.is-pink   { --accent: #ff2a6d; }
+.er-co-frame.is-orange { --accent: #ff9a1f; }
+
+.er-co-inner {
+    position: relative;
+    height: 100%;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+    transition: box-shadow 0.2s;
+}
+
+/* Opciones seleccionables (dirección y envío) */
+.er-co-option:hover .er-co-frame {
+    background: linear-gradient(
+        135deg,
+        rgba(252, 238, 10, 0.7),
+        rgba(252, 238, 10, 0.7)
+    );
+}
+
+.er-co-radio:checked + .er-co-frame {
+    background: #fcee0a;
+}
+
+.er-co-radio:checked + .er-co-frame .er-co-inner {
+    box-shadow: inset 0 0 50px rgba(252, 238, 10, 0.1);
+}
+
+.er-co-radio:focus-visible + .er-co-frame {
+    filter: drop-shadow(0 0 8px #00f0ff);
+}
+
+/* Botón principal */
+.er-co-btn {
+    background: #fcee0a;
+    color: #000;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.er-co-btn:hover:not(:disabled) {
+    background: #00f0ff;
+    box-shadow: 0 0 26px rgba(0, 240, 255, 0.5);
+}
+
+.er-co-btn:disabled {
+    background: #2a2a35;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-co-glitch,
+    .er-co-glitch::before,
+    .er-co-glitch::after,
+    .er-co-blink {
+        animation: none;
+    }
+
+    .er-co-frame,
+    .er-co-inner {
+        transition: none;
+    }
+}
+`;
+
+// =====================================================
+// COMPONENTES DE APOYO
+// =====================================================
+
+const SectionTitle = ({
+    icon: Icon,
+    title,
+    code,
+}: {
+    icon: LucideIcon;
+    title: string;
+    code: string;
+}) => (
+    <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+            <Icon size={18} className="text-[#fcee0a]" />
+
+            <h2 className="text-3xl font-bold uppercase leading-none tracking-wider">
+                {title}
+            </h2>
+        </div>
+
+        <span className="er-co-mono text-[9px] text-gray-600">{code}</span>
+    </div>
+);
+
+const InfoPanel = ({
+    tone,
+    children,
+}: {
+    tone: "yellow" | "cyan" | "pink" | "orange";
+    children: ReactNode;
+}) => (
+    <div className={`er-co-frame er-co-cut is-${tone}`}>
+        <div className="er-co-inner er-co-cut p-6">{children}</div>
+    </div>
+);
+
+const FormError = ({ message }: { message?: string }) =>
+    message ? (
+        <p className="er-co-mono mt-3 text-xs uppercase tracking-wider text-[#ff2a6d]">
+            // {message}
+        </p>
+    ) : null;
+
 export const CheckoutPage = () => {
     // =====================================================
     // AUTH
     // =====================================================
 
-    const user = useAuthStore(
-        (state) => state.user
-    );
+    const user = useAuthStore((state) => state.user);
 
     // =====================================================
     // CARRITO
     // =====================================================
 
-    const items = useCartStore(
-        (state) => state.items
-    );
+    const items = useCartStore((state) => state.items);
 
     // =====================================================
     // TOTALES DEL CARRITO
     // =====================================================
 
     const subtotal = items.reduce(
-        (total, item) =>
-            total +
-            item.price *
-                item.quantity,
+        (total, item) => total + item.price * item.quantity,
         0
     );
 
-    const totalItems = items.reduce(
-        (total, item) =>
-            total +
-            item.quantity,
-        0
-    );
+    const totalItems = items.reduce((total, item) => total + item.quantity, 0);
 
     // =====================================================
     // ITEMS PARA CHILENVÍOS
     // =====================================================
 
-    const quoteItems =
-        useMemo(
-            () =>
-                items.map(
-                    (item) => ({
-                        productId:
-                            item.id,
+    const quoteItems = useMemo(
+        () =>
+            items.map((item) => ({
+                productId: item.id,
 
-                        quantity:
-                            item.quantity,
-                    })
-                ),
-            [items]
-        );
+                quantity: item.quantity,
+            })),
+        [items]
+    );
 
     // =====================================================
     // CUSTOMER
     // =====================================================
 
-    const {
-        data: customer,
-        isLoading:
-            isCustomerLoading,
-    } = useCustomer(
+    const { data: customer, isLoading: isCustomerLoading } = useCustomer(
         user?.id
     );
 
@@ -110,13 +327,8 @@ export const CheckoutPage = () => {
     // DIRECCIONES
     // =====================================================
 
-    const {
-        data: addresses = [],
-        isLoading:
-            isAddressesLoading,
-    } = useAddresses(
-        customer?.id
-    );
+    const { data: addresses = [], isLoading: isAddressesLoading } =
+        useAddresses(customer?.id);
 
     // =====================================================
     // FORMULARIO
@@ -128,98 +340,58 @@ export const CheckoutPage = () => {
         watch,
         setValue,
 
-        formState: {
-            errors,
-        },
-    } =
-        useForm<CheckoutFormData>({
-            resolver:
-                zodResolver(
-                    checkoutSchema
-                ),
+        formState: { errors },
+    } = useForm<CheckoutFormData>({
+        resolver: zodResolver(checkoutSchema),
 
-            defaultValues: {
-                addressId: "",
-                shippingOptionId:
-                    "",
-            },
-        });
+        defaultValues: {
+            addressId: "",
+            shippingOptionId: "",
+        },
+    });
 
     // =====================================================
     // VALORES SELECCIONADOS
     // =====================================================
 
-    const selectedAddressId =
-        watch(
-            "addressId"
-        );
+    const selectedAddressId = watch("addressId");
 
-    const selectedShippingOptionId =
-        watch(
-            "shippingOptionId"
-        );
+    const selectedShippingOptionId = watch("shippingOptionId");
 
     // =====================================================
     // DIRECCIÓN SELECCIONADA
     // =====================================================
 
-    const selectedAddress =
-        addresses.find(
-            (address) =>
-                address.id ===
-                selectedAddressId
-        );
+    const selectedAddress = addresses.find(
+        (address) => address.id === selectedAddressId
+    );
 
-    const selectedAddressIsReady =
-        Boolean(
-            selectedAddress
-                ?.shipping_region_code &&
-            selectedAddress
-                ?.shipping_district_code
-        );
+    const selectedAddressIsReady = Boolean(
+        selectedAddress?.shipping_region_code &&
+            selectedAddress?.shipping_district_code
+    );
 
     // =====================================================
     // SELECCIONAR DIRECCIÓN PREDETERMINADA
     // =====================================================
 
     useEffect(() => {
-        if (
-            selectedAddressId ||
-            addresses.length === 0
-        ) {
+        if (selectedAddressId || addresses.length === 0) {
             return;
         }
 
-        const defaultAddress =
-            addresses.find(
-                (address) =>
-                    address.is_default
-            );
+        const defaultAddress = addresses.find((address) => address.is_default);
 
-        setValue(
-            "addressId",
-            defaultAddress?.id ??
-                addresses[0].id
-        );
-    }, [
-        addresses,
-        selectedAddressId,
-        setValue,
-    ]);
+        setValue("addressId", defaultAddress?.id ?? addresses[0].id);
+    }, [addresses, selectedAddressId, setValue]);
 
     // =====================================================
     // LIMPIAR ENVÍO AL CAMBIAR DIRECCIÓN
     // =====================================================
 
     useEffect(() => {
-        setValue(
-            "shippingOptionId",
-            ""
-        );
-    }, [
-        selectedAddressId,
-        setValue,
-    ]);
+        setValue("shippingOptionId", "");
+    }, [selectedAddressId, setValue]);
 
     // =====================================================
     // COTIZACIÓN CHILENVÍOS
@@ -227,245 +399,152 @@ export const CheckoutPage = () => {
 
     const {
         data: shippingQuote,
-        isLoading:
-            isShippingLoading,
-        isError:
-            isShippingError,
-    } =
-        useChilenviosQuote(
-            selectedAddressIsReady
-                ? selectedAddressId
-                : undefined,
+        isLoading: isShippingLoading,
+        isError: isShippingError,
+    } = useChilenviosQuote(
+        selectedAddressIsReady ? selectedAddressId : undefined,
 
-            quoteItems
-        );
+        quoteItems
+    );
 
     // =====================================================
     // OPCIONES DE ENVÍO
     // =====================================================
 
-    const shippingOptions =
-        shippingQuote?.options ??
-        [];
+    const shippingOptions = shippingQuote?.options ?? [];
 
     // =====================================================
     // SELECCIONAR PRIMER MÉTODO DE ENVÍO
     // =====================================================
 
     useEffect(() => {
-        if (
-            shippingOptions.length ===
-            0
-        ) {
+        if (shippingOptions.length === 0) {
             return;
         }
 
-        const selectedStillExists =
-            shippingOptions.some(
-                (option) =>
-                    option.id ===
-                    selectedShippingOptionId
-            );
+        const selectedStillExists = shippingOptions.some(
+            (option) => option.id === selectedShippingOptionId
+        );
 
-        if (
-            !selectedStillExists
-        ) {
-            setValue(
-                "shippingOptionId",
-                shippingOptions[0].id
-            );
+        if (!selectedStillExists) {
+            setValue("shippingOptionId", shippingOptions[0].id);
         }
-    }, [
-        shippingOptions,
-        selectedShippingOptionId,
-        setValue,
-    ]);
+    }, [shippingOptions, selectedShippingOptionId, setValue]);
 
     // =====================================================
     // OPCIÓN DE ENVÍO ACTUAL
     // =====================================================
 
-    const selectedShippingOption =
-        shippingOptions.find(
-            (option) =>
-                option.id ===
-                selectedShippingOptionId
-        );
+    const selectedShippingOption = shippingOptions.find(
+        (option) => option.id === selectedShippingOptionId
+    );
 
-    const shippingAmount =
-        Number(
-            selectedShippingOption
-                ?.price ??
-                0
-        );
+    const shippingAmount = Number(selectedShippingOption?.price ?? 0);
 
-    const total =
-        subtotal +
-        shippingAmount;
+    const total = subtotal + shippingAmount;
 
     // =====================================================
     // CREAR PEDIDO + INICIAR WEBPAY
     // =====================================================
 
-    const paymentMutation =
-        useMutation({
-            mutationFn:
-                async (
-                    data:
-                        CheckoutFormData
-                ) => {
-                    // =====================================
-                    // 1. CREAR PEDIDO
-                    // =====================================
+    const paymentMutation = useMutation({
+        mutationFn: async (data: CheckoutFormData) => {
+            // =====================================
+            // 1. CREAR PEDIDO
+            // =====================================
 
-                    const orderId =
-                        await createOrder({
-                            addressId:
-                                data.addressId,
+            const orderId = await createOrder({
+                addressId: data.addressId,
 
-                            shippingOptionId:
-                                data.shippingOptionId,
+                shippingOptionId: data.shippingOptionId,
 
-                            items:
-                                items.map(
-                                    (
-                                        item
-                                    ) => ({
-                                        product_id:
-                                            item.id,
+                items: items.map((item) => ({
+                    product_id: item.id,
 
-                                        quantity:
-                                            item.quantity,
-                                    })
-                                ),
-                        });
+                    quantity: item.quantity,
+                })),
+            });
 
-                    // =====================================
-                    // 2. CREAR TRANSACCIÓN WEBPAY
-                    // =====================================
+            // =====================================
+            // 2. CREAR TRANSACCIÓN WEBPAY
+            // =====================================
 
-                    const webpay =
-                        await createWebpayPayment(
-                            orderId
-                        );
+            const webpay = await createWebpayPayment(orderId);
 
-                    return webpay;
-                },
+            return webpay;
+        },
 
-            onSuccess: (
-                webpay
-            ) => {
-                /*
-                 * El pedido ya existe,
-                 * pero todavía NO está pagado.
-                 *
-                 * No vaciamos el carrito aquí.
-                 *
-                 * Redirigimos al usuario hacia Webpay.
-                 */
+        onSuccess: (webpay) => {
+            /*
+             * El pedido ya existe,
+             * pero todavía NO está pagado.
+             *
+             * No vaciamos el carrito aquí.
+             *
+             * Redirigimos al usuario hacia Webpay.
+             */
 
-                redirectToWebpay({
-                    url:
-                        webpay.url,
+            redirectToWebpay({
+                url: webpay.url,
 
-                    token:
-                        webpay.token,
-                });
-            },
+                token: webpay.token,
+            });
+        },
 
-            onError: (
-                error
-            ) => {
-                console.error(
-                    "Error iniciando pago:",
-                    error
-                );
+        onError: (error) => {
+            console.error("Error iniciando pago:", error);
 
-                const message =
-                    error instanceof
-                    Error
-                        ? error.message
-                        : "";
+            const message = error instanceof Error ? error.message : "";
 
-                const normalizedMessage =
-                    message.toLowerCase();
+            const normalizedMessage = message.toLowerCase();
 
-                if (
-                    normalizedMessage.includes(
-                        "insufficient stock"
-                    )
-                ) {
-                    toast.error(
-                        "Uno de los productos ya no tiene stock suficiente."
-                    );
-
-                    return;
-                }
-
-                if (
-                    normalizedMessage.includes(
-                        "shipping"
-                    ) ||
-                    normalizedMessage.includes(
-                        "envío"
-                    )
-                ) {
-                    toast.error(
-                        "La opción de envío seleccionada ya no está disponible."
-                    );
-
-                    return;
-                }
-
-                if (
-                    normalizedMessage.includes(
-                        "webpay"
-                    )
-                ) {
-                    toast.error(
-                        "No se pudo iniciar el pago con Webpay."
-                    );
-
-                    return;
-                }
-
+            if (normalizedMessage.includes("insufficient stock")) {
                 toast.error(
-                    "No se pudo iniciar el proceso de pago."
+                    "Uno de los productos ya no tiene stock suficiente."
                 );
-            },
-        });
+
+                return;
+            }
+
+            if (
+                normalizedMessage.includes("shipping") ||
+                normalizedMessage.includes("envío")
+            ) {
+                toast.error(
+                    "La opción de envío seleccionada ya no está disponible."
+                );
+
+                return;
+            }
+
+            if (normalizedMessage.includes("webpay")) {
+                toast.error("No se pudo iniciar el pago con Webpay.");
+
+                return;
+            }
+
+            toast.error("No se pudo iniciar el proceso de pago.");
+        },
+    });
 
     // =====================================================
     // SUBMIT
     // =====================================================
 
-    const onSubmit = (
-        data: CheckoutFormData
-    ) => {
-        if (
-            items.length ===
-            0
-        ) {
-            toast.error(
-                "Tu carrito está vacío."
-            );
+    const onSubmit = (data: CheckoutFormData) => {
+        if (items.length === 0) {
+            toast.error("Tu carrito está vacío.");
 
             return;
         }
 
-        if (
-            !selectedAddress
-        ) {
-            toast.error(
-                "Selecciona una dirección de despacho."
-            );
+        if (!selectedAddress) {
+            toast.error("Selecciona una dirección de despacho.");
 
             return;
         }
 
-        if (
-            !selectedAddressIsReady
-        ) {
+        if (!selectedAddressIsReady) {
             toast.error(
                 "Actualiza la región y comuna de la dirección antes de continuar."
             );
@@ -473,72 +552,42 @@ export const CheckoutPage = () => {
             return;
         }
 
-        if (
-            !selectedShippingOption
-        ) {
-            toast.error(
-                "Selecciona un método de envío."
-            );
+        if (!selectedShippingOption) {
+            toast.error("Selecciona un método de envío.");
 
             return;
         }
 
-        paymentMutation.mutate(
-            data
-        );
+        paymentMutation.mutate(data);
     };
 
     // =====================================================
     // MONEDA
     // =====================================================
 
-    const formatCurrency = (
-        value: number
-    ) => {
-        return value.toLocaleString(
-            "es-CL",
-            {
-                style:
-                    "currency",
-
-                currency:
-                    "CLP",
-
-                maximumFractionDigits:
-                    0,
-            }
-        );
+    const formatCurrency = (value: number) => {
+        return value.toLocaleString("es-CL", {
+            style: "currency",
+            currency: "CLP",
+            maximumFractionDigits: 0,
+        });
     };
 
     // =====================================================
     // FORMATEAR ENTREGA ESTIMADA
     // =====================================================
 
-    const formatEstimatedDelivery = (
-        value: string | null
-    ) => {
+    const formatEstimatedDelivery = (value: string | null) => {
         if (!value) {
             return null;
         }
 
-        const cleanValue =
-            value.trim();
+        const cleanValue = value.trim();
 
-        if (
-            /^\d+$/.test(
-                cleanValue
-            )
-        ) {
-            const days =
-                Number(
-                    cleanValue
-                );
+        if (/^\d+$/.test(cleanValue)) {
+            const days = Number(cleanValue);
 
-            return `${days} ${
-                days === 1
-                    ? "día hábil"
-                    : "días hábiles"
-            }`;
+            return `${days} ${days === 1 ? "día hábil" : "días hábiles"}`;
         }
 
         return cleanValue;
@@ -548,17 +597,15 @@ export const CheckoutPage = () => {
     // CARGANDO
     // =====================================================
 
-    if (
-        isCustomerLoading ||
-        isAddressesLoading
-    ) {
+    if (isCustomerLoading || isAddressesLoading) {
         return (
-            <section className="min-h-screen bg-[#080B0D] py-16 text-white">
+            <section className="er-co min-h-screen bg-[#07070d] py-16 text-white">
+                <style>{checkoutStyles}</style>
 
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-
-                    <p className="text-sm text-gray-400">
-                        Preparando checkout...
+                    <p className="er-co-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                        &gt; Preparando checkout
+                        <span className="er-co-blink">_</span>
                     </p>
                 </div>
             </section>
@@ -569,38 +616,37 @@ export const CheckoutPage = () => {
     // CARRITO VACÍO
     // =====================================================
 
-    if (
-        items.length ===
-        0
-    ) {
+    if (items.length === 0) {
         return (
-            <section className="min-h-screen bg-[#080B0D] py-16 text-white">
+            <section className="er-co min-h-screen bg-[#07070d] py-16 text-white">
+                <style>{checkoutStyles}</style>
 
                 <div className="mx-auto flex w-full max-w-[1600px] justify-center px-5 lg:px-12">
+                    <div className="er-co-frame is-yellow er-co-cut w-full max-w-lg">
+                        <div className="er-co-inner er-co-cut p-8 text-center">
+                            <div className="er-co-cut-sm mx-auto flex h-16 w-16 items-center justify-center bg-[#fcee0a]/10 shadow-[inset_0_0_0_1px_rgba(252,238,10,0.55)]">
+                                <Package size={30} className="text-[#fcee0a]" />
+                            </div>
 
-                    <div className="w-full max-w-lg border border-white/10 bg-[#101416] p-8 text-center">
+                            <h1 className="mt-5 text-4xl font-bold uppercase tracking-wider">
+                                Tu carrito está vacío
+                            </h1>
 
-                        <Package
-                            size={32}
-                            className="mx-auto text-yellow-400"
-                        />
+                            <p className="er-co-mono mt-3 text-sm leading-6 text-gray-500">
+                                &gt; Agrega productos antes de continuar con tu
+                                compra
+                                <span className="er-co-blink text-[#fcee0a]">
+                                    _
+                                </span>
+                            </p>
 
-                        <h1 className="mt-5 text-2xl font-black uppercase">
-                            Tu carrito está vacío
-                        </h1>
-
-                        <p className="mt-3 text-sm leading-6 text-gray-500">
-                            Agrega productos antes
-                            de continuar con tu
-                            compra.
-                        </p>
-
-                        <Link
-                            to="/productos"
-                            className="mt-6 inline-flex bg-yellow-400 px-6 py-3.5 text-xs font-black uppercase tracking-wider text-black transition-colors hover:bg-yellow-300"
-                        >
-                            Explorar productos
-                        </Link>
+                            <Link
+                                to="/productos"
+                                className="er-co-btn er-co-cut-sm mt-6 inline-flex px-6 py-3.5 text-lg font-bold uppercase tracking-widest"
+                            >
+                                Explorar productos
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -612,21 +658,19 @@ export const CheckoutPage = () => {
     // =====================================================
 
     return (
-        <section className="min-h-screen bg-[#080B0D] py-12 text-white sm:py-16">
+        <section className="er-co min-h-screen bg-[#07070d] py-12 text-white sm:py-16">
+            <style>{checkoutStyles}</style>
 
             <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-
                 {/* ================================= */}
                 {/* VOLVER */}
                 {/* ================================= */}
 
                 <Link
                     to="/carrito"
-                    className="mb-8 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 transition-colors hover:text-yellow-400"
+                    className="er-co-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]"
                 >
-                    <ArrowLeft
-                        size={16}
-                    />
+                    <ArrowLeft size={16} />
 
                     Volver al carrito
                 </Link>
@@ -635,24 +679,32 @@ export const CheckoutPage = () => {
                 {/* ENCABEZADO */}
                 {/* ================================= */}
 
-                <div className="mb-10 border-b border-white/10 pb-8">
+                <div className="mb-10 border-b border-dashed border-[#00f0ff]/25 pb-8">
+                    <div className="flex items-center gap-3">
+                        <div
+                            aria-hidden="true"
+                            className="er-co-hazard h-3 w-16"
+                        />
 
-                    <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-yellow-400">
-                        NetRunner Checkout
-                    </p>
+                        <p className="er-co-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                            NetRunner Checkout
+                        </p>
+                    </div>
 
-                    <h1 className="text-3xl font-black uppercase tracking-tight sm:text-4xl lg:text-5xl">
+                    <h1 className="mt-3 text-5xl font-bold uppercase leading-[0.95] tracking-wider sm:text-6xl lg:text-7xl">
                         Finalizar{" "}
-                        <span className="text-yellow-400">
+                        <span
+                            className="er-co-glitch text-[#fcee0a]"
+                            data-text="compra"
+                        >
                             compra
                         </span>
                     </h1>
 
-                    <p className="mt-4 max-w-2xl text-sm leading-7 text-gray-400">
-                        Revisa tu pedido,
-                        selecciona la dirección
-                        donde quieres recibirlo y
-                        escoge tu método de envío.
+                    <p className="er-co-mono mt-4 max-w-2xl text-sm leading-7 text-gray-400">
+                        &gt; Revisa tu pedido, selecciona la dirección donde
+                        quieres recibirlo y escoge tu método de envío
+                        <span className="er-co-blink text-[#fcee0a]">_</span>
                     </p>
                 </div>
 
@@ -660,147 +712,116 @@ export const CheckoutPage = () => {
                 {/* FORMULARIO */}
                 {/* ================================= */}
 
-                <form
-                    onSubmit={
-                        handleSubmit(
-                            onSubmit
-                        )
-                    }
-                    noValidate
-                >
+                <form onSubmit={handleSubmit(onSubmit)} noValidate>
                     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
-
                         {/* ================================= */}
                         {/* COLUMNA IZQUIERDA */}
                         {/* ================================= */}
 
-                        <div className="space-y-8">
-
+                        <div className="space-y-10">
                             {/* ================================= */}
                             {/* DIRECCIÓN */}
                             {/* ================================= */}
 
                             <div>
+                                <SectionTitle
+                                    icon={MapPin}
+                                    title="Dirección de despacho"
+                                    code="STP.01"
+                                />
 
-                                <div className="mb-4 flex items-center gap-2">
-
-                                    <MapPin
-                                        size={18}
-                                        className="text-yellow-400"
-                                    />
-
-                                    <h2 className="text-lg font-black uppercase">
-                                        Dirección de despacho
-                                    </h2>
-                                </div>
-
-                                {addresses.length >
-                                0 ? (
+                                {addresses.length > 0 ? (
                                     <div className="grid gap-4 md:grid-cols-2">
+                                        {addresses.map((address) => {
+                                            const addressReady = Boolean(
+                                                address.shipping_region_code &&
+                                                    address.shipping_district_code
+                                            );
 
-                                        {addresses.map(
-                                            (
-                                                address
-                                            ) => {
-                                                const addressReady =
-                                                    Boolean(
-                                                        address
-                                                            .shipping_region_code &&
-                                                        address
-                                                            .shipping_district_code
-                                                    );
+                                            const isSelected =
+                                                selectedAddressId ===
+                                                address.id;
 
-                                                return (
-                                                    <label
-                                                        key={
-                                                            address.id
-                                                        }
-                                                        className="relative cursor-pointer"
-                                                    >
-                                                        <input
-                                                            type="radio"
-                                                            value={
-                                                                address.id
-                                                            }
-                                                            {...register(
-                                                                "addressId"
-                                                            )}
-                                                            className="peer sr-only"
-                                                        />
+                                            return (
+                                                <label
+                                                    key={address.id}
+                                                    className="er-co-option relative block cursor-pointer"
+                                                >
+                                                    <input
+                                                        type="radio"
+                                                        value={address.id}
+                                                        {...register(
+                                                            "addressId"
+                                                        )}
+                                                        className="er-co-radio sr-only"
+                                                    />
 
-                                                        <div className="h-full border border-white/10 bg-[#101416] p-5 transition-colors peer-checked:border-yellow-400/60 peer-checked:bg-yellow-400/[0.03]">
-
+                                                    <div className="er-co-frame er-co-cut is-cyan">
+                                                        <div className="er-co-inner er-co-cut p-5">
                                                             <div className="mb-4 flex items-start justify-between gap-3">
-
                                                                 <MapPin
                                                                     size={20}
-                                                                    className="text-yellow-400"
+                                                                    className="text-[#fcee0a]"
                                                                 />
 
                                                                 <div className="flex items-center gap-2">
-
                                                                     {address.is_default && (
-                                                                        <span className="text-[9px] font-black uppercase tracking-wider text-yellow-400">
+                                                                        <span className="er-co-mono text-[9px] uppercase tracking-widest text-[#fcee0a]">
                                                                             Predeterminada
                                                                         </span>
                                                                     )}
 
-                                                                    <span className="flex h-5 w-5 items-center justify-center border border-white/20">
-
+                                                                    <span
+                                                                        className={`er-co-cut-sm flex h-5 w-5 items-center justify-center ${
+                                                                            isSelected
+                                                                                ? "bg-[#fcee0a] text-black"
+                                                                                : "text-transparent shadow-[inset_0_0_0_1px_rgba(255,255,255,0.25)]"
+                                                                        }`}
+                                                                    >
                                                                         <Check
                                                                             size={12}
-                                                                            className={
-                                                                                selectedAddressId ===
-                                                                                address.id
-                                                                                    ? "text-yellow-400"
-                                                                                    : "text-transparent"
-                                                                            }
                                                                         />
                                                                     </span>
                                                                 </div>
                                                             </div>
 
                                                             {address.recipient_name && (
-                                                                <p className="mb-3 text-xs font-bold text-gray-400">
+                                                                <p className="er-co-mono mb-3 text-xs uppercase tracking-widest text-gray-400">
                                                                     {
                                                                         address.recipient_name
                                                                     }
                                                                 </p>
                                                             )}
 
-                                                            <p className="text-sm font-black text-gray-200">
+                                                            <p className="text-2xl font-bold uppercase leading-tight tracking-wide text-gray-100">
                                                                 {
                                                                     address.address_line1
                                                                 }
                                                             </p>
 
                                                             {address.address_line2 && (
-                                                                <p className="mt-1 text-sm text-gray-500">
+                                                                <p className="er-co-mono mt-1 text-sm text-gray-500">
                                                                     {
                                                                         address.address_line2
                                                                     }
                                                                 </p>
                                                             )}
 
-                                                            <p className="mt-4 text-sm text-gray-500">
-                                                                {
-                                                                    address.city
-                                                                }
-                                                                ,{" "}
-                                                                {
-                                                                    address.state
-                                                                }
+                                                            <p className="er-co-mono mt-4 text-sm text-[#00f0ff]/80">
+                                                                {address.city},{" "}
+                                                                {address.state}
                                                             </p>
 
-                                                            <p className="text-sm text-gray-600">
+                                                            <p className="er-co-mono text-sm text-gray-600">
                                                                 {
                                                                     address.country
                                                                 }
                                                             </p>
 
                                                             {address.postal_code && (
-                                                                <p className="mt-2 text-xs text-gray-600">
-                                                                    Código postal:{" "}
+                                                                <p className="er-co-mono mt-2 text-xs text-gray-600">
+                                                                    Código
+                                                                    postal:{" "}
                                                                     {
                                                                         address.postal_code
                                                                     }
@@ -808,54 +829,46 @@ export const CheckoutPage = () => {
                                                             )}
 
                                                             {!addressReady && (
-                                                                <div className="mt-4 border border-orange-400/20 bg-orange-400/5 px-3 py-2">
-
-                                                                    <p className="text-[10px] font-bold uppercase tracking-wider text-orange-300">
-                                                                        Dirección pendiente de actualizar
+                                                                <div className="er-co-cut-sm mt-4 bg-[#ff9a1f]/10 px-3 py-2 shadow-[inset_0_0_0_1px_rgba(255,154,31,0.5)]">
+                                                                    <p className="er-co-mono text-[10px] uppercase tracking-widest text-[#ff9a1f]">
+                                                                        Dirección
+                                                                        pendiente
+                                                                        de
+                                                                        actualizar
                                                                     </p>
 
                                                                     <Link
                                                                         to="/mi-cuenta/direcciones"
-                                                                        className="mt-1 inline-flex text-[10px] font-black uppercase tracking-wider text-yellow-400"
+                                                                        className="er-co-mono mt-1 inline-flex text-[10px] uppercase tracking-widest text-[#fcee0a] hover:text-white"
                                                                     >
-                                                                        Editar dirección
+                                                                        Editar
+                                                                        dirección
                                                                     </Link>
                                                                 </div>
                                                             )}
                                                         </div>
-                                                    </label>
-                                                );
-                                            }
-                                        )}
+                                                    </div>
+                                                </label>
+                                            );
+                                        })}
                                     </div>
                                 ) : (
-                                    <div className="border border-yellow-400/20 bg-[#101416] p-6">
-
-                                        <p className="text-sm font-bold text-gray-300">
-                                            Necesitas una
-                                            dirección de
-                                            despacho antes
-                                            de continuar.
+                                    <InfoPanel tone="yellow">
+                                        <p className="text-2xl font-semibold uppercase tracking-wide text-gray-200">
+                                            Necesitas una dirección de despacho
+                                            antes de continuar.
                                         </p>
 
                                         <Link
                                             to="/mi-cuenta/direcciones"
-                                            className="mt-4 inline-flex text-xs font-black uppercase tracking-wider text-yellow-400"
+                                            className="er-co-mono mt-4 inline-flex text-xs uppercase tracking-widest text-[#fcee0a] hover:text-white"
                                         >
-                                            Agregar dirección
+                                            Agregar dirección →
                                         </Link>
-                                    </div>
+                                    </InfoPanel>
                                 )}
 
-                                {errors.addressId && (
-                                    <p className="mt-3 text-xs font-medium text-red-400">
-                                        {
-                                            errors
-                                                .addressId
-                                                .message
-                                        }
-                                    </p>
-                                )}
+                                <FormError message={errors.addressId?.message} />
                             </div>
 
                             {/* ================================= */}
@@ -863,130 +876,104 @@ export const CheckoutPage = () => {
                             {/* ================================= */}
 
                             <div>
-
-                                <div className="mb-4 flex items-center gap-2">
-
-                                    <Truck
-                                        size={18}
-                                        className="text-yellow-400"
-                                    />
-
-                                    <h2 className="text-lg font-black uppercase">
-                                        Método de envío
-                                    </h2>
-                                </div>
+                                <SectionTitle
+                                    icon={Truck}
+                                    title="Método de envío"
+                                    code="STP.02"
+                                />
 
                                 {!selectedAddressId ? (
-                                    <div className="border border-white/10 bg-[#101416] p-6">
-
-                                        <p className="text-sm text-gray-500">
-                                            Selecciona una
-                                            dirección para
-                                            calcular las
-                                            opciones de envío.
+                                    <InfoPanel tone="cyan">
+                                        <p className="er-co-mono text-sm text-gray-500">
+                                            &gt; Selecciona una dirección para
+                                            calcular las opciones de envío
                                         </p>
-                                    </div>
+                                    </InfoPanel>
                                 ) : !selectedAddressIsReady ? (
-                                    <div className="border border-orange-400/20 bg-[#101416] p-6">
-
-                                        <p className="text-sm font-medium text-orange-300">
-                                            Esta dirección fue
-                                            creada antes de la
-                                            integración de envíos.
+                                    <InfoPanel tone="orange">
+                                        <p className="text-xl font-semibold uppercase tracking-wide text-[#ff9a1f]">
+                                            Esta dirección fue creada antes de
+                                            la integración de envíos.
                                         </p>
 
-                                        <p className="mt-2 text-xs leading-5 text-gray-600">
-                                            Edita la dirección y
-                                            vuelve a seleccionar
-                                            Región y Comuna para
-                                            poder cotizar el envío.
+                                        <p className="er-co-mono mt-2 text-xs leading-5 text-gray-500">
+                                            &gt; Edita la dirección y vuelve a
+                                            seleccionar Región y Comuna para
+                                            poder cotizar el envío
                                         </p>
 
                                         <Link
                                             to="/mi-cuenta/direcciones"
-                                            className="mt-4 inline-flex text-xs font-black uppercase tracking-wider text-yellow-400"
+                                            className="er-co-mono mt-4 inline-flex text-xs uppercase tracking-widest text-[#fcee0a] hover:text-white"
                                         >
-                                            Actualizar dirección
+                                            Actualizar dirección →
                                         </Link>
-                                    </div>
+                                    </InfoPanel>
                                 ) : isShippingLoading ? (
-                                    <div className="border border-white/10 bg-[#101416] p-6">
-
-                                        <p className="text-sm text-gray-500">
-                                            Consultando tarifas
-                                            de envío...
+                                    <InfoPanel tone="cyan">
+                                        <p className="er-co-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                                            &gt; Consultando tarifas de envío
+                                            <span className="er-co-blink">
+                                                _
+                                            </span>
                                         </p>
 
-                                        <p className="mt-2 text-xs text-gray-600">
-                                            Comparando servicios
-                                            disponibles para tu
-                                            dirección.
+                                        <p className="er-co-mono mt-2 text-xs text-gray-600">
+                                            Comparando servicios disponibles
+                                            para tu dirección.
                                         </p>
-                                    </div>
+                                    </InfoPanel>
                                 ) : isShippingError ? (
-                                    <div className="border border-red-400/20 bg-[#101416] p-6">
-
-                                        <p className="text-sm font-medium text-red-400">
-                                            No pudimos calcular
-                                            los métodos de envío.
+                                    <InfoPanel tone="pink">
+                                        <p className="text-xl font-semibold uppercase tracking-wide text-[#ff2a6d]">
+                                            No pudimos calcular los métodos de
+                                            envío.
                                         </p>
 
-                                        <p className="mt-2 text-xs text-gray-600">
-                                            Intenta nuevamente
-                                            o selecciona otra
-                                            dirección.
+                                        <p className="er-co-mono mt-2 text-xs text-gray-500">
+                                            &gt; Intenta nuevamente o
+                                            selecciona otra dirección
                                         </p>
-                                    </div>
-                                ) : shippingOptions.length >
-                                  0 ? (
+                                    </InfoPanel>
+                                ) : shippingOptions.length > 0 ? (
                                     <div className="grid gap-4 md:grid-cols-2">
+                                        {shippingOptions.map((option) => {
+                                            const isSelected =
+                                                selectedShippingOptionId ===
+                                                option.id;
 
-                                        {shippingOptions.map(
-                                            (
-                                                option
-                                            ) => {
-                                                const isSelected =
-                                                    selectedShippingOptionId ===
-                                                    option.id;
+                                            return (
+                                                <label
+                                                    key={option.id}
+                                                    className="er-co-option block cursor-pointer"
+                                                >
+                                                    <input
+                                                        type="radio"
+                                                        value={option.id}
+                                                        {...register(
+                                                            "shippingOptionId"
+                                                        )}
+                                                        className="er-co-radio sr-only"
+                                                    />
 
-                                                return (
-                                                    <label
-                                                        key={
-                                                            option.id
-                                                        }
-                                                        className="cursor-pointer"
-                                                    >
-                                                        <input
-                                                            type="radio"
-                                                            value={
-                                                                option.id
-                                                            }
-                                                            {...register(
-                                                                "shippingOptionId"
-                                                            )}
-                                                            className="peer sr-only"
-                                                        />
-
-                                                        <div className="h-full border border-white/10 bg-[#101416] p-5 transition-colors peer-checked:border-yellow-400/60 peer-checked:bg-yellow-400/[0.03]">
-
+                                                    <div className="er-co-frame er-co-cut is-cyan">
+                                                        <div className="er-co-inner er-co-cut p-5">
                                                             <div className="flex items-start justify-between gap-4">
-
                                                                 <div>
                                                                     <div className="flex items-center gap-2">
-
                                                                         <Truck
                                                                             size={16}
-                                                                            className="text-yellow-400"
+                                                                            className="text-[#fcee0a]"
                                                                         />
 
-                                                                        <p className="text-[9px] font-black uppercase tracking-[0.15em] text-yellow-400">
+                                                                        <p className="er-co-mono text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]">
                                                                             {
                                                                                 option.provider
                                                                             }
                                                                         </p>
                                                                     </div>
 
-                                                                    <h3 className="mt-2 text-sm font-black text-gray-200">
+                                                                    <h3 className="mt-2 text-2xl font-bold uppercase tracking-wide text-gray-100">
                                                                         {
                                                                             option.service
                                                                         }
@@ -994,8 +981,7 @@ export const CheckoutPage = () => {
                                                                 </div>
 
                                                                 <div className="flex items-start gap-3">
-
-                                                                    <p className="text-lg font-black text-yellow-400">
+                                                                    <p className="text-3xl font-bold leading-none text-[#fcee0a]">
                                                                         {formatCurrency(
                                                                             Number(
                                                                                 option.price
@@ -1004,10 +990,10 @@ export const CheckoutPage = () => {
                                                                     </p>
 
                                                                     <span
-                                                                        className={`flex h-5 w-5 shrink-0 items-center justify-center border ${
+                                                                        className={`er-co-cut-sm flex h-5 w-5 shrink-0 items-center justify-center ${
                                                                             isSelected
-                                                                                ? "border-yellow-400 bg-yellow-400 text-black"
-                                                                                : "border-white/20 text-transparent"
+                                                                                ? "bg-[#fcee0a] text-black"
+                                                                                : "text-transparent shadow-[inset_0_0_0_1px_rgba(255,255,255,0.25)]"
                                                                         }`}
                                                                     >
                                                                         <Check
@@ -1018,40 +1004,34 @@ export const CheckoutPage = () => {
                                                             </div>
 
                                                             {option.estimatedDays && (
-                                                                <p className="mt-4 text-xs text-gray-500">
-                                                                    Entrega estimada:{" "}
-                                                                    {formatEstimatedDelivery(
-                                                                        option.estimatedDays
-                                                                    )}
+                                                                <p className="er-co-mono mt-4 text-xs text-gray-500">
+                                                                    Entrega
+                                                                    estimada:{" "}
+                                                                    <span className="text-gray-300">
+                                                                        {formatEstimatedDelivery(
+                                                                            option.estimatedDays
+                                                                        )}
+                                                                    </span>
                                                                 </p>
                                                             )}
                                                         </div>
-                                                    </label>
-                                                );
-                                            }
-                                        )}
+                                                    </div>
+                                                </label>
+                                            );
+                                        })}
                                     </div>
                                 ) : (
-                                    <div className="border border-red-400/20 bg-[#101416] p-6">
-
-                                        <p className="text-sm text-red-400">
-                                            No encontramos
-                                            métodos de envío
-                                            disponibles para
-                                            esta dirección.
+                                    <InfoPanel tone="pink">
+                                        <p className="text-xl font-semibold uppercase tracking-wide text-[#ff2a6d]">
+                                            No encontramos métodos de envío
+                                            disponibles para esta dirección.
                                         </p>
-                                    </div>
+                                    </InfoPanel>
                                 )}
 
-                                {errors.shippingOptionId && (
-                                    <p className="mt-3 text-xs font-medium text-red-400">
-                                        {
-                                            errors
-                                                .shippingOptionId
-                                                .message
-                                        }
-                                    </p>
-                                )}
+                                <FormError
+                                    message={errors.shippingOptionId?.message}
+                                />
                             </div>
 
                             {/* ================================= */}
@@ -1059,41 +1039,24 @@ export const CheckoutPage = () => {
                             {/* ================================= */}
 
                             <div>
+                                <SectionTitle
+                                    icon={Package}
+                                    title="Productos"
+                                    code="STP.03"
+                                />
 
-                                <div className="mb-4 flex items-center gap-2">
-
-                                    <Package
-                                        size={18}
-                                        className="text-yellow-400"
-                                    />
-
-                                    <h2 className="text-lg font-black uppercase">
-                                        Productos
-                                    </h2>
-                                </div>
-
-                                <div className="divide-y divide-white/10 border border-white/10 bg-[#101416]">
-
-                                    {items.map(
-                                        (
-                                            item
-                                        ) => (
+                                <div className="er-co-frame is-yellow er-co-cut">
+                                    <div className="er-co-inner er-co-cut divide-y divide-white/5">
+                                        {items.map((item) => (
                                             <div
-                                                key={
-                                                    item.id
-                                                }
+                                                key={item.id}
                                                 className="flex gap-4 p-5"
                                             >
-                                                <div className="flex h-24 w-24 shrink-0 items-center justify-center bg-[#080B0D] p-2">
-
+                                                <div className="er-co-cut-sm flex h-24 w-24 shrink-0 items-center justify-center bg-[#07070d] p-2 shadow-[inset_0_0_0_1px_rgba(0,240,255,0.25)]">
                                                     {item.image ? (
                                                         <img
-                                                            src={
-                                                                item.image
-                                                            }
-                                                            alt={
-                                                                item.name
-                                                            }
+                                                            src={item.image}
+                                                            alt={item.name}
                                                             className="h-full w-full object-contain"
                                                         />
                                                     ) : (
@@ -1105,41 +1068,38 @@ export const CheckoutPage = () => {
                                                 </div>
 
                                                 <div className="min-w-0 flex-1">
-
-                                                    <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-yellow-400">
-                                                        {item.type ===
-                                                        "single"
+                                                    <p
+                                                        className={`er-co-mono text-[10px] uppercase tracking-[0.2em] ${
+                                                            item.type ===
+                                                            "single"
+                                                                ? "text-[#00f0ff]"
+                                                                : "text-[#ff2a6d]"
+                                                        }`}
+                                                    >
+                                                        {item.type === "single"
                                                             ? "Single"
                                                             : "Producto sellado"}
                                                     </p>
 
-                                                    <h3 className="mt-1 line-clamp-2 text-sm font-bold text-gray-200">
-                                                        {
-                                                            item.name
-                                                        }
+                                                    <h3 className="mt-1 line-clamp-2 text-xl font-semibold uppercase leading-6 tracking-wide text-gray-100">
+                                                        {item.name}
                                                     </h3>
 
                                                     {item.language && (
-                                                        <span className="mt-2 inline-flex border border-white/10 px-2 py-1 text-[9px] font-bold uppercase text-gray-500">
-                                                            {
-                                                                item.language
-                                                            }
+                                                        <span className="er-co-cut-sm er-co-mono mt-2 inline-flex bg-[#00f0ff]/10 px-2 py-0.5 text-[9px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
+                                                            {item.language}
                                                         </span>
                                                     )}
 
                                                     <div className="mt-4 flex items-end justify-between gap-4">
-
-                                                        <p className="text-xs text-gray-500">
-                                                            {
-                                                                item.quantity
-                                                            }{" "}
-                                                            ×{" "}
+                                                        <p className="er-co-mono text-xs text-gray-500">
+                                                            {item.quantity} ×{" "}
                                                             {formatCurrency(
                                                                 item.price
                                                             )}
                                                         </p>
 
-                                                        <p className="text-sm font-black text-yellow-400">
+                                                        <p className="text-2xl font-bold leading-none text-[#fcee0a]">
                                                             {formatCurrency(
                                                                 item.price *
                                                                     item.quantity
@@ -1148,8 +1108,8 @@ export const CheckoutPage = () => {
                                                     </div>
                                                 </div>
                                             </div>
-                                        )
-                                    )}
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1158,164 +1118,145 @@ export const CheckoutPage = () => {
                         {/* RESUMEN */}
                         {/* ================================= */}
 
-                        <aside className="h-fit border border-white/10 bg-[#101416] p-6 lg:sticky lg:top-6">
-
-                            <p className="text-xs font-bold uppercase tracking-[0.15em] text-yellow-400">
-                                Resumen
-                            </p>
-
-                            <h2 className="mt-2 text-xl font-black uppercase">
-                                Tu pedido
-                            </h2>
-
-                            <div className="mt-6 space-y-4">
-
-                                <div className="flex items-center justify-between text-sm">
-
-                                    <span className="text-gray-500">
-                                        Productos
+                        <aside className="h-fit lg:sticky lg:top-6">
+                            <div className="er-co-frame is-yellow er-co-cut">
+                                <div className="er-co-inner er-co-cut p-6">
+                                    <span className="er-co-mono absolute right-6 top-3 text-[9px] text-gray-600">
+                                        SUM.00
                                     </span>
 
-                                    <span className="font-bold text-gray-300">
-                                        {
-                                            totalItems
-                                        }
-                                    </span>
-                                </div>
+                                    <p className="er-co-mono text-[11px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                        // Resumen
+                                    </p>
 
-                                <div className="flex items-center justify-between text-sm">
+                                    <h2 className="mt-2 text-3xl font-bold uppercase leading-none tracking-wider">
+                                        Tu pedido
+                                    </h2>
 
-                                    <span className="text-gray-500">
-                                        Subtotal
-                                    </span>
+                                    <div className="mt-6 space-y-4">
+                                        <div className="flex items-center justify-between">
+                                            <span className="er-co-mono text-xs uppercase tracking-widest text-gray-500">
+                                                Productos
+                                            </span>
 
-                                    <span className="font-bold text-gray-300">
-                                        {formatCurrency(
-                                            subtotal
+                                            <span className="text-lg font-semibold text-gray-200">
+                                                {totalItems}
+                                            </span>
+                                        </div>
+
+                                        <div className="flex items-center justify-between">
+                                            <span className="er-co-mono text-xs uppercase tracking-widest text-gray-500">
+                                                Subtotal
+                                            </span>
+
+                                            <span className="text-lg font-semibold text-gray-200">
+                                                {formatCurrency(subtotal)}
+                                            </span>
+                                        </div>
+
+                                        <div className="flex items-center justify-between gap-4">
+                                            <span className="er-co-mono text-xs uppercase tracking-widest text-gray-500">
+                                                Envío
+                                            </span>
+
+                                            <span
+                                                className={
+                                                    selectedShippingOption
+                                                        ? "text-lg font-semibold text-gray-200"
+                                                        : "er-co-mono text-[11px] uppercase tracking-widest text-gray-600"
+                                                }
+                                            >
+                                                {selectedShippingOption
+                                                    ? formatCurrency(
+                                                          shippingAmount
+                                                      )
+                                                    : "Selecciona envío"}
+                                            </span>
+                                        </div>
+
+                                        {selectedShippingOption && (
+                                            <>
+                                                <div className="er-co-mono flex items-start justify-between gap-4 text-xs">
+                                                    <span className="text-gray-600">
+                                                        Courier
+                                                    </span>
+
+                                                    <span className="text-right text-[#00f0ff]/80">
+                                                        {
+                                                            selectedShippingOption.provider
+                                                        }
+                                                    </span>
+                                                </div>
+
+                                                <div className="er-co-mono flex items-start justify-between gap-4 text-xs">
+                                                    <span className="text-gray-600">
+                                                        Servicio
+                                                    </span>
+
+                                                    <span className="text-right text-gray-400">
+                                                        {
+                                                            selectedShippingOption.service
+                                                        }
+                                                    </span>
+                                                </div>
+                                            </>
                                         )}
-                                    </span>
-                                </div>
+                                    </div>
 
-                                <div className="flex items-center justify-between gap-4 text-sm">
+                                    {/* ================================= */}
+                                    {/* TOTAL */}
+                                    {/* ================================= */}
 
-                                    <span className="text-gray-500">
-                                        Envío
-                                    </span>
+                                    <div className="mt-6 border-t border-dashed border-[#fcee0a]/30 pt-5">
+                                        <div className="flex items-end justify-between gap-4">
+                                            <span className="er-co-mono text-xs uppercase tracking-widest text-[#fcee0a]">
+                                                Total
+                                            </span>
 
-                                    <span
-                                        className={
-                                            selectedShippingOption
-                                                ? "font-bold text-gray-300"
-                                                : "text-xs text-gray-600"
+                                            <span className="text-4xl font-bold leading-none text-[#fcee0a]">
+                                                {formatCurrency(total)}
+                                            </span>
+                                        </div>
+
+                                        <p className="er-co-mono mt-2 text-xs leading-5 text-gray-600">
+                                            &gt;{" "}
+                                            {selectedShippingOption
+                                                ? "El total incluye el costo de envío."
+                                                : "Selecciona un método de envío para obtener el total final."}
+                                        </p>
+                                    </div>
+
+                                    {/* ================================= */}
+                                    {/* WEBPAY */}
+                                    {/* ================================= */}
+
+                                    <button
+                                        type="submit"
+                                        disabled={
+                                            paymentMutation.isPending ||
+                                            addresses.length === 0 ||
+                                            !selectedAddressIsReady ||
+                                            isShippingLoading ||
+                                            !selectedShippingOption
                                         }
+                                        className="er-co-btn er-co-cut-sm mt-6 flex w-full items-center justify-center gap-2 px-5 py-4 text-xl font-bold uppercase tracking-widest"
                                     >
-                                        {selectedShippingOption
-                                            ? formatCurrency(
-                                                  shippingAmount
-                                              )
-                                            : "Selecciona envío"}
-                                    </span>
-                                </div>
+                                        <ShieldCheck size={17} />
 
-                                {selectedShippingOption && (
-                                    <>
-                                        <div className="flex items-start justify-between gap-4 text-xs">
+                                        {paymentMutation.isPending
+                                            ? "Preparando pago..."
+                                            : "Ir a pagar con Webpay"}
+                                    </button>
 
-                                            <span className="text-gray-600">
-                                                Courier
-                                            </span>
-
-                                            <span className="text-right font-medium text-gray-500">
-                                                {
-                                                    selectedShippingOption.provider
-                                                }
-                                            </span>
-                                        </div>
-
-                                        <div className="flex items-start justify-between gap-4 text-xs">
-
-                                            <span className="text-gray-600">
-                                                Servicio
-                                            </span>
-
-                                            <span className="text-right font-medium text-gray-500">
-                                                {
-                                                    selectedShippingOption.service
-                                                }
-                                            </span>
-                                        </div>
-                                    </>
-                                )}
-                            </div>
-
-                            {/* ================================= */}
-                            {/* TOTAL */}
-                            {/* ================================= */}
-
-                            <div className="mt-6 border-t border-white/10 pt-5">
-
-                                <div className="flex items-end justify-between gap-4">
-
-                                    <span className="text-xs font-black uppercase tracking-wider text-gray-400">
-                                        Total
-                                    </span>
-
-                                    <span className="text-2xl font-black text-yellow-400">
-                                        {formatCurrency(
-                                            total
-                                        )}
-                                    </span>
-                                </div>
-
-                                {selectedShippingOption ? (
-                                    <p className="mt-2 text-xs leading-5 text-gray-600">
-                                        El total incluye
-                                        el costo de envío.
+                                    <p className="er-co-mono mt-4 text-center text-[10px] leading-5 text-gray-600">
+                                        La tarifa de envío, los precios y el
+                                        stock se validarán nuevamente antes de
+                                        crear el pedido. Serás redirigido a
+                                        Webpay de Transbank para realizar el
+                                        pago.
                                     </p>
-                                ) : (
-                                    <p className="mt-2 text-xs leading-5 text-gray-600">
-                                        Selecciona un
-                                        método de envío
-                                        para obtener el
-                                        total final.
-                                    </p>
-                                )}
+                                </div>
                             </div>
-
-                            {/* ================================= */}
-                            {/* WEBPAY */}
-                            {/* ================================= */}
-
-                            <button
-                                type="submit"
-                                disabled={
-                                    paymentMutation.isPending ||
-                                    addresses.length ===
-                                        0 ||
-                                    !selectedAddressIsReady ||
-                                    isShippingLoading ||
-                                    !selectedShippingOption
-                                }
-                                className="mt-6 flex w-full items-center justify-center gap-2 bg-yellow-400 px-5 py-4 text-xs font-black uppercase tracking-wider text-black transition-colors hover:bg-yellow-300 disabled:cursor-not-allowed disabled:bg-gray-700 disabled:text-gray-500"
-                            >
-                                <ShieldCheck
-                                    size={17}
-                                />
-
-                                {paymentMutation.isPending
-                                    ? "Preparando pago..."
-                                    : "Ir a pagar con Webpay"}
-                            </button>
-
-                            <p className="mt-4 text-center text-[10px] leading-5 text-gray-600">
-                                La tarifa de envío,
-                                los precios y el stock
-                                se validarán nuevamente
-                                antes de crear el pedido.
-                                Serás redirigido a Webpay
-                                de Transbank para realizar
-                                el pago.
-                            </p>
                         </aside>
                     </div>
                 </form>

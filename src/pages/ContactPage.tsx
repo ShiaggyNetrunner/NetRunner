@@ -1,5 +1,4 @@
 import {
-    Clock3,
     Mail,
     MessageSquareText,
     Phone,
@@ -44,11 +43,6 @@ const contactChannels: {
         label: "WhatsApp",
         value: contactInfo.whatsapp,
         icon: Phone,
-    },
-    {
-        label: "Horario de atención",
-        value: contactInfo.schedule,
-        icon: Clock3,
     },
 ];
 
@@ -324,7 +318,7 @@ export const ContactPage = () => {
                                                     </p>
                                                 ) : (
                                                     <p className="nr-mono mt-1 text-sm text-gray-600">
-                                                        Por definir
+                                                        Próximamente
                                                     </p>
                                                 )}
                                             </div>

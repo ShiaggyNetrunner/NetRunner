@@ -39,7 +39,5 @@ export const getSingles = async () => {
         throw error;
     }
 
-    console.log("Singles:", singles);
-
     return singles;
 };

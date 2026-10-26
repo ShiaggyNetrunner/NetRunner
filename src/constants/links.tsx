@@ -34,19 +34,19 @@ export const socialLinks = [
 	{
 		id: 1,
 		title: 'Instagram',
-		href: 'https://www.instagram.com',
+		href: 'https://www.instagram.com/netrunner_tcg/',
 		icon: <RiInstagramFill />,
 	},
 	{
 		id: 2,
 		title: 'TikTok',
-		href: 'https://www.tiktok.com',
+		href: 'https://www.tiktok.com/@netrunner_tcg',
 		icon: <FaTiktok />,
 	},
 	{
 		id: 3,
 		title: 'YouTube',
-		href: 'https://www.youtube.com',
+		href: 'https://www.youtube.com/@netrunner_tcg',
 		icon: <FaYoutube />,
 	},
 ];

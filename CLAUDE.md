@@ -34,15 +34,15 @@ Todo el sitio se está rediseñando con la estética de **Cyberpunk: Edgerunners
 ## Estructura
 
 ### Home (`HomePage`, `/`)
-Orden: `Banner` → `ProductGrid` (prop `title`, últimos 8 sellados) → `Brands` → `FeatureGrid` → `Newsletter`.
+Orden: `Banner` → `ProductGrid` (prop `title`, últimos 8 sellados) → `GameExpansions` Cyberpunk TCG → `GameExpansions` Pokémon (cada una: las 6 expansiones más nuevas del juego por `release_date`, con `useLatestSets`; props `gameName` (patrón ilike), `title`, `accent`, `description`, `localCovers`; portada: `sets.image_url` → sellado del set → imagen local → código) → `FeatureGrid` → `Newsletter`.
 Imágenes en `/img/` (`logo.png`, `banner.jpg`, `newsletter.jpg`, `nosotros.jpg`, `brands/`).
 El formulario del Newsletter aún no está conectado al backend (solo `preventDefault`).
 
 ### Páginas públicas
 | Ruta | Página |
 |---|---|
-| `/juegos` | GamesPage |
-| `/juegos/:gameSlug` | GameDetailPage (`useGameCatalog`) |
+| `/juegos` | GamesPage (`useGames`: todos los juegos de la tabla `games`; portada = `games.image_url` → imagen del set más nuevo → de un sellado) |
+| `/juegos/:gameSlug` | GameDetailPage (`useGameCatalog`: todos los sellados y singles activos del juego, filtrados con joins `!inner`; pestañas Todo/Sellados/Singles, filtro por expansión, "Cargar más" de 20 en 20; usa `ProductResultCard`) |
 | `/singles` | SinglesPage (`useSingles`, filtros, 50 por página) |
 | `/singles/:singleId` | SingleDetailPage (`useSingle`) |
 | `/productos` | ProductPage (sellados, 28 por página) |
@@ -86,9 +86,16 @@ El formulario del Newsletter aún no está conectado al backend (solo `preventDe
 | `/admin/inventario` | AdminInventoryPage |
 | `/admin/clientes` | AdminCustomersPage |
 | `/admin/clientes/:customerId` | AdminCustomerDetailPage |
+| `/admin/imagenes` | AdminImagesPage (`AdminStorageBrowser`: buckets, carpetas, subir, copiar URL, borrar) |
 
 ### Base de datos (Supabase)
 Tablas: `games`, `sets`, `cards`, `products`, `sealed_products`, `customers`, `addresses`, `orders`, `order_items`, `user_roles`, `favorites`. RLS activado.
+
+`games.image_url` (texto, opcional): portada del juego en `/juegos`, se carga en AdminGamesPage.
+
+`sets.image_url` (texto, opcional): portada del set, se carga en AdminSetsPage y se usa en `GameExpansions` del Home.
+
+Storage: la galería del admin (`useAdminStorage`) usa políticas RLS en `storage.buckets` y `storage.objects` con `public.is_admin()`. Las imágenes de la tienda van en buckets **públicos** (URL fija). El botón `AdminImagePickerButton` ("Galería") abre el explorador en un modal junto a los campos de URL de sets, cartas, sellados y `AdminGalleryEditor`.
 
 `favorites` (`customer_id`, `product_id`, único por par; `grant select, insert, delete` a `authenticated`, porque el proyecto no da permisos automáticos a tablas nuevas). RLS: cada cliente solo ve, agrega y quita los suyos. El corazón (`FavoriteButton`) está en las tarjetas y fichas; sin sesión lleva al login.
 
@@ -104,8 +111,7 @@ El Home se revisó en desktop y en móvil (390px): todas las secciones ocupan el
 
 ## Pendientes de contenido / backend
 
-- [ ] Datos de contacto reales en `src/constants/contact.ts` (correo, WhatsApp, horario). Mientras sean `null`, Contacto muestra "Por definir".
+- [ ] WhatsApp en `src/constants/contact.ts` (mientras sea `null`, Contacto muestra "Próximamente"). El correo ya está: netrunnerstcg@gmail.com.
 - [ ] Conectar el formulario de Contacto al backend (hoy solo valida con zod y muestra un toast).
 - [ ] Conectar el formulario del Newsletter al backend (solo `preventDefault`).
-- [ ] Enlaces reales de redes sociales en `socialLinks` (`src/constants/links.tsx`).
 - [ ] Política de cambios y devoluciones (no se incluyó en Preguntas frecuentes).

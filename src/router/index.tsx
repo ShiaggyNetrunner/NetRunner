@@ -32,6 +32,7 @@ import { ShippingPage } from "../pages/ShippingPage";
 import { ContactPage } from "../pages/ContactPage";
 import { SearchPage } from "../pages/SearchPage";
 import { FavoritesPage } from "../pages/FavoritesPage";
+import { NotFoundPage } from "../pages/NotFoundPage";
 import { ResetPasswordPage } from "../pages/ResetPasswordPage";
 import { ForgotPasswordPage } from "../pages/ForgotPasswordPage";
 import { AccountPage } from "../pages/AccountPage";
@@ -63,6 +64,7 @@ import { AdminSealedProductsPage } from "../pages/admin/AdminSealedProductsPage"
 import { AdminProductEditPage } from "../pages/admin/AdminProductEditPage";
 import { AdminInventoryPage } from "../pages/admin/AdminInventoryPage";
 import { AdminCustomersPage } from "../pages/admin/AdminCustomersPage";
+import { AdminImagesPage } from "../pages/admin/AdminImagesPage";
 
 import {
     AdminCustomerDetailPage,
@@ -264,6 +266,15 @@ export const router = createBrowserRouter([
                     },
                 ],
             },
+
+            // =====================================================
+            // 404 (cualquier ruta que no exista)
+            // =====================================================
+
+            {
+                path: "*",
+                element: <NotFoundPage />,
+            },
         ],
     },
 
@@ -336,6 +347,10 @@ export const router = createBrowserRouter([
             {
                 path: "clientes/:customerId",
                 element: <AdminCustomerDetailPage />,
+            },
+            {
+                path: "imagenes",
+                element: <AdminImagesPage />,
             },
         ],
     },

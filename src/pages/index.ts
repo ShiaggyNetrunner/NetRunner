@@ -22,3 +22,4 @@ export * from "./ShippingPage";
 export * from "./ContactPage";
 export * from "./SearchPage";
 export * from "./FavoritesPage";
+export * from "./NotFoundPage";

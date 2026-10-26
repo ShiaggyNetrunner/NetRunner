@@ -242,7 +242,7 @@ export const AdminOrdersPage = () => {
     // =====================================================
 
     return (
-        <section className="er-root er-scan">
+        <section className="er-root">
 
             {/* ================================= */}
             {/* ENCABEZADO */}

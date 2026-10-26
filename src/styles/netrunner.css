@@ -1,0 +1,3022 @@
+/* =========================================================
+   NETRUNNER · ESTILOS DEL SITIO PÚBLICO (Cyberpunk: Edgerunners)
+   Paleta: amarillo #fcee0a · cian #00f0ff · magenta #ff2a6d
+           naranja #ff9a1f · fondo #07070d · panel #0d0d16
+   Fuentes: Rajdhani + Share Tech Mono (importadas en index.css)
+
+   - nr-*  : piezas comunes (esquinas cortadas, marcos, glitch...)
+   - er-xx-*: lo propio de cada página o componente
+   ========================================================= */
+
+/* =========================================================
+   COMUNES (nr-*)
+   ========================================================= */
+
+.nr-root {
+    font-family: 'Rajdhani', sans-serif;
+}
+
+.nr-mono {
+    font-family: 'Share Tech Mono', ui-monospace, monospace;
+}
+
+.nr-cut-sm {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 8px) 0,
+        100% 8px,
+        100% 100%,
+        8px 100%,
+        0 calc(100% - 8px)
+    );
+}
+
+/* Franjas diagonales a la derecha */
+.nr-slash {
+    transform: skewX(-20deg);
+}
+
+.nr-hazard {
+    background: repeating-linear-gradient(
+        -45deg,
+        #fcee0a 0px,
+        #fcee0a 8px,
+        #07070d 8px,
+        #07070d 16px
+    );
+}
+
+.nr-blink {
+    animation: nr-blink 1s infinite steps(1);
+}
+
+@keyframes nr-blink {
+    50% { opacity: 0; }
+}
+
+.nr-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 18px) 0,
+        100% 18px,
+        100% 100%,
+        18px 100%,
+        0 calc(100% - 18px)
+    );
+}
+
+.nr-icon {
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    transition: background 0.2s;
+}
+
+.nr-code {
+    color: var(--accent);
+    opacity: 0.7;
+}
+
+/* Marco de neón: el borde es un degradado con 1px de padding */
+.nr-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        #fcee0a 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        #00f0ff 100%
+    );
+}
+
+.nr-scan {
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.2) 0px,
+        rgba(0, 0, 0, 0.2) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+}
+
+/* Tarjeta de producto */
+.nr-card {
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s;
+}
+
+.nr-card:hover {
+    transform: translateY(-4px);
+}
+
+.nr-img {
+    transition: transform 0.5s;
+}
+
+.nr-card:hover .nr-img {
+    transform: scale(1.05);
+}
+
+/* Barra inferior que crece al pasar el mouse */
+.nr-bar {
+    height: 2px;
+    width: 0;
+    background: #fcee0a;
+    box-shadow: 0 0 10px #fcee0a;
+    transition: width 0.3s;
+}
+
+.nr-card:hover .nr-bar {
+    width: 100%;
+}
+
+/* Botón de carrito */
+.nr-cart {
+    background: #fcee0a;
+    color: #000;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.nr-cart:hover:not(:disabled) {
+    background: #00f0ff;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+}
+
+.nr-cart:disabled {
+    background: #2a2a35;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+/* Botón de favorito: contorno magenta, relleno al estar activo */
+.nr-fav {
+    color: #ff2a6d;
+    background: rgba(7, 7, 13, 0.85);
+    box-shadow: inset 0 0 0 1px rgba(255, 42, 109, 0.55);
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.nr-fav:hover {
+    background: rgba(255, 42, 109, 0.15);
+    box-shadow:
+        inset 0 0 0 1px #ff2a6d,
+        0 0 16px rgba(255, 42, 109, 0.35);
+}
+
+.nr-fav.is-active {
+    background: #ff2a6d;
+    color: #07070d;
+    box-shadow: 0 0 16px rgba(255, 42, 109, 0.45);
+}
+
+.nr-fav:focus-visible {
+    outline: 2px solid #00f0ff;
+    outline-offset: 2px;
+}
+
+/* Título con glitch */
+.nr-glitch {
+    position: relative;
+    display: inline-block;
+    text-shadow: 2px 0 #ff2a6d, -2px 0 #00f0ff;
+    animation: nr-skew 4s infinite steps(1);
+}
+
+.nr-glitch::before {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.nr-glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.nr-glitch::before {
+    color: #00f0ff;
+    transform: translate(-2px, 0);
+    clip-path: inset(0 0 60% 0);
+    animation: nr-a 3s infinite steps(1);
+}
+
+.nr-glitch::after {
+    color: #ff2a6d;
+    transform: translate(2px, 0);
+    clip-path: inset(60% 0 0 0);
+    animation: nr-b 3.4s infinite steps(1);
+}
+
+@keyframes nr-a {
+    0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
+    93% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); }
+    95% { clip-path: inset(50% 0 20% 0); transform: translate(3px, 0); }
+    97% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 0); }
+}
+
+@keyframes nr-b {
+    0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
+    91% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
+    94% { clip-path: inset(20% 0 55% 0); transform: translate(-3px, 0); }
+    96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
+}
+
+@keyframes nr-skew {
+    0%, 94%, 100% { transform: none; }
+    95% { transform: skewX(-6deg); }
+    96% { transform: skewX(4deg); }
+}
+
+.nr-field-inner {
+    background: #07070d;
+}
+
+/* Botón principal */
+.nr-btn {
+    background: #fcee0a;
+    color: #000;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.nr-btn:hover:not(:disabled) {
+    background: #00f0ff;
+    box-shadow: 0 0 26px rgba(0, 240, 255, 0.5);
+}
+
+.nr-btn:disabled {
+    background: #2a2a35;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+/* Control de cantidad */
+.nr-qty {
+    box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.4);
+}
+
+.nr-inner {
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+}
+
+/* Campo: el borde es un fondo con 1px de padding */
+.nr-field {
+    padding: 1px;
+    background: rgba(0, 240, 255, 0.3);
+    transition: background 0.15s, filter 0.15s;
+}
+
+.nr-field:focus-within {
+    background: #00f0ff;
+    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.45));
+}
+
+.nr-field.has-error {
+    background: rgba(255, 42, 109, 0.8);
+}
+
+.nr-field.has-error:focus-within {
+    background: #ff2a6d;
+    filter: drop-shadow(0 0 8px rgba(255, 42, 109, 0.5));
+}
+
+/* Miniaturas */
+.nr-thumb {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+    transition: box-shadow 0.15s;
+}
+
+.nr-thumb:hover {
+    box-shadow: inset 0 0 0 1px rgba(252, 238, 10, 0.6);
+}
+
+.nr-thumb.is-active {
+    box-shadow: inset 0 0 0 2px #fcee0a, 0 0 14px rgba(252, 238, 10, 0.35);
+}
+
+.nr-searchbox:focus-within {
+    border-color: #00f0ff;
+    box-shadow: 0 0 0 1px #00f0ff, 0 0 14px rgba(0, 240, 255, 0.25);
+}
+
+.nr-searchbox {
+    background: #07070d;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+/* Paginación */
+.nr-page {
+    color: #d1d5db;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.nr-page:hover:not(:disabled) {
+    color: #fcee0a;
+    box-shadow: inset 0 0 0 1px #fcee0a;
+}
+
+.nr-page.is-active {
+    background: #fcee0a;
+    color: #000;
+    box-shadow: 0 0 16px rgba(252, 238, 10, 0.4);
+}
+
+.nr-page:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nr-blink {
+        animation: none;
+    }
+
+    .nr-icon {
+        transition: none;
+    }
+
+    .nr-card {
+        transition: none;
+    }
+
+    .nr-img {
+        transition: none;
+    }
+
+    .nr-bar {
+        transition: none;
+    }
+
+    .nr-card:hover {
+        transform: none;
+    }
+
+    .nr-card:hover .nr-img {
+        transform: none;
+    }
+
+    .nr-glitch {
+        animation: none;
+    }
+
+    .nr-glitch::before {
+        animation: none;
+    }
+
+    .nr-glitch::after {
+        animation: none;
+    }
+
+    .nr-field {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   COMPONENTS/HOME/BANNER.TSX (er-banner-*)
+   ========================================================= */
+
+.er-banner-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 14px) 0,
+        100% 14px,
+        100% 100%,
+        14px 100%,
+        0 calc(100% - 14px)
+    );
+}
+
+/* Líneas de escaneo sobre toda la sección */
+.er-banner-scan {
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.22) 0px,
+        rgba(0, 0, 0, 0.22) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+}
+
+/* Título con glitch */
+.er-banner-glitch {
+    position: relative;
+    display: inline-block;
+    text-shadow: 3px 0 #ff2a6d, -3px 0 #00f0ff;
+    animation: er-banner-skew 5s infinite steps(1);
+}
+
+.er-banner-glitch::before {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.er-banner-glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.er-banner-glitch::before {
+    color: #00f0ff;
+    transform: translate(-3px, 0);
+    clip-path: inset(0 0 60% 0);
+    animation: er-banner-a 3.4s infinite steps(1);
+}
+
+.er-banner-glitch::after {
+    color: #ff2a6d;
+    transform: translate(3px, 0);
+    clip-path: inset(60% 0 0 0);
+    animation: er-banner-b 3.8s infinite steps(1);
+}
+
+@keyframes er-banner-a {
+    0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
+    93% { clip-path: inset(10% 0 60% 0); transform: translate(-6px, 0); }
+    95% { clip-path: inset(50% 0 20% 0); transform: translate(4px, 0); }
+    97% { clip-path: inset(30% 0 40% 0); transform: translate(-3px, 0); }
+}
+
+@keyframes er-banner-b {
+    0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
+    91% { clip-path: inset(60% 0 10% 0); transform: translate(6px, 0); }
+    94% { clip-path: inset(20% 0 55% 0); transform: translate(-4px, 0); }
+    96% { clip-path: inset(70% 0 5% 0); transform: translate(3px, 0); }
+}
+
+@keyframes er-banner-skew {
+    0%, 94%, 100% { transform: none; }
+    95% { transform: skewX(-6deg); }
+    96% { transform: skewX(4deg); }
+}
+
+/* Botón principal */
+.er-banner-btn {
+    background: #fcee0a;
+    color: #000;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.er-banner-btn:hover {
+    background: #00f0ff;
+    box-shadow: 0 0 28px rgba(0, 240, 255, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-banner-glitch {
+        animation: none;
+    }
+
+    .er-banner-glitch::before {
+        animation: none;
+    }
+
+    .er-banner-glitch::after {
+        animation: none;
+    }
+}
+
+/* =========================================================
+   COMPONENTS/HOME/BRANDS.TSX (er-brand-*)
+   ========================================================= */
+
+.er-brand-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 14px) 0,
+        100% 14px,
+        100% 100%,
+        14px 100%,
+        0 calc(100% - 14px)
+    );
+}
+
+/* Cada tarjeta rota entre tres colores de acento */
+.er-brand-card.is-yellow { --accent: #fcee0a; }
+
+.er-brand-card.is-cyan { --accent: #00f0ff; }
+
+.er-brand-card.is-pink { --accent: #ff2a6d; }
+
+.er-brand-card {
+    display: block;
+}
+
+/* Marco de neón: el borde es un degradado con 1px de padding */
+.er-brand-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent) 100%
+    );
+    transition: background 0.2s;
+}
+
+.er-brand-card:hover .er-brand-frame {
+    background: var(--accent);
+}
+
+.er-brand-inner {
+    position: relative;
+    overflow: hidden;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+    transition: box-shadow 0.2s;
+}
+
+.er-brand-card:hover .er-brand-inner {
+    box-shadow: inset 0 0 50px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.er-brand-img {
+    transition: transform 0.3s;
+}
+
+.er-brand-card:hover .er-brand-img {
+    transform: scale(1.04);
+}
+
+.er-brand-code {
+    position: absolute;
+    left: 14px;
+    top: 8px;
+    z-index: 1;
+    color: var(--accent);
+    opacity: 0.75;
+}
+
+.er-brand-name {
+    transition: color 0.15s;
+}
+
+.er-brand-card:hover .er-brand-name {
+    color: var(--accent);
+}
+
+/* Barra inferior bajo cada nombre */
+.er-brand-bar {
+    height: 2px;
+    width: 0;
+    margin: 6px auto 0;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    transition: width 0.3s;
+}
+
+.er-brand-card:hover .er-brand-bar {
+    width: 60%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-brand-frame {
+        transition: none;
+    }
+
+    .er-brand-inner {
+        transition: none;
+    }
+
+    .er-brand-img {
+        transition: none;
+    }
+
+    .er-brand-name {
+        transition: none;
+    }
+
+    .er-brand-bar {
+        transition: none;
+    }
+
+    .er-brand-card:hover .er-brand-img {
+        transform: none;
+    }
+}
+
+/* =========================================================
+   COMPONENTS/HOME/FEATUREGRID.TSX (er-feat-*)
+   ========================================================= */
+
+/* Cada tarjeta define su color de acento */
+.er-feat-card.is-yellow { --accent: #fcee0a; }
+
+.er-feat-card.is-cyan { --accent: #00f0ff; }
+
+.er-feat-card.is-pink { --accent: #ff2a6d; }
+
+/* Marco de neón: el borde es un degradado con 1px de padding */
+.er-feat-card {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent) 100%
+    );
+    transition: background 0.2s;
+}
+
+.er-feat-card:hover {
+    background: var(--accent);
+}
+
+.er-feat-inner {
+    position: relative;
+    height: 100%;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+    transition: box-shadow 0.2s;
+}
+
+.er-feat-card:hover .er-feat-inner {
+    box-shadow: inset 0 0 50px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.er-feat-card:hover .nr-icon {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* Barra inferior que crece al pasar el mouse */
+.er-feat-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 0;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    transition: width 0.3s;
+}
+
+.er-feat-card:hover .er-feat-bar {
+    width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-feat-card {
+        transition: none;
+    }
+
+    .er-feat-inner {
+        transition: none;
+    }
+
+    .er-feat-bar {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   COMPONENTS/HOME/NEWSLETTER.TSX (er-news-*)
+   ========================================================= */
+
+.nr-frame > .er-news-inner {
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+}
+
+.er-news-input {
+    background: #07070d;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    color: #fff;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.er-news-input:focus {
+    border-color: #00f0ff;
+    box-shadow: 0 0 0 1px #00f0ff, 0 0 14px rgba(0, 240, 255, 0.25);
+}
+
+.er-news-input::placeholder {
+    color: #4b5563;
+}
+
+.er-news-btn {
+    background: #fcee0a;
+    color: #000;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.er-news-btn:hover {
+    background: #00f0ff;
+    box-shadow: 0 0 24px rgba(0, 240, 255, 0.45);
+}
+
+/* =========================================================
+   COMPONENTS/HOME/PRODUCTGRID.TSX (er-pg-*)
+   ========================================================= */
+
+.er-pg-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 16px) 0,
+        100% 16px,
+        100% 100%,
+        16px 100%,
+        0 calc(100% - 16px)
+    );
+}
+
+/* Marco de neón: el borde es un degradado con 1px de padding */
+.er-pg-frame {
+    flex: 1;
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        #fcee0a 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        #00f0ff 100%
+    );
+    transition: background 0.2s;
+}
+
+.nr-card:hover .er-pg-frame {
+    background: #fcee0a;
+}
+
+.er-pg-inner {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+    transition: box-shadow 0.2s;
+}
+
+.nr-card:hover .er-pg-inner {
+    box-shadow: inset 0 0 60px rgba(252, 238, 10, 0.1);
+}
+
+/* Botón "ver todos" */
+.er-pg-all {
+    color: #fcee0a;
+    box-shadow: inset 0 0 0 1px rgba(252, 238, 10, 0.5);
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.er-pg-all:hover {
+    background: #fcee0a;
+    color: #000;
+    box-shadow: 0 0 22px rgba(252, 238, 10, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-pg-frame {
+        transition: none;
+    }
+
+    .er-pg-inner {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   COMPONENTS/SHARED/CARTDRAWER.TSX (er-cart-*)
+   ========================================================= */
+
+/* Esquina superior izquierda cortada */
+.er-cart-panel {
+    clip-path: polygon(
+        28px 0,
+        100% 0,
+        100% 100%,
+        0 100%,
+        0 28px
+    );
+}
+
+.er-cart-scan {
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.015) 0px,
+        rgba(255, 255, 255, 0.015) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+}
+
+.er-cart-btn {
+    background: #fcee0a;
+    color: #000;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.er-cart-btn:hover {
+    background: #00f0ff;
+    box-shadow: 0 0 22px rgba(0, 240, 255, 0.45);
+}
+
+/* =========================================================
+   COMPONENTS/SHARED/FOOTER.TSX (er-footer-*)
+   ========================================================= */
+
+/* Franja de puntas entre la banda amarilla y el cuerpo negro */
+.er-footer-spikes {
+    position: relative;
+    height: 40px;
+    background-color: #fcee0a;
+}
+
+.er-footer-spikes::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'800'%20height%3D'40'%20viewBox%3D'0%200%20800%2040'%3E%3Cpath%20fill%3D'%2307070d'%20d%3D'M0%2040V30H70L82%2014H96L108%2030H260L268%2022H274L280%2030H430L444%206H458L470%2030H520L526%2024H532L538%2030H620L632%2012H640L650%2030H760L768%2020H776L784%2030H800V40Z'%2F%3E%3Cpath%20fill%3D'%23fcee0a'%20d%3D'M186%2030h10l-5%207zM576%2030h10l-5%207zM702%2030h6l-3%205z'%2F%3E%3C%2Fsvg%3E");
+    background-repeat: repeat-x;
+    background-position: center bottom;
+    background-size: 800px 40px;
+}
+
+/* Rayas diagonales negras sobre el amarillo */
+.er-footer-stripes {
+    background: repeating-linear-gradient(
+        -45deg,
+        #07070d 0px,
+        #07070d 6px,
+        transparent 6px,
+        transparent 14px
+    );
+}
+
+.er-footer-link {
+    transition: color 0.15s, transform 0.15s, text-shadow 0.15s;
+}
+
+.er-footer-link:hover {
+    color: #fcee0a;
+    transform: translateX(4px);
+    text-shadow: 0 0 12px rgba(252, 238, 10, 0.45);
+}
+
+.er-footer-social {
+    transition: color 0.15s, transform 0.15s, filter 0.15s;
+}
+
+.er-footer-social:hover {
+    color: #fcee0a;
+    transform: translateY(-2px);
+    filter: drop-shadow(0 0 8px rgba(252, 238, 10, 0.6));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-footer-link {
+        transition: none;
+    }
+
+    .er-footer-social {
+        transition: none;
+    }
+
+    .er-footer-link:hover {
+        transform: none;
+    }
+
+    .er-footer-social:hover {
+        transform: none;
+    }
+}
+
+/* =========================================================
+   COMPONENTS/SHARED/LOGO.TSX (er-logo-*)
+   ========================================================= */
+
+.er-logo-link {
+    position: relative;
+    padding: 4px 8px;
+}
+
+.er-logo-img {
+    transition: filter 0.15s;
+}
+
+.er-logo-link:hover .er-logo-img {
+    filter:
+        drop-shadow(2px 0 0 rgba(255, 42, 109, 0.85))
+        drop-shadow(-2px 0 0 rgba(0, 240, 255, 0.85));
+    animation: er-logo-glitch 0.6s steps(1) 1;
+}
+
+.er-logo-link:focus-visible .er-logo-img {
+    filter:
+        drop-shadow(2px 0 0 rgba(255, 42, 109, 0.85))
+        drop-shadow(-2px 0 0 rgba(0, 240, 255, 0.85));
+    animation: er-logo-glitch 0.6s steps(1) 1;
+}
+
+@keyframes er-logo-glitch {
+    0%   { transform: translate(0, 0); }
+    20%  { transform: translate(-3px, 0) skewX(-4deg); }
+    40%  { transform: translate(3px, 0); }
+    60%  { transform: translate(-1px, 0) skewX(3deg); }
+    80%  { transform: translate(1px, 0); }
+    100% { transform: none; }
+}
+
+/* Corchetes en esquinas opuestas */
+.er-logo-link::before {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    transition: opacity 0.15s, transform 0.15s;
+    pointer-events: none;
+}
+
+.er-logo-link::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    transition: opacity 0.15s, transform 0.15s;
+    pointer-events: none;
+}
+
+.er-logo-link::before {
+    top: 0;
+    left: 0;
+    border-top: 2px solid #fcee0a;
+    border-left: 2px solid #fcee0a;
+    transform: translate(-4px, -4px);
+}
+
+.er-logo-link::after {
+    bottom: 0;
+    right: 0;
+    border-bottom: 2px solid #fcee0a;
+    border-right: 2px solid #fcee0a;
+    transform: translate(4px, 4px);
+}
+
+.er-logo-link:hover::before {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+.er-logo-link:hover::after {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+.er-logo-link:focus-visible::before {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+.er-logo-link:focus-visible::after {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-logo-link:hover .er-logo-img {
+        animation: none;
+    }
+
+    .er-logo-link:focus-visible .er-logo-img {
+        animation: none;
+    }
+
+    .er-logo-link::before {
+        transition: none;
+    }
+
+    .er-logo-link::after {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   COMPONENTS/SHARED/NAVBAR.TSX (er-nav-*)
+   ========================================================= */
+
+/* Enlaces: barra amarilla que crece desde la izquierda */
+.er-nav-link {
+    position: relative;
+    transition: color 0.15s, text-shadow 0.15s;
+}
+
+.er-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 2px;
+    width: 100%;
+    background: #fcee0a;
+    box-shadow: 0 0 10px rgba(252, 238, 10, 0.7);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s;
+}
+
+.er-nav-link:hover {
+    color: #fcee0a;
+}
+
+.er-nav-link.is-active {
+    color: #fcee0a;
+}
+
+.er-nav-link:hover::after {
+    transform: scaleX(1);
+}
+
+.er-nav-link.is-active::after {
+    transform: scaleX(1);
+}
+
+.er-nav-link.is-active {
+    text-shadow: 0 0 14px rgba(252, 238, 10, 0.35);
+}
+
+/* Buscador: borde cian con esquinas cortadas */
+.er-nav-searchwrap {
+    transition: filter 0.15s;
+}
+
+.er-nav-searchwrap:focus-within {
+    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.5));
+}
+
+.er-nav-search {
+    padding: 1px;
+    background: rgba(0, 240, 255, 0.35);
+    clip-path: polygon(
+        0 0,
+        calc(100% - 10px) 0,
+        100% 10px,
+        100% 100%,
+        10px 100%,
+        0 calc(100% - 10px)
+    );
+    transition: background 0.15s;
+}
+
+.er-nav-searchwrap:focus-within .er-nav-search {
+    background: #00f0ff;
+}
+
+.er-nav-search-inner {
+    background: #07070d;
+    clip-path: polygon(
+        0 0,
+        calc(100% - 9px) 0,
+        100% 9px,
+        100% 100%,
+        9px 100%,
+        0 calc(100% - 9px)
+    );
+}
+
+/* Iconos de acciones */
+.er-nav-icon {
+    position: relative;
+    transition: color 0.15s, transform 0.15s, filter 0.15s;
+}
+
+.er-nav-icon:hover {
+    color: #fcee0a;
+    transform: translateY(-2px);
+    filter: drop-shadow(0 0 8px rgba(252, 238, 10, 0.6));
+}
+
+.er-nav-icon.is-active {
+    color: #fcee0a;
+    transform: translateY(-2px);
+    filter: drop-shadow(0 0 8px rgba(252, 238, 10, 0.6));
+}
+
+/* Contador del carrito: cuadrado con esquina cortada */
+.er-nav-badge {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 4px) 0,
+        100% 4px,
+        100% 100%,
+        4px 100%,
+        0 calc(100% - 4px)
+    );
+}
+
+/* Menú móvil: panel que baja bajo el header */
+.er-nav-menu {
+    animation: er-nav-drop 0.18s ease-out;
+}
+
+@keyframes er-nav-drop {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
+}
+
+.er-nav-mlink {
+    position: relative;
+    color: #d1d5db;
+    transition: color 0.15s, background 0.15s, padding-left 0.15s;
+}
+
+/* Barra a la izquierda: cian al pasar el mouse, amarilla si está activo */
+.er-nav-mlink::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    background: #00f0ff;
+    box-shadow: 0 0 10px #00f0ff;
+    transform: scaleY(0);
+    transition: transform 0.15s;
+}
+
+.er-nav-mlink:hover {
+    color: #00f0ff;
+    background: rgba(0, 240, 255, 0.04);
+    padding-left: 20px;
+}
+
+.er-nav-mlink:hover::before {
+    transform: scaleY(1);
+}
+
+.er-nav-mlink.is-active {
+    color: #fcee0a;
+    background: rgba(252, 238, 10, 0.05);
+    padding-left: 20px;
+    text-shadow: 0 0 14px rgba(252, 238, 10, 0.35);
+}
+
+.er-nav-mlink.is-active::before {
+    background: #fcee0a;
+    box-shadow: 0 0 10px #fcee0a;
+    transform: scaleY(1);
+}
+
+.er-nav-mlink:focus-visible {
+    outline: 2px solid #00f0ff;
+    outline-offset: -2px;
+}
+
+/* Sugerencias del buscador: borde cian de 1px */
+.er-nav-suggestbox {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        #00f0ff 0%,
+        rgba(0, 240, 255, 0.25) 40%,
+        rgba(0, 240, 255, 0.25) 60%,
+        #fcee0a 100%
+    );
+    filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.6));
+}
+
+.er-nav-suggest {
+    transition: background 0.15s, color 0.15s;
+}
+
+.er-nav-suggest:hover,
+.er-nav-suggest:focus {
+    background: rgba(0, 240, 255, 0.07);
+    outline: none;
+}
+
+/* Fila elegida con el teclado: barra cian a la izquierda */
+.er-nav-suggest:focus {
+    box-shadow: inset 3px 0 0 #00f0ff;
+}
+
+.er-nav-suggest:hover p:first-child,
+.er-nav-suggest:focus p:first-child {
+    color: #fcee0a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-nav-menu {
+        animation: none;
+    }
+
+    .er-nav-mlink,
+    .er-nav-mlink::before {
+        transition: none;
+    }
+
+    .er-nav-link {
+        transition: none;
+    }
+
+    .er-nav-link::after {
+        transition: none;
+    }
+
+    .er-nav-icon {
+        transition: none;
+    }
+
+    .er-nav-searchwrap {
+        transition: none;
+    }
+
+    .er-nav-icon:hover {
+        transform: none;
+    }
+
+    .er-nav-icon.is-active {
+        transform: none;
+    }
+}
+
+/* =========================================================
+   LAYOUTS/ROOTLAYOUT.TSX (er-toast-*)
+   ========================================================= */
+
+.er-toast {
+    position: relative;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    clip-path: polygon(
+        0 0,
+        calc(100% - 12px) 0,
+        100% 12px,
+        100% 100%,
+        0 100%
+    );
+}
+
+/* Franja hazard en la esquina inferior derecha */
+.er-toast::after {
+    content: "";
+    position: absolute;
+    right: 10px;
+    bottom: 5px;
+    width: 34px;
+    height: 3px;
+    background: repeating-linear-gradient(
+        -45deg,
+        #fcee0a 0px,
+        #fcee0a 3px,
+        transparent 3px,
+        transparent 6px
+    );
+    opacity: 0.8;
+}
+
+/* =========================================================
+   PAGES/ABOUTPAGE.TSX (er-ab-*)
+   ========================================================= */
+
+/* Título con glitch */
+.er-ab-glitch {
+    position: relative;
+    display: inline-block;
+    text-shadow: 3px 0 #ff2a6d, -3px 0 #00f0ff;
+    animation: er-ab-skew 5s infinite steps(1);
+}
+
+.er-ab-glitch::before {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.er-ab-glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.er-ab-glitch::before {
+    color: #00f0ff;
+    transform: translate(-3px, 0);
+    clip-path: inset(0 0 60% 0);
+    animation: er-ab-a 3.4s infinite steps(1);
+}
+
+.er-ab-glitch::after {
+    color: #ff2a6d;
+    transform: translate(3px, 0);
+    clip-path: inset(60% 0 0 0);
+    animation: er-ab-b 3.8s infinite steps(1);
+}
+
+@keyframes er-ab-a {
+    0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
+    93% { clip-path: inset(10% 0 60% 0); transform: translate(-6px, 0); }
+    95% { clip-path: inset(50% 0 20% 0); transform: translate(4px, 0); }
+    97% { clip-path: inset(30% 0 40% 0); transform: translate(-3px, 0); }
+}
+
+@keyframes er-ab-b {
+    0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
+    91% { clip-path: inset(60% 0 10% 0); transform: translate(6px, 0); }
+    94% { clip-path: inset(20% 0 55% 0); transform: translate(-4px, 0); }
+    96% { clip-path: inset(70% 0 5% 0); transform: translate(3px, 0); }
+}
+
+@keyframes er-ab-skew {
+    0%, 94%, 100% { transform: none; }
+    95% { transform: skewX(-6deg); }
+    96% { transform: skewX(4deg); }
+}
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-ab-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #fcee0a) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #fcee0a) 100%
+    );
+    transition: background 0.2s;
+}
+
+.er-ab-frame.is-yellow { --accent: #fcee0a; }
+
+.er-ab-frame.is-cyan { --accent: #00f0ff; }
+
+.er-ab-frame.is-pink { --accent: #ff2a6d; }
+
+.er-ab-inner {
+    position: relative;
+    height: 100%;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+    transition: box-shadow 0.2s;
+}
+
+/* Tarjetas de valores */
+.er-ab-value:hover {
+    background: var(--accent);
+}
+
+.er-ab-value:hover .er-ab-inner {
+    box-shadow: inset 0 0 50px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.er-ab-value:hover .nr-icon {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.er-ab-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 0;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    transition: width 0.3s;
+}
+
+.er-ab-value:hover .er-ab-bar {
+    width: 100%;
+}
+
+/* Botón principal */
+.er-ab-btn {
+    background: #fcee0a;
+    color: #000;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.er-ab-btn:hover {
+    background: #00f0ff;
+    box-shadow: 0 0 26px rgba(0, 240, 255, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-ab-glitch {
+        animation: none;
+    }
+
+    .er-ab-glitch::before {
+        animation: none;
+    }
+
+    .er-ab-glitch::after {
+        animation: none;
+    }
+
+    .er-ab-frame {
+        transition: none;
+    }
+
+    .er-ab-inner {
+        transition: none;
+    }
+
+    .er-ab-bar {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   PAGES/ACCOUNTPAGE.TSX (er-ac-*)
+   ========================================================= */
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-ac-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #fcee0a) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #fcee0a) 100%
+    );
+    transition: background 0.2s;
+}
+
+.er-ac-frame.is-yellow { --accent: #fcee0a; }
+
+.er-ac-frame.is-cyan { --accent: #00f0ff; }
+
+.er-ac-frame.is-pink { --accent: #ff2a6d; }
+
+.er-ac-inner {
+    position: relative;
+    height: 100%;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+    transition: box-shadow 0.2s;
+}
+
+/* Tarjetas enlazables */
+.er-ac-card {
+    display: block;
+}
+
+.er-ac-card:hover {
+    background: var(--accent);
+}
+
+.er-ac-card:hover .er-ac-inner {
+    box-shadow: inset 0 0 50px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.er-ac-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.er-ac-card:hover .nr-icon {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.er-ac-chevron {
+    transition: transform 0.2s, color 0.2s;
+}
+
+.er-ac-card:hover .er-ac-chevron {
+    color: var(--accent);
+    transform: translateX(4px);
+}
+
+.er-ac-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 0;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    transition: width 0.3s;
+}
+
+.er-ac-card:hover .er-ac-bar {
+    width: 100%;
+}
+
+/* Enlaces del menú lateral */
+.er-ac-nav {
+    position: relative;
+    transition: background 0.15s, color 0.15s;
+}
+
+.er-ac-nav:hover {
+    background: rgba(252, 238, 10, 0.05);
+    color: #fcee0a;
+    box-shadow: inset 3px 0 0 #fcee0a;
+}
+
+.er-ac-nav:hover .er-ac-nav-icon {
+    color: #fcee0a;
+}
+
+/* Botón de cerrar sesión */
+.er-ac-logout {
+    color: #ff2a6d;
+    box-shadow: inset 0 0 0 1px rgba(255, 42, 109, 0.5);
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.er-ac-logout:hover {
+    background: rgba(255, 42, 109, 0.1);
+    box-shadow: inset 0 0 0 1px #ff2a6d, 0 0 16px rgba(255, 42, 109, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-ac-frame {
+        transition: none;
+    }
+
+    .er-ac-inner {
+        transition: none;
+    }
+
+    .er-ac-chevron {
+        transition: none;
+    }
+
+    .er-ac-bar {
+        transition: none;
+    }
+
+    .er-ac-card:hover .er-ac-chevron {
+        transform: none;
+    }
+}
+
+/* =========================================================
+   PAGES/ADDRESSESPAGE.TSX (er-ad-*)
+   ========================================================= */
+
+/* Marcos de neón */
+.er-ad-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #fcee0a) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #fcee0a) 100%
+    );
+}
+
+.er-ad-frame.is-yellow { --accent: #fcee0a; }
+
+.er-ad-frame.is-cyan { --accent: #00f0ff; }
+
+.er-ad-frame.is-pink { --accent: #ff2a6d; }
+
+.er-ad-inner {
+    position: relative;
+    height: 100%;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+}
+
+/* Campos: el borde es un fondo con 1px de padding */
+.er-ad-field {
+    padding: 1px;
+    background: rgba(0, 240, 255, 0.3);
+    transition: background 0.15s, filter 0.15s;
+}
+
+.er-ad-field:focus-within {
+    background: #00f0ff;
+    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.45));
+}
+
+.er-ad-field.has-error {
+    background: rgba(255, 42, 109, 0.8);
+}
+
+.er-ad-field.has-error:focus-within {
+    background: #ff2a6d;
+    filter: drop-shadow(0 0 8px rgba(255, 42, 109, 0.5));
+}
+
+.er-ad-field.is-readonly {
+    background: rgba(255, 255, 255, 0.12);
+    filter: none;
+}
+
+/* Selects con desplegable oscuro */
+.er-ad-select {
+    color-scheme: dark;
+}
+
+.er-ad-select option {
+    background: #07070d;
+    color: #fff;
+}
+
+/* Botones de contorno */
+.er-ad-outline {
+    box-shadow: inset 0 0 0 1px var(--line, rgba(255, 255, 255, 0.2));
+    color: var(--line-text, #d1d5db);
+    transition: background 0.15s, box-shadow 0.15s, color 0.15s;
+}
+
+.er-ad-outline:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--line-hover, #fcee0a) 10%, transparent);
+    box-shadow: inset 0 0 0 1px var(--line-hover, #fcee0a);
+    color: var(--line-hover, #fcee0a);
+}
+
+.er-ad-outline:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.er-ad-outline.is-yellow {
+    --line: rgba(252, 238, 10, 0.5);
+    --line-text: #fcee0a;
+    --line-hover: #fcee0a;
+}
+
+.er-ad-outline.is-cyan {
+    --line: rgba(0, 240, 255, 0.45);
+    --line-text: #00f0ff;
+    --line-hover: #00f0ff;
+}
+
+.er-ad-outline.is-pink {
+    --line: rgba(255, 42, 109, 0.45);
+    --line-text: #ff2a6d;
+    --line-hover: #ff2a6d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-ad-field {
+        transition: none;
+    }
+
+    .er-ad-outline {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   PAGES/CARTPAGE.TSX (er-ct-*)
+   ========================================================= */
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-ct-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #fcee0a) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #fcee0a) 100%
+    );
+    transition: background 0.2s;
+}
+
+.er-ct-frame.is-yellow { --accent: #fcee0a; }
+
+.er-ct-frame.is-cyan { --accent: #00f0ff; }
+
+.er-ct-inner {
+    position: relative;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+    transition: box-shadow 0.2s;
+}
+
+/* Artículo del carrito */
+.er-ct-item:hover {
+    background: #fcee0a;
+}
+
+.er-ct-item:hover .er-ct-inner {
+    box-shadow: inset 0 0 50px rgba(252, 238, 10, 0.07);
+}
+
+/* Botón principal */
+.er-ct-btn {
+    background: #fcee0a;
+    color: #000;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.er-ct-btn:hover {
+    background: #00f0ff;
+    box-shadow: 0 0 26px rgba(0, 240, 255, 0.5);
+}
+
+/* Botón secundario */
+.er-ct-outline {
+    color: #00f0ff;
+    box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.45);
+    transition: background 0.15s, box-shadow 0.15s, color 0.15s;
+}
+
+.er-ct-outline:hover {
+    background: rgba(0, 240, 255, 0.1);
+    box-shadow: inset 0 0 0 1px #00f0ff;
+}
+
+/* Botones de eliminar */
+.er-ct-remove {
+    color: #6b7280;
+    transition: color 0.15s;
+}
+
+.er-ct-remove:hover {
+    color: #ff2a6d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-ct-frame {
+        transition: none;
+    }
+
+    .er-ct-inner {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   PAGES/CHECKOUTPAGE.TSX (er-co-*)
+   ========================================================= */
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-co-frame {
+    padding: 1px;
+    height: 100%;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #00f0ff) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #00f0ff) 100%
+    );
+    transition: background 0.2s, filter 0.2s;
+}
+
+.er-co-frame.is-yellow { --accent: #fcee0a; }
+
+.er-co-frame.is-cyan { --accent: #00f0ff; }
+
+.er-co-frame.is-pink { --accent: #ff2a6d; }
+
+.er-co-frame.is-orange { --accent: #ff9a1f; }
+
+.er-co-inner {
+    position: relative;
+    height: 100%;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+    transition: box-shadow 0.2s;
+}
+
+/* Opciones seleccionables (dirección y envío) */
+.er-co-option:hover .er-co-frame {
+    background: linear-gradient(
+        135deg,
+        rgba(252, 238, 10, 0.7),
+        rgba(252, 238, 10, 0.7)
+    );
+}
+
+.er-co-radio:checked + .er-co-frame {
+    background: #fcee0a;
+}
+
+.er-co-radio:checked + .er-co-frame .er-co-inner {
+    box-shadow: inset 0 0 50px rgba(252, 238, 10, 0.1);
+}
+
+.er-co-radio:focus-visible + .er-co-frame {
+    filter: drop-shadow(0 0 8px #00f0ff);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-co-frame {
+        transition: none;
+    }
+
+    .er-co-inner {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   PAGES/FORGOTPASSWORDPAGE.TSX (er-fp-*)
+   ========================================================= */
+
+.er-fp-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 22px) 0,
+        100% 22px,
+        100% 100%,
+        22px 100%,
+        0 calc(100% - 22px)
+    );
+}
+
+/* =========================================================
+   PAGES/GAMEDETAILPAGE.TSX (er-gd-*)
+   ========================================================= */
+
+.er-gd-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 16px) 0,
+        100% 16px,
+        100% 100%,
+        16px 100%,
+        0 calc(100% - 16px)
+    );
+}
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-gd-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--frame-a, #fcee0a) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--frame-b, #00f0ff) 100%
+    );
+    transition: background 0.2s;
+}
+
+.er-gd-frame.is-yellow {
+    --frame-a: #fcee0a;
+    --frame-b: #fcee0a;
+}
+
+.er-gd-frame.is-cyan {
+    --frame-a: #00f0ff;
+    --frame-b: #00f0ff;
+}
+
+/* Tarjetas de producto y single */
+.er-gd-card {
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s;
+}
+
+.er-gd-card .er-gd-frame {
+    flex: 1;
+}
+
+.er-gd-card:hover {
+    transform: translateY(-4px);
+}
+
+.er-gd-card:hover .er-gd-frame {
+    background: #fcee0a;
+}
+
+.er-gd-card-inner {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+}
+
+.er-gd-card:hover .er-gd-card-inner {
+    box-shadow: inset 0 0 60px rgba(252, 238, 10, 0.1);
+}
+
+.er-gd-card:hover .nr-img {
+    transform: scale(1.05);
+}
+
+.er-gd-card:hover .nr-bar {
+    width: 100%;
+}
+
+/* Enlaces "ver todos" */
+.er-gd-all {
+    transition: color 0.15s;
+}
+
+.er-gd-all:hover {
+    color: #fcee0a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-gd-card {
+        transition: none;
+    }
+
+    .er-gd-frame {
+        transition: none;
+    }
+
+    .er-gd-card-inner {
+        transition: none;
+    }
+
+    .er-gd-card:hover {
+        transform: none;
+    }
+
+    .er-gd-card:hover .nr-img {
+        transform: none;
+    }
+}
+
+/* =========================================================
+   PAGES/GAMESPAGE.TSX (er-games-*)
+   ========================================================= */
+
+.er-games-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 24px) 0,
+        100% 24px,
+        100% 100%,
+        24px 100%,
+        0 calc(100% - 24px)
+    );
+}
+
+/* Cada tarjeta define su color de acento */
+.er-games-card.is-yellow { --accent: #fcee0a; }
+
+.er-games-card.is-cyan { --accent: #00f0ff; }
+
+.er-games-card.is-pink { --accent: #ff2a6d; }
+
+/* Marco de neón: el borde es un degradado con 1px de padding */
+.er-games-card {
+    display: block;
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent) 100%
+    );
+    transition: background 0.2s;
+}
+
+.er-games-card:hover {
+    background: var(--accent);
+}
+
+.er-games-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.er-games-inner {
+    position: relative;
+    min-height: 320px;
+    overflow: hidden;
+    background: #0d0d16;
+}
+
+.er-games-card:hover .nr-img {
+    transform: scale(1.05);
+}
+
+/* Tinte del color de la tarjeta, aparece al pasar el mouse */
+.er-games-tint {
+    background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--accent) 22%, transparent),
+        transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.er-games-card:hover .er-games-tint {
+    opacity: 1;
+}
+
+.er-games-code {
+    color: var(--accent);
+    opacity: 0.8;
+}
+
+.er-games-eyebrow {
+    color: var(--accent);
+}
+
+.er-games-cta {
+    color: var(--accent);
+}
+
+/* Barra inferior que crece al pasar el mouse */
+.er-games-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    transition: width 0.5s;
+}
+
+.er-games-card:hover .er-games-bar {
+    width: 100%;
+}
+
+@media (min-width: 1024px) {
+    .er-games-inner {
+        min-height: 400px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-games-card {
+        transition: none;
+    }
+
+    .er-games-tint {
+        transition: none;
+    }
+
+    .er-games-bar {
+        transition: none;
+    }
+
+    .er-games-card:hover .nr-img {
+        transform: none;
+    }
+}
+
+/* =========================================================
+   PAGES/LOGINPAGE.TSX (er-lg-*)
+   ========================================================= */
+
+.er-lg-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 22px) 0,
+        100% 22px,
+        100% 100%,
+        22px 100%,
+        0 calc(100% - 22px)
+    );
+}
+
+/* =========================================================
+   PAGES/ORDERDETAILPAGE.TSX (er-ox-*)
+   ========================================================= */
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-ox-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #fcee0a) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #fcee0a) 100%
+    );
+}
+
+.er-ox-frame.is-yellow { --accent: #fcee0a; }
+
+.er-ox-frame.is-cyan { --accent: #00f0ff; }
+
+.er-ox-frame.is-pink { --accent: #ff2a6d; }
+
+.er-ox-frame.is-orange { --accent: #ff9a1f; }
+
+/* =========================================================
+   PAGES/ORDERSPAGE.TSX (er-od-*)
+   ========================================================= */
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-od-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #fcee0a) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #fcee0a) 100%
+    );
+    transition: background 0.2s;
+}
+
+.er-od-frame.is-yellow { --accent: #fcee0a; }
+
+.er-od-frame.is-cyan { --accent: #00f0ff; }
+
+.er-od-frame.is-pink { --accent: #ff2a6d; }
+
+.er-od-inner {
+    position: relative;
+    height: 100%;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.015) 0px,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        #0d0d16;
+    transition: box-shadow 0.2s;
+}
+
+/* Tarjeta de pedido: se enciende al pasar el mouse */
+.er-od-card:hover {
+    background: #fcee0a;
+}
+
+.er-od-card:hover .er-od-inner {
+    box-shadow: inset 0 0 50px rgba(252, 238, 10, 0.08);
+}
+
+.er-od-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 0;
+    background: #fcee0a;
+    box-shadow: 0 0 10px #fcee0a;
+    transition: width 0.3s;
+}
+
+.er-od-card:hover .er-od-bar {
+    width: 100%;
+}
+
+/* Botón de detalle */
+.er-od-detail {
+    color: #00f0ff;
+    box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.45);
+    transition: background 0.15s, box-shadow 0.15s, color 0.15s;
+}
+
+.er-od-detail:hover {
+    background: #fcee0a;
+    color: #000;
+    box-shadow: 0 0 22px rgba(252, 238, 10, 0.35);
+}
+
+/* Botón principal */
+.er-od-btn {
+    background: #fcee0a;
+    color: #000;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.er-od-btn:hover {
+    background: #00f0ff;
+    box-shadow: 0 0 26px rgba(0, 240, 255, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-od-frame {
+        transition: none;
+    }
+
+    .er-od-inner {
+        transition: none;
+    }
+
+    .er-od-bar {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   PAGES/PAYMENT/PAYMENTSTYLES.TS (er-pay-*)
+   ========================================================= */
+
+/* Título con glitch */
+.er-pay-glitch {
+    position: relative;
+    display: inline-block;
+    color: var(--accent, #fcee0a);
+    text-shadow: 2px 0 #ff2a6d, -2px 0 #00f0ff;
+    animation: er-pay-skew 4s infinite steps(1);
+}
+
+.er-pay-glitch::before {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.er-pay-glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.er-pay-glitch::before {
+    color: #00f0ff;
+    transform: translate(-2px, 0);
+    clip-path: inset(0 0 100% 0);
+    animation: er-pay-a 3s infinite steps(1);
+}
+
+.er-pay-glitch::after {
+    color: #ff2a6d;
+    transform: translate(2px, 0);
+    clip-path: inset(100% 0 0 0);
+    animation: er-pay-b 3.4s infinite steps(1);
+}
+
+@keyframes er-pay-a {
+    0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
+    93% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); }
+    95% { clip-path: inset(50% 0 20% 0); transform: translate(3px, 0); }
+    97% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 0); }
+}
+
+@keyframes er-pay-b {
+    0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
+    91% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
+    94% { clip-path: inset(20% 0 55% 0); transform: translate(-3px, 0); }
+    96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
+}
+
+@keyframes er-pay-skew {
+    0%, 94%, 100% { transform: none; }
+    95% { transform: skewX(-6deg); }
+    96% { transform: skewX(4deg); }
+}
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-pay-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #00f0ff) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #00f0ff) 100%
+    );
+}
+
+.er-pay-frame.is-yellow { --accent: #fcee0a; }
+
+.er-pay-frame.is-cyan { --accent: #00f0ff; }
+
+.er-pay-frame.is-pink { --accent: #ff2a6d; }
+
+.er-pay-frame.is-orange { --accent: #ff9a1f; }
+
+/* Caja del icono y código superior, toman el color del marco */
+.er-pay-icon {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.er-pay-accent {
+    color: var(--accent);
+}
+
+/* Barra de carga */
+.er-pay-scan {
+    animation: er-pay-scan 1.4s infinite ease-in-out;
+}
+
+@keyframes er-pay-scan {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(250%); }
+}
+
+/* Botón principal */
+.er-pay-btn {
+    background: #fcee0a;
+    color: #000;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.er-pay-btn:hover {
+    background: #00f0ff;
+    box-shadow: 0 0 26px rgba(0, 240, 255, 0.5);
+}
+
+/* Botón secundario: contorno de 1px con esquina cortada */
+.er-pay-ghost {
+    padding: 1px;
+    background: rgba(255, 255, 255, 0.18);
+    transition: background 0.15s;
+}
+
+.er-pay-ghost > span {
+    background: #0d0d16;
+    color: #d1d5db;
+    transition: color 0.15s;
+}
+
+.er-pay-ghost:hover {
+    background: #fcee0a;
+}
+
+.er-pay-ghost:hover > span {
+    color: #fcee0a;
+}
+
+.er-pay-btn:focus-visible {
+    outline: 2px solid #00f0ff;
+    outline-offset: 3px;
+}
+
+.er-pay-ghost:focus-visible {
+    outline: 2px solid #00f0ff;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-pay-glitch {
+        animation: none;
+    }
+
+    .er-pay-glitch::before {
+        animation: none;
+    }
+
+    .er-pay-glitch::after {
+        animation: none;
+    }
+
+    .er-pay-scan {
+        animation: none;
+    }
+
+    .er-pay-btn {
+        transition: none;
+    }
+
+    .er-pay-ghost {
+        transition: none;
+    }
+
+    .er-pay-ghost > span {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   PAGES/PRODUCTDETAILPAGE.TSX (er-pd-*)
+   ========================================================= */
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-pd-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent) 100%
+    );
+}
+
+.er-pd-frame.is-yellow { --accent: #fcee0a; }
+
+.er-pd-frame.is-cyan { --accent: #00f0ff; }
+
+.er-pd-frame.is-pink { --accent: #ff2a6d; }
+
+/* Líneas de escaneo sobre la imagen principal */
+.er-pd-scan {
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.18) 0px,
+        rgba(0, 0, 0, 0.18) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+}
+
+/* =========================================================
+   PAGES/PRODUCTPAGE.TSX (er-pp-*)
+   ========================================================= */
+
+.er-pp-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 16px) 0,
+        100% 16px,
+        100% 100%,
+        16px 100%,
+        0 calc(100% - 16px)
+    );
+}
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-pp-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--frame-a, #fcee0a) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--frame-b, #00f0ff) 100%
+    );
+    transition: background 0.2s;
+}
+
+.er-pp-frame.is-cyan {
+    --frame-a: #00f0ff;
+    --frame-b: #00f0ff;
+}
+
+.er-pp-frame.is-yellow {
+    --frame-a: #fcee0a;
+    --frame-b: #fcee0a;
+}
+
+/* Inputs y selects */
+.er-pp-input {
+    background: #07070d;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    color: #fff;
+    outline: none;
+    color-scheme: dark;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.er-pp-input:focus {
+    border-color: #00f0ff;
+    box-shadow: 0 0 0 1px #00f0ff, 0 0 14px rgba(0, 240, 255, 0.25);
+}
+
+/* Tarjeta de producto */
+.er-pp-card {
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s;
+}
+
+.er-pp-card .er-pp-frame {
+    flex: 1;
+}
+
+.er-pp-card:hover {
+    transform: translateY(-4px);
+}
+
+.er-pp-card:hover .er-pp-frame {
+    background: #fcee0a;
+}
+
+.er-pp-card-inner {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+}
+
+.er-pp-card:hover .er-pp-card-inner {
+    box-shadow: inset 0 0 60px rgba(252, 238, 10, 0.1);
+}
+
+.er-pp-card:hover .nr-img {
+    transform: scale(1.05);
+}
+
+.er-pp-card:hover .nr-bar {
+    width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-pp-card {
+        transition: none;
+    }
+
+    .er-pp-frame {
+        transition: none;
+    }
+
+    .er-pp-card-inner {
+        transition: none;
+    }
+
+    .er-pp-card:hover {
+        transform: none;
+    }
+
+    .er-pp-card:hover .nr-img {
+        transform: none;
+    }
+}
+
+/* =========================================================
+   PAGES/PROFILEPAGE.TSX (er-pf-*)
+   ========================================================= */
+
+/* Marcos de neón */
+.er-pf-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #fcee0a) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #fcee0a) 100%
+    );
+}
+
+.er-pf-frame.is-yellow { --accent: #fcee0a; }
+
+.er-pf-frame.is-cyan { --accent: #00f0ff; }
+
+.er-pf-frame.is-pink { --accent: #ff2a6d; }
+
+/* Campos: el borde es un fondo con 1px de padding */
+.er-pf-field {
+    padding: 1px;
+    background: rgba(0, 240, 255, 0.3);
+    transition: background 0.15s, filter 0.15s;
+}
+
+.er-pf-field:focus-within {
+    background: #00f0ff;
+    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.45));
+}
+
+.er-pf-field.has-error {
+    background: rgba(255, 42, 109, 0.8);
+}
+
+.er-pf-field.has-error:focus-within {
+    background: #ff2a6d;
+    filter: drop-shadow(0 0 8px rgba(255, 42, 109, 0.5));
+}
+
+.er-pf-field.is-disabled {
+    background: rgba(255, 255, 255, 0.12);
+    filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-pf-field {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   PAGES/REGISTERPAGE.TSX (er-rg-*)
+   ========================================================= */
+
+.er-rg-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 22px) 0,
+        100% 22px,
+        100% 100%,
+        22px 100%,
+        0 calc(100% - 22px)
+    );
+}
+
+/* =========================================================
+   PAGES/RESETPASSWORDPAGE.TSX (er-rp-*)
+   ========================================================= */
+
+.er-rp-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 22px) 0,
+        100% 22px,
+        100% 100%,
+        22px 100%,
+        0 calc(100% - 22px)
+    );
+}
+
+/* Marcos de neón */
+.er-rp-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--frame-a, #fcee0a) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--frame-b, #00f0ff) 100%
+    );
+}
+
+.er-rp-frame.is-pink {
+    --frame-a: #ff2a6d;
+    --frame-b: #ff2a6d;
+}
+
+/* =========================================================
+   PAGES/SINGLEDETAILPAGE.TSX (er-sd-*)
+   ========================================================= */
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-sd-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent) 100%
+    );
+}
+
+.er-sd-frame.is-yellow { --accent: #fcee0a; }
+
+.er-sd-frame.is-cyan { --accent: #00f0ff; }
+
+.er-sd-frame.is-pink { --accent: #ff2a6d; }
+
+/* Líneas de escaneo sobre la imagen principal */
+.er-sd-scan {
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.18) 0px,
+        rgba(0, 0, 0, 0.18) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+}
+
+/* =========================================================
+   PAGES/SINGLESPAGE.TSX (er-sg-*)
+   ========================================================= */
+
+.er-sg-cut {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 14px) 0,
+        100% 14px,
+        100% 100%,
+        14px 100%,
+        0 calc(100% - 14px)
+    );
+}
+
+/* Marcos de neón: el borde es un degradado con 1px de padding */
+.er-sg-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--frame-a, #fcee0a) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--frame-b, #00f0ff) 100%
+    );
+    transition: background 0.2s;
+}
+
+.er-sg-frame.is-cyan {
+    --frame-a: #00f0ff;
+    --frame-b: #00f0ff;
+}
+
+.er-sg-frame.is-yellow {
+    --frame-a: #fcee0a;
+    --frame-b: #fcee0a;
+}
+
+/* Inputs y selects */
+.er-sg-input {
+    background: #07070d;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    color: #fff;
+    outline: none;
+    color-scheme: dark;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.er-sg-input:focus {
+    border-color: #00f0ff;
+    box-shadow: 0 0 0 1px #00f0ff, 0 0 14px rgba(0, 240, 255, 0.25);
+}
+
+.er-sg-input::placeholder {
+    color: #4b5563;
+}
+
+/* Tarjeta de carta */
+.er-sg-card {
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s;
+}
+
+.er-sg-card:hover {
+    transform: translateY(-4px);
+}
+
+.er-sg-card:hover .er-sg-frame {
+    background: #fcee0a;
+}
+
+.er-sg-card .er-sg-frame {
+    flex: 1;
+}
+
+.er-sg-card-inner {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+}
+
+.er-sg-card:hover .er-sg-card-inner {
+    box-shadow: inset 0 0 50px rgba(252, 238, 10, 0.1);
+}
+
+.er-sg-card:hover .nr-img {
+    transform: scale(1.05);
+}
+
+.er-sg-card:hover .nr-bar {
+    width: 100%;
+}
+
+/* Botón de carrito */
+.er-sg-cart {
+    background: #fcee0a;
+    color: #000;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.er-sg-cart:hover:not(:disabled) {
+    background: #00f0ff;
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
+}
+
+.er-sg-cart:disabled {
+    background: #2a2a35;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-sg-card {
+        transition: none;
+    }
+
+    .er-sg-frame {
+        transition: none;
+    }
+
+    .er-sg-card-inner {
+        transition: none;
+    }
+
+    .er-sg-card:hover {
+        transform: none;
+    }
+
+    .er-sg-card:hover .nr-img {
+        transform: none;
+    }
+}
+
+/* =========================================================
+   PÁGINAS DE AYUDA (er-help-*)
+   Preguntas frecuentes, Envíos y Contacto
+   ========================================================= */
+
+/* Marco de neón con color por variante */
+.er-help-frame {
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #00f0ff) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #00f0ff) 100%
+    );
+}
+
+.er-help-frame.is-yellow { --accent: #fcee0a; }
+.er-help-frame.is-cyan   { --accent: #00f0ff; }
+.er-help-frame.is-pink   { --accent: #ff2a6d; }
+
+/* Pestañas (ayuda y búsqueda) */
+.nr-tab {
+    color: #9ca3af;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    transition: color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.nr-tab:hover {
+    color: #00f0ff;
+    box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.6);
+}
+
+.nr-tab.is-active {
+    background: #fcee0a;
+    color: #000;
+    box-shadow: 0 0 18px rgba(252, 238, 10, 0.25);
+}
+
+.nr-tab:focus-visible {
+    outline: 2px solid #00f0ff;
+    outline-offset: 2px;
+}
+
+/* Acordeón de preguntas (details/summary) */
+.er-help-q {
+    background: #0d0d16;
+    box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.2);
+    transition: box-shadow 0.15s;
+}
+
+.er-help-q:hover {
+    box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.5);
+}
+
+.er-help-q[open] {
+    box-shadow:
+        inset 0 0 0 1px rgba(252, 238, 10, 0.6),
+        inset 0 0 40px rgba(252, 238, 10, 0.05);
+}
+
+.er-help-q summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.er-help-q summary::-webkit-details-marker {
+    display: none;
+}
+
+.er-help-q summary:focus-visible {
+    outline: 2px solid #00f0ff;
+    outline-offset: -2px;
+}
+
+.er-help-sign {
+    color: #00f0ff;
+    transition: transform 0.2s, color 0.2s;
+}
+
+.er-help-q[open] .er-help-sign {
+    color: #fcee0a;
+    transform: rotate(45deg);
+}
+
+/* Enlaces de texto dentro de las respuestas */
+.er-help-link {
+    color: #fcee0a;
+    text-decoration: underline;
+    text-decoration-color: rgba(252, 238, 10, 0.4);
+    text-underline-offset: 3px;
+    transition: color 0.15s;
+}
+
+.er-help-link:hover {
+    color: #00f0ff;
+}
+
+/* Línea que une los pasos del envío */
+.er-help-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 23px;
+    top: 52px;
+    bottom: -12px;
+    width: 1px;
+    background: linear-gradient(to bottom, rgba(0, 240, 255, 0.5), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nr-tab,
+    .er-help-q,
+    .er-help-sign,
+    .er-help-link {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   PAGES/SEARCHPAGE.TSX (er-search-*)
+   ========================================================= */
+
+/* Marco de la tarjeta: cian si es single, amarillo si es sellado */
+.er-search-frame {
+    height: 100%;
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        var(--accent, #00f0ff) 0%,
+        rgba(255, 255, 255, 0.08) 35%,
+        rgba(255, 255, 255, 0.08) 65%,
+        var(--accent, #00f0ff) 100%
+    );
+    transition: background 0.2s;
+}
+
+.er-search-frame.is-cyan   { --accent: #00f0ff; }
+.er-search-frame.is-yellow { --accent: #fcee0a; }
+.er-search-frame.is-pink   { --accent: #ff2a6d; }
+
+.nr-card:hover .er-search-frame {
+    background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-search-frame {
+        transition: none;
+    }
+}

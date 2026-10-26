@@ -27,6 +27,11 @@ import { ProductDetailPage } from "../pages/ProductDetailPage";
 import { SingleDetailPage } from "../pages/SingleDetailPage";
 import { GameDetailPage } from "../pages/GameDetailPage";
 import { CartPage } from "../pages/CartPage";
+import { FaqPage } from "../pages/FaqPage";
+import { ShippingPage } from "../pages/ShippingPage";
+import { ContactPage } from "../pages/ContactPage";
+import { SearchPage } from "../pages/SearchPage";
+import { FavoritesPage } from "../pages/FavoritesPage";
 import { ResetPasswordPage } from "../pages/ResetPasswordPage";
 import { ForgotPasswordPage } from "../pages/ForgotPasswordPage";
 import { AccountPage } from "../pages/AccountPage";
@@ -141,6 +146,32 @@ export const router = createBrowserRouter([
             },
 
             // =====================================================
+            // BÚSQUEDA
+            // =====================================================
+
+            {
+                path: "buscar",
+                element: <SearchPage />,
+            },
+
+            // =====================================================
+            // AYUDA
+            // =====================================================
+
+            {
+                path: "preguntas-frecuentes",
+                element: <FaqPage />,
+            },
+            {
+                path: "envios",
+                element: <ShippingPage />,
+            },
+            {
+                path: "contacto",
+                element: <ContactPage />,
+            },
+
+            // =====================================================
             // CARRITO
             // =====================================================
 
@@ -200,6 +231,10 @@ export const router = createBrowserRouter([
                     {
                         path: "mi-cuenta/pedidos/:orderId",
                         element: <OrderDetailPage />,
+                    },
+                    {
+                        path: "mi-cuenta/favoritos",
+                        element: <FavoritesPage />,
                     },
 
                     // =====================================================

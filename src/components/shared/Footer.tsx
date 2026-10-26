@@ -25,107 +25,9 @@ const footerSections = [
     },
 ];
 
-// ==========================================
-// BORDE DE PUNTAS
-// Un mosaico SVG de 800px que se repite en horizontal, así las
-// puntas se ven igual en cualquier ancho de pantalla.
-// Colores: negro del footer #07070d · amarillo #fcee0a
-// ==========================================
-
-const spikeTile = encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='40' viewBox='0 0 800 40'>` +
-        `<path fill='#07070d' d='M0 40V30H70L82 14H96L108 30H260L268 22H274L280 30H430L444 6H458L470 30H520L526 24H532L538 30H620L632 12H640L650 30H760L768 20H776L784 30H800V40Z'/>` +
-        `<path fill='#fcee0a' d='M186 30h10l-5 7zM576 30h10l-5 7zM702 30h6l-3 5z'/>` +
-        `</svg>`
-);
-
-const footerStyles = `
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
-
-.er-footer {
-    font-family: 'Rajdhani', sans-serif;
-}
-
-.er-footer-mono {
-    font-family: 'Share Tech Mono', ui-monospace, monospace;
-}
-
-/* Franja de puntas entre la banda amarilla y el cuerpo negro */
-.er-footer-spikes {
-    position: relative;
-    height: 40px;
-    background-color: #fcee0a;
-}
-
-.er-footer-spikes::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: url("data:image/svg+xml,${spikeTile}");
-    background-repeat: repeat-x;
-    background-position: center bottom;
-    background-size: 800px 40px;
-}
-
-/* Rayas diagonales negras sobre el amarillo */
-.er-footer-stripes {
-    background: repeating-linear-gradient(
-        -45deg,
-        #07070d 0px,
-        #07070d 6px,
-        transparent 6px,
-        transparent 14px
-    );
-}
-
-.er-footer-hazard {
-    background: repeating-linear-gradient(
-        -45deg,
-        #fcee0a 0px,
-        #fcee0a 8px,
-        #07070d 8px,
-        #07070d 16px
-    );
-}
-
-.er-footer-link {
-    transition: color 0.15s, transform 0.15s, text-shadow 0.15s;
-}
-
-.er-footer-link:hover {
-    color: #fcee0a;
-    transform: translateX(4px);
-    text-shadow: 0 0 12px rgba(252, 238, 10, 0.45);
-}
-
-.er-footer-social {
-    transition: color 0.15s, transform 0.15s, filter 0.15s;
-}
-
-.er-footer-social:hover {
-    color: #fcee0a;
-    transform: translateY(-2px);
-    filter: drop-shadow(0 0 8px rgba(252, 238, 10, 0.6));
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .er-footer-link,
-    .er-footer-social {
-        transition: none;
-    }
-
-    .er-footer-link:hover,
-    .er-footer-social:hover {
-        transform: none;
-    }
-}
-`;
-
 export const Footer = () => {
     return (
-        <footer className="er-footer text-gray-300">
-            <style>{footerStyles}</style>
-
+        <footer className="nr-root text-gray-300">
             {/* ================================= */}
             {/* BANDA AMARILLA */}
             {/* ================================= */}
@@ -162,7 +64,7 @@ export const Footer = () => {
                                 Conéctate con NetRunner
                             </h2>
 
-                            <p className="er-footer-mono text-center text-sm text-gray-500 md:text-left">
+                            <p className="nr-mono text-center text-sm text-gray-500 md:text-left">
                                 &gt; Síguenos y mantente al día con el mundo TCG
                                 <span className="text-[#fcee0a]">_</span>
                             </p>
@@ -191,7 +93,7 @@ export const Footer = () => {
                         <div className="flex flex-col items-center gap-4 sm:items-start">
                             <Logo staticLogo />
 
-                            <p className="er-footer-mono max-w-xs text-center text-sm leading-6 text-gray-500 sm:text-left">
+                            <p className="nr-mono max-w-xs text-center text-sm leading-6 text-gray-500 sm:text-left">
                                 Tu próximo sobre, tu próxima carta favorita.
                                 Encuentra tu lugar en el universo TCG.
                             </p>
@@ -200,7 +102,7 @@ export const Footer = () => {
                         {/* Secciones de enlaces */}
                         {footerSections.map((section) => (
                             <div key={section.id}>
-                                <h3 className="er-footer-mono mb-5 text-xs uppercase tracking-[0.3em] text-[#fcee0a]">
+                                <h3 className="nr-mono mb-5 text-xs uppercase tracking-[0.3em] text-[#fcee0a]">
                                     // {section.title}
                                 </h3>
 
@@ -222,14 +124,14 @@ export const Footer = () => {
 
                     {/* Copyright */}
                     <div className="flex flex-col items-center justify-between gap-3 py-6 text-center sm:flex-row sm:text-left">
-                        <p className="er-footer-mono text-xs text-gray-500">
+                        <p className="nr-mono text-xs text-gray-500">
                             © {new Date().getFullYear()} NetRunner. Todos los
                             derechos reservados.
                         </p>
 
                         <div
                             aria-hidden="true"
-                            className="er-footer-hazard h-2 w-24"
+                            className="nr-hazard h-2 w-24"
                         />
                     </div>
                 </div>

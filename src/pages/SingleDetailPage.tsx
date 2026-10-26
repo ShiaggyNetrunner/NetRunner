@@ -14,198 +14,7 @@ import {
 import { useSingle } from "../hooks/products/useSingle";
 import { useCartStore } from "../store/cart.store";
 
-// ==========================================
-// ESTILOS CYBERPUNK: DETALLE DE SINGLE
-// Autocontenido (clases er-sd-*).
-// Paleta: amarillo #fcee0a · cian #00f0ff · magenta #ff2a6d · fondo #07070d
-// ==========================================
-
-const detailStyles = `
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
-
-.er-sd {
-    font-family: 'Rajdhani', sans-serif;
-}
-
-.er-sd-mono {
-    font-family: 'Share Tech Mono', ui-monospace, monospace;
-}
-
-.er-sd-cut {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 18px) 0,
-        100% 18px,
-        100% 100%,
-        18px 100%,
-        0 calc(100% - 18px)
-    );
-}
-
-.er-sd-cut-sm {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 8px) 0,
-        100% 8px,
-        100% 100%,
-        8px 100%,
-        0 calc(100% - 8px)
-    );
-}
-
-.er-sd-hazard {
-    background: repeating-linear-gradient(
-        -45deg,
-        #fcee0a 0px,
-        #fcee0a 8px,
-        #07070d 8px,
-        #07070d 16px
-    );
-}
-
-/* Marcos de neón: el borde es un degradado con 1px de padding */
-.er-sd-frame {
-    padding: 1px;
-    background: linear-gradient(
-        135deg,
-        var(--accent) 0%,
-        rgba(255, 255, 255, 0.08) 35%,
-        rgba(255, 255, 255, 0.08) 65%,
-        var(--accent) 100%
-    );
-}
-
-.er-sd-frame.is-yellow { --accent: #fcee0a; }
-.er-sd-frame.is-cyan   { --accent: #00f0ff; }
-.er-sd-frame.is-pink   { --accent: #ff2a6d; }
-
-.er-sd-inner {
-    background:
-        repeating-linear-gradient(
-            0deg,
-            rgba(255, 255, 255, 0.015) 0px,
-            rgba(255, 255, 255, 0.015) 1px,
-            transparent 1px,
-            transparent 3px
-        ),
-        #0d0d16;
-}
-
-/* Título con glitch */
-.er-sd-glitch {
-    position: relative;
-    display: inline-block;
-    text-shadow: 2px 0 #ff2a6d, -2px 0 #00f0ff;
-    animation: er-sd-skew 4s infinite steps(1);
-}
-
-.er-sd-glitch::before,
-.er-sd-glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-}
-
-.er-sd-glitch::before {
-    color: #00f0ff;
-    transform: translate(-2px, 0);
-    clip-path: inset(0 0 60% 0);
-    animation: er-sd-a 3s infinite steps(1);
-}
-
-.er-sd-glitch::after {
-    color: #ff2a6d;
-    transform: translate(2px, 0);
-    clip-path: inset(60% 0 0 0);
-    animation: er-sd-b 3.4s infinite steps(1);
-}
-
-@keyframes er-sd-a {
-    0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
-    93% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); }
-    95% { clip-path: inset(50% 0 20% 0); transform: translate(3px, 0); }
-    97% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 0); }
-}
-
-@keyframes er-sd-b {
-    0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
-    91% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
-    94% { clip-path: inset(20% 0 55% 0); transform: translate(-3px, 0); }
-    96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
-}
-
-@keyframes er-sd-skew {
-    0%, 94%, 100% { transform: none; }
-    95% { transform: skewX(-6deg); }
-    96% { transform: skewX(4deg); }
-}
-
-.er-sd-blink {
-    animation: er-sd-blink 1s infinite steps(1);
-}
-
-@keyframes er-sd-blink {
-    50% { opacity: 0; }
-}
-
-/* Líneas de escaneo sobre la imagen principal */
-.er-sd-scan {
-    background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.18) 0px,
-        rgba(0, 0, 0, 0.18) 1px,
-        transparent 1px,
-        transparent 3px
-    );
-}
-
-/* Miniaturas */
-.er-sd-thumb {
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
-    transition: box-shadow 0.15s;
-}
-
-.er-sd-thumb:hover {
-    box-shadow: inset 0 0 0 1px rgba(252, 238, 10, 0.6);
-}
-
-.er-sd-thumb.is-active {
-    box-shadow: inset 0 0 0 2px #fcee0a, 0 0 14px rgba(252, 238, 10, 0.35);
-}
-
-/* Botones de cantidad */
-.er-sd-qty {
-    box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.4);
-}
-
-/* Botón principal */
-.er-sd-btn {
-    background: #fcee0a;
-    color: #000;
-    transition: background 0.15s, box-shadow 0.15s;
-}
-
-.er-sd-btn:hover:not(:disabled) {
-    background: #00f0ff;
-    box-shadow: 0 0 26px rgba(0, 240, 255, 0.5);
-}
-
-.er-sd-btn:disabled {
-    background: #2a2a35;
-    color: #6b7280;
-    cursor: not-allowed;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .er-sd-glitch,
-    .er-sd-glitch::before,
-    .er-sd-glitch::after,
-    .er-sd-blink {
-        animation: none;
-    }
-}
-`;
+import { FavoriteButton } from "../components/products/FavoriteButton";
 
 export const SingleDetailPage = () => {
     const { singleId } = useParams<{
@@ -234,7 +43,7 @@ export const SingleDetailPage = () => {
     }, [singleId]);
 
     const backLink =
-        "er-sd-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
+        "nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
 
     // =====================================================
     // CARGANDO
@@ -242,13 +51,11 @@ export const SingleDetailPage = () => {
 
     if (isLoading) {
         return (
-            <section className="er-sd min-h-screen bg-[#07070d] py-16 text-white">
-                <style>{detailStyles}</style>
-
+            <section className="nr-root min-h-screen bg-[#07070d] py-16 text-white">
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-                    <p className="er-sd-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                    <p className="nr-mono text-sm uppercase tracking-widest text-[#00f0ff]">
                         &gt; Cargando carta
-                        <span className="er-sd-blink">_</span>
+                        <span className="nr-blink">_</span>
                     </p>
                 </div>
             </section>
@@ -261,13 +68,11 @@ export const SingleDetailPage = () => {
 
     if (error || !single) {
         return (
-            <section className="er-sd min-h-screen bg-[#07070d] py-16 text-white">
-                <style>{detailStyles}</style>
-
+            <section className="nr-root min-h-screen bg-[#07070d] py-16 text-white">
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-                    <div className="er-sd-frame is-pink er-sd-cut max-w-xl">
-                        <div className="er-sd-inner er-sd-cut p-6">
-                            <p className="er-sd-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                    <div className="er-sd-frame is-pink nr-cut max-w-xl">
+                        <div className="nr-inner nr-cut p-6">
+                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
                                 // Error de sistema
                             </p>
 
@@ -277,7 +82,7 @@ export const SingleDetailPage = () => {
 
                             <Link
                                 to="/singles"
-                                className="er-sd-mono mt-6 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#fcee0a] transition-colors hover:text-white"
+                                className="nr-mono mt-6 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#fcee0a] transition-colors hover:text-white"
                             >
                                 <ArrowLeft size={17} />
 
@@ -374,9 +179,7 @@ export const SingleDetailPage = () => {
     // =====================================================
 
     return (
-        <section className="er-sd min-h-screen bg-[#07070d] py-10 text-white sm:py-14">
-            <style>{detailStyles}</style>
-
+        <section className="nr-root min-h-screen bg-[#07070d] py-10 text-white sm:py-14">
             <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
                 {/* ================================= */}
                 {/* VOLVER */}
@@ -395,8 +198,8 @@ export const SingleDetailPage = () => {
 
                     <div>
                         {/* Imagen principal */}
-                        <div className="er-sd-frame is-cyan er-sd-cut">
-                            <div className="er-sd-inner er-sd-cut relative flex min-h-[520px] items-center justify-center overflow-hidden p-6 sm:min-h-[620px] sm:p-10">
+                        <div className="er-sd-frame is-cyan nr-cut">
+                            <div className="nr-inner nr-cut relative flex min-h-[520px] items-center justify-center overflow-hidden p-6 sm:min-h-[620px] sm:p-10">
                                 {currentImage ? (
                                     <img
                                         src={currentImage}
@@ -404,7 +207,7 @@ export const SingleDetailPage = () => {
                                         className="relative max-h-[600px] w-full object-contain"
                                     />
                                 ) : (
-                                    <p className="er-sd-mono text-sm text-gray-600">
+                                    <p className="nr-mono text-sm text-gray-600">
                                         Sin imagen
                                     </p>
                                 )}
@@ -445,7 +248,7 @@ export const SingleDetailPage = () => {
                                                 index + 1
                                             } de ${name}`}
                                             aria-pressed={active}
-                                            className={`er-sd-thumb er-sd-cut-sm flex aspect-[3/4] items-center justify-center overflow-hidden bg-[#0d0d16] p-2 ${
+                                            className={`nr-thumb nr-cut-sm flex aspect-[3/4] items-center justify-center overflow-hidden bg-[#0d0d16] p-2 ${
                                                 active ? "is-active" : ""
                                             }`}
                                         >
@@ -471,10 +274,10 @@ export const SingleDetailPage = () => {
                             <div className="mb-3 flex items-center gap-3">
                                 <div
                                     aria-hidden="true"
-                                    className="er-sd-hazard h-3 w-12"
+                                    className="nr-hazard h-3 w-12"
                                 />
 
-                                <p className="er-sd-mono text-[11px] uppercase tracking-[0.35em] text-[#00f0ff]">
+                                <p className="nr-mono text-[11px] uppercase tracking-[0.35em] text-[#00f0ff]">
                                     {game.name}
                                 </p>
                             </div>
@@ -484,7 +287,7 @@ export const SingleDetailPage = () => {
                         <div className="flex flex-wrap items-start justify-between gap-4">
                             <h1 className="text-4xl font-bold uppercase leading-[0.95] tracking-wider sm:text-5xl lg:text-6xl">
                                 <span
-                                    className="er-sd-glitch"
+                                    className="nr-glitch"
                                     data-text={name}
                                 >
                                     {name}
@@ -492,7 +295,7 @@ export const SingleDetailPage = () => {
                             </h1>
 
                             {card?.number && (
-                                <span className="er-sd-mono mt-2 shrink-0 text-sm text-gray-500">
+                                <span className="nr-mono mt-2 shrink-0 text-sm text-gray-500">
                                     ({card.number})
                                 </span>
                             )}
@@ -506,14 +309,14 @@ export const SingleDetailPage = () => {
                         )}
 
                         {/* SKU */}
-                        <p className="er-sd-mono mt-3 text-xs uppercase tracking-widest text-gray-600">
+                        <p className="nr-mono mt-3 text-xs uppercase tracking-widest text-gray-600">
                             SKU: {single.sku}
                         </p>
 
                         {/* Precio */}
-                        <div className="er-sd-frame is-yellow er-sd-cut mt-8 w-fit">
-                            <div className="er-sd-inner er-sd-cut px-6 py-4">
-                                <p className="er-sd-mono text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                        <div className="er-sd-frame is-yellow nr-cut mt-8 w-fit">
+                            <div className="nr-inner nr-cut px-6 py-4">
+                                <p className="nr-mono text-[10px] uppercase tracking-[0.25em] text-gray-500">
                                     Precio
                                 </p>
 
@@ -533,7 +336,7 @@ export const SingleDetailPage = () => {
 
                         {description && (
                             <div className="mt-8">
-                                <h2 className="er-sd-mono mb-3 text-[11px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                <h2 className="nr-mono mb-3 text-[11px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                     // Descripción
                                 </h2>
 
@@ -549,11 +352,11 @@ export const SingleDetailPage = () => {
 
                         {single.language && (
                             <div className="mt-8">
-                                <p className="er-sd-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                                <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
                                     Idioma
                                 </p>
 
-                                <span className="er-sd-cut-sm er-sd-mono inline-flex bg-[#00f0ff]/10 px-3 py-2 text-xs uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.45)]">
+                                <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-3 py-2 text-xs uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.45)]">
                                     {single.language}
                                 </span>
                             </div>
@@ -564,7 +367,7 @@ export const SingleDetailPage = () => {
                         {/* ================================= */}
 
                         <div className="mt-8">
-                            <p className="er-sd-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                            <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
                                 Disponibilidad
                             </p>
 
@@ -578,7 +381,7 @@ export const SingleDetailPage = () => {
                                 />
 
                                 <p
-                                    className={`er-sd-mono text-sm uppercase tracking-widest ${
+                                    className={`nr-mono text-sm uppercase tracking-widest ${
                                         isAvailable
                                             ? "text-[#39ff88]"
                                             : "text-[#ff2a6d]"
@@ -595,11 +398,11 @@ export const SingleDetailPage = () => {
 
                         {isAvailable && (
                             <div className="mt-8">
-                                <p className="er-sd-mono mb-3 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                                <p className="nr-mono mb-3 text-[10px] uppercase tracking-[0.25em] text-gray-500">
                                     Cantidad
                                 </p>
 
-                                <div className="er-sd-qty er-sd-cut-sm flex w-fit items-center bg-[#07070d]">
+                                <div className="nr-qty nr-cut-sm flex w-fit items-center bg-[#07070d]">
                                     {/* Restar */}
                                     <button
                                         type="button"
@@ -612,7 +415,7 @@ export const SingleDetailPage = () => {
                                     </button>
 
                                     {/* Cantidad */}
-                                    <span className="er-sd-mono flex h-11 min-w-12 items-center justify-center border-x border-white/10 text-base">
+                                    <span className="nr-mono flex h-11 min-w-12 items-center justify-center border-x border-white/10 text-base">
                                         {quantity}
                                     </span>
 
@@ -631,21 +434,29 @@ export const SingleDetailPage = () => {
                         )}
 
                         {/* ================================= */}
-                        {/* AGREGAR AL CARRITO */}
+                        {/* AGREGAR AL CARRITO Y FAVORITOS */}
                         {/* ================================= */}
 
-                        <button
-                            type="button"
-                            onClick={handleAddToCart}
-                            disabled={!isAvailable}
-                            className="er-sd-btn er-sd-cut mt-8 flex w-full items-center justify-center gap-3 px-7 py-4 text-xl font-bold uppercase tracking-widest sm:w-fit"
-                        >
-                            <ShoppingCart size={20} />
+                        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                            <button
+                                type="button"
+                                onClick={handleAddToCart}
+                                disabled={!isAvailable}
+                                className="nr-btn nr-cut flex w-full items-center justify-center gap-3 px-7 py-4 text-xl font-bold uppercase tracking-widest sm:w-fit"
+                            >
+                                <ShoppingCart size={20} />
 
-                            {isAvailable
-                                ? "Agregar al carrito"
-                                : "Carta sin stock"}
-                        </button>
+                                {isAvailable
+                                    ? "Agregar al carrito"
+                                    : "Carta sin stock"}
+                            </button>
+
+                            <FavoriteButton
+                                productId={single.id}
+                                name={name}
+                                variant="full"
+                            />
+                        </div>
 
                         {/* ================================= */}
                         {/* INFORMACIÓN ADICIONAL */}
@@ -663,7 +474,7 @@ export const SingleDetailPage = () => {
                                         Producto verificado
                                     </p>
 
-                                    <p className="er-sd-mono mt-1 text-xs leading-5 text-gray-500">
+                                    <p className="nr-mono mt-1 text-xs leading-5 text-gray-500">
                                         Información detallada de la carta.
                                     </p>
                                 </div>
@@ -680,7 +491,7 @@ export const SingleDetailPage = () => {
                                         Envío protegido
                                     </p>
 
-                                    <p className="er-sd-mono mt-1 text-xs leading-5 text-gray-500">
+                                    <p className="nr-mono mt-1 text-xs leading-5 text-gray-500">
                                         Empaque pensado para proteger tus
                                         cartas TCG.
                                     </p>

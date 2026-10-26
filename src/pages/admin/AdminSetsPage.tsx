@@ -264,7 +264,7 @@ export const AdminSetsPage = () => {
     // =====================================================
 
     return (
-        <section className="er-root er-scan">
+        <section className="er-root">
 
             {/* ================================= */}
             {/* VOLVER */}

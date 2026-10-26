@@ -62,26 +62,39 @@ export const AdminGalleryEditor = ({
     };
 
     return (
-        <div className="mt-7 border-t border-white/10 pt-6">
+        <div className="mt-8 border-t border-dashed border-[#00f0ff]/20 pt-6">
 
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            {/* ================================= */}
+            {/* ENCABEZADO */}
+            {/* ================================= */}
+
+            <div className="flex items-start justify-between gap-4">
 
                 <div>
-                    <p className="text-xs font-black uppercase tracking-wider text-gray-300">
+                    <p className="text-xl font-bold uppercase tracking-wider text-white">
                         {title}
                     </p>
 
-                    <p className="mt-1 text-xs text-gray-600">
+                    <p className="er-mono mt-1 text-[11px] leading-5 text-gray-500">
                         La portada se usa como imagen principal. Las demás forman la galería del detalle.
                     </p>
                 </div>
 
+                <span className="er-mono shrink-0 text-[9px] text-gray-600">
+                    IMG.01
+                </span>
+
+            </div>
+
+            <div className="mt-4 flex justify-end">
+
                 <button
                     type="button"
                     onClick={addImage}
-                    className="inline-flex items-center justify-center gap-2 border border-yellow-400/30 px-4 py-2.5 text-[10px] font-black uppercase tracking-wider text-yellow-400 transition-colors hover:bg-yellow-400 hover:text-black"
+                    className="er-cut-sm er-mono inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.5)] transition-colors hover:bg-[#00f0ff]/10"
                 >
                     <Plus size={14} />
+
                     Agregar imagen
                 </button>
 
@@ -89,13 +102,17 @@ export const AdminGalleryEditor = ({
 
             <div className="mt-5 grid gap-5 lg:grid-cols-[260px_1fr]">
 
+                {/* ================================= */}
+                {/* PORTADA */}
+                {/* ================================= */}
+
                 <div>
-                    <p className="mb-2 text-[10px] font-black uppercase tracking-wider text-gray-600">
+                    <p className="er-mono mb-2 text-[10px] uppercase tracking-[0.2em] text-gray-500">
                         Portada
                     </p>
 
                     <div
-                        className={`flex ${coverClassName} items-center justify-center border border-white/10 bg-[#080B0D] p-4`}
+                        className={`er-cut-sm flex ${coverClassName} items-center justify-center bg-[#07070d] p-4 shadow-[inset_0_0_0_1px_rgba(252,238,10,0.35)]`}
                     >
                         {coverImageUrl ? (
                             <img
@@ -106,14 +123,18 @@ export const AdminGalleryEditor = ({
                         ) : (
                             <ImageIcon
                                 size={28}
-                                className="text-gray-800"
+                                className="text-gray-700"
                             />
                         )}
                     </div>
                 </div>
 
+                {/* ================================= */}
+                {/* GALERÍA */}
+                {/* ================================= */}
+
                 <div>
-                    <p className="mb-2 text-[10px] font-black uppercase tracking-wider text-gray-600">
+                    <p className="er-mono mb-2 text-[10px] uppercase tracking-[0.2em] text-gray-500">
                         Galería
                     </p>
 
@@ -126,9 +147,9 @@ export const AdminGalleryEditor = ({
                                 ) => (
                                     <div
                                         key={index}
-                                        className="border border-white/10 bg-[#080B0D] p-3"
+                                        className="er-cut-sm bg-[#07070d] p-3 shadow-[inset_0_0_0_1px_rgba(0,240,255,0.2)]"
                                     >
-                                        <div className="flex h-40 items-center justify-center border border-white/5 bg-[#0B0E10] p-3">
+                                        <div className="flex h-40 items-center justify-center bg-[#0b0b14] p-3">
                                             {image ? (
                                                 <img
                                                     src={image}
@@ -138,7 +159,7 @@ export const AdminGalleryEditor = ({
                                             ) : (
                                                 <ImageIcon
                                                     size={24}
-                                                    className="text-gray-800"
+                                                    className="text-gray-700"
                                                 />
                                             )}
                                         </div>
@@ -153,7 +174,7 @@ export const AdminGalleryEditor = ({
                                                 )
                                             }
                                             placeholder="https://..."
-                                            className="mt-3 w-full border border-white/10 bg-[#101416] px-3 py-2.5 text-xs text-white outline-none placeholder:text-gray-700 focus:border-yellow-400/50"
+                                            className="er-input er-mono er-cut-sm mt-3 w-full px-3 py-2.5 text-xs"
                                         />
 
                                         <button
@@ -163,9 +184,10 @@ export const AdminGalleryEditor = ({
                                                     index
                                                 )
                                             }
-                                            className="mt-3 inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-red-400 hover:text-red-300"
+                                            className="er-mono mt-3 inline-flex items-center gap-2 text-[10px] uppercase tracking-widest text-[#ff2a6d] transition-colors hover:text-white"
                                         >
                                             <Trash2 size={13} />
+
                                             Eliminar
                                         </button>
                                     </div>
@@ -173,9 +195,10 @@ export const AdminGalleryEditor = ({
                             )}
                         </div>
                     ) : (
-                        <div className="flex min-h-40 items-center justify-center border border-dashed border-white/10 bg-[#080B0D] p-6 text-center">
-                            <p className="text-xs text-gray-700">
-                                No hay imágenes adicionales.
+                        <div className="flex min-h-40 items-center justify-center border border-dashed border-[#00f0ff]/25 bg-[#07070d] p-6 text-center">
+                            <p className="er-mono text-xs text-gray-600">
+                                &gt; No hay imágenes adicionales
+                                <span className="er-blink">_</span>
                             </p>
                         </div>
                     )}

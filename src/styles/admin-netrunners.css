@@ -460,6 +460,145 @@
 
 
 /* =========================================================
+   LAYOUT: SIDEBAR Y TOPBAR
+   ========================================================= */
+
+/* Enlaces de navegación (sidebar y menú móvil) */
+.er-side-link {
+    position:
+        relative;
+
+    color:
+        #9ca3af;
+
+    transition:
+        color 0.15s,
+        background 0.15s,
+        box-shadow 0.15s;
+}
+
+/* Barra cian a la izquierda al pasar el mouse */
+.er-side-link::before {
+    content: "";
+
+    position:
+        absolute;
+
+    inset:
+        0 auto 0 0;
+
+    width:
+        3px;
+
+    background:
+        var(--er-cyan);
+
+    box-shadow:
+        0 0 10px
+        var(--er-cyan);
+
+    transform:
+        scaleY(0);
+
+    transition:
+        transform 0.15s;
+}
+
+.er-side-link:hover {
+    color:
+        var(--er-cyan);
+
+    background:
+        rgba(0, 240, 255, 0.05);
+}
+
+.er-side-link:hover::before {
+    transform:
+        scaleY(1);
+}
+
+.er-side-link:focus-visible {
+    outline:
+        2px solid
+        var(--er-cyan);
+
+    outline-offset:
+        2px;
+}
+
+.er-side-link.is-active {
+    color:
+        #000;
+
+    background:
+        var(--er-yellow);
+
+    box-shadow:
+        0 0 18px
+        rgba(252, 238, 10, 0.25);
+}
+
+.er-side-link.is-active::before {
+    display:
+        none;
+}
+
+.er-side-link .er-side-code {
+    color:
+        rgba(0, 240, 255, 0.6);
+}
+
+.er-side-link.is-active .er-side-code {
+    color:
+        rgba(0, 0, 0, 0.55);
+}
+
+/* Botón secundario: contorno de 1px con esquina cortada */
+.er-btn-ghost {
+    padding:
+        1px;
+
+    background:
+        rgba(255, 255, 255, 0.18);
+
+    transition:
+        background 0.15s;
+}
+
+.er-btn-ghost > span {
+    background:
+        var(--er-bg);
+
+    color:
+        #d1d5db;
+
+    transition:
+        color 0.15s;
+}
+
+.er-btn-ghost:hover {
+    background:
+        var(--er-yellow);
+}
+
+.er-btn-ghost:hover > span {
+    color:
+        var(--er-yellow);
+}
+
+/* Menú móvil sin barra de scroll visible */
+.er-scroll-x {
+    scrollbar-width:
+        none;
+}
+
+.er-scroll-x::-webkit-scrollbar {
+    display:
+        none;
+}
+
+
+/* =========================================================
    ACCESSIBILITY
    ========================================================= */
 
@@ -469,6 +608,14 @@
     .er-glitch::after,
     .er-blink {
         animation:
+            none;
+    }
+
+    .er-side-link,
+    .er-side-link::before,
+    .er-btn-ghost,
+    .er-btn-ghost > span {
+        transition:
             none;
     }
 }

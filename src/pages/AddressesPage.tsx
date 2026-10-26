@@ -48,252 +48,6 @@ import {
     type AddressFormData,
 } from "../schemas/address.schema";
 
-// ==========================================
-// ESTILOS CYBERPUNK: DIRECCIONES
-// Autocontenido (clases er-ad-*).
-// Paleta: amarillo #fcee0a · cian #00f0ff · magenta #ff2a6d · fondo #07070d
-// ==========================================
-
-const addressStyles = `
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
-
-.er-ad {
-    font-family: 'Rajdhani', sans-serif;
-}
-
-.er-ad-mono {
-    font-family: 'Share Tech Mono', ui-monospace, monospace;
-}
-
-.er-ad-cut {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 18px) 0,
-        100% 18px,
-        100% 100%,
-        18px 100%,
-        0 calc(100% - 18px)
-    );
-}
-
-.er-ad-cut-sm {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 8px) 0,
-        100% 8px,
-        100% 100%,
-        8px 100%,
-        0 calc(100% - 8px)
-    );
-}
-
-.er-ad-hazard {
-    background: repeating-linear-gradient(
-        -45deg,
-        #fcee0a 0px,
-        #fcee0a 8px,
-        #07070d 8px,
-        #07070d 16px
-    );
-}
-
-/* Título con glitch */
-.er-ad-glitch {
-    position: relative;
-    display: inline-block;
-    text-shadow: 2px 0 #ff2a6d, -2px 0 #00f0ff;
-    animation: er-ad-skew 4s infinite steps(1);
-}
-
-.er-ad-glitch::before,
-.er-ad-glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-}
-
-.er-ad-glitch::before {
-    color: #00f0ff;
-    transform: translate(-2px, 0);
-    clip-path: inset(0 0 60% 0);
-    animation: er-ad-a 3s infinite steps(1);
-}
-
-.er-ad-glitch::after {
-    color: #ff2a6d;
-    transform: translate(2px, 0);
-    clip-path: inset(60% 0 0 0);
-    animation: er-ad-b 3.4s infinite steps(1);
-}
-
-@keyframes er-ad-a {
-    0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
-    93% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); }
-    95% { clip-path: inset(50% 0 20% 0); transform: translate(3px, 0); }
-    97% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 0); }
-}
-
-@keyframes er-ad-b {
-    0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
-    91% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
-    94% { clip-path: inset(20% 0 55% 0); transform: translate(-3px, 0); }
-    96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
-}
-
-@keyframes er-ad-skew {
-    0%, 94%, 100% { transform: none; }
-    95% { transform: skewX(-6deg); }
-    96% { transform: skewX(4deg); }
-}
-
-.er-ad-blink {
-    animation: er-ad-blink 1s infinite steps(1);
-}
-
-@keyframes er-ad-blink {
-    50% { opacity: 0; }
-}
-
-/* Marcos de neón */
-.er-ad-frame {
-    padding: 1px;
-    background: linear-gradient(
-        135deg,
-        var(--accent, #fcee0a) 0%,
-        rgba(255, 255, 255, 0.08) 35%,
-        rgba(255, 255, 255, 0.08) 65%,
-        var(--accent, #fcee0a) 100%
-    );
-}
-
-.er-ad-frame.is-yellow { --accent: #fcee0a; }
-.er-ad-frame.is-cyan   { --accent: #00f0ff; }
-.er-ad-frame.is-pink   { --accent: #ff2a6d; }
-
-.er-ad-inner {
-    position: relative;
-    height: 100%;
-    background:
-        repeating-linear-gradient(
-            0deg,
-            rgba(255, 255, 255, 0.015) 0px,
-            rgba(255, 255, 255, 0.015) 1px,
-            transparent 1px,
-            transparent 3px
-        ),
-        #0d0d16;
-}
-
-/* Campos: el borde es un fondo con 1px de padding */
-.er-ad-field {
-    padding: 1px;
-    background: rgba(0, 240, 255, 0.3);
-    transition: background 0.15s, filter 0.15s;
-}
-
-.er-ad-field:focus-within {
-    background: #00f0ff;
-    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.45));
-}
-
-.er-ad-field.has-error {
-    background: rgba(255, 42, 109, 0.8);
-}
-
-.er-ad-field.has-error:focus-within {
-    background: #ff2a6d;
-    filter: drop-shadow(0 0 8px rgba(255, 42, 109, 0.5));
-}
-
-.er-ad-field.is-readonly {
-    background: rgba(255, 255, 255, 0.12);
-    filter: none;
-}
-
-.er-ad-field-inner {
-    background: #07070d;
-}
-
-/* Selects con desplegable oscuro */
-.er-ad-select {
-    color-scheme: dark;
-}
-
-.er-ad-select option {
-    background: #07070d;
-    color: #fff;
-}
-
-/* Botón principal */
-.er-ad-btn {
-    background: #fcee0a;
-    color: #000;
-    transition: background 0.15s, box-shadow 0.15s;
-}
-
-.er-ad-btn:hover:not(:disabled) {
-    background: #00f0ff;
-    box-shadow: 0 0 26px rgba(0, 240, 255, 0.5);
-}
-
-.er-ad-btn:disabled {
-    background: #2a2a35;
-    color: #6b7280;
-    cursor: not-allowed;
-}
-
-/* Botones de contorno */
-.er-ad-outline {
-    box-shadow: inset 0 0 0 1px var(--line, rgba(255, 255, 255, 0.2));
-    color: var(--line-text, #d1d5db);
-    transition: background 0.15s, box-shadow 0.15s, color 0.15s;
-}
-
-.er-ad-outline:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--line-hover, #fcee0a) 10%, transparent);
-    box-shadow: inset 0 0 0 1px var(--line-hover, #fcee0a);
-    color: var(--line-hover, #fcee0a);
-}
-
-.er-ad-outline:disabled {
-    cursor: not-allowed;
-    opacity: 0.4;
-}
-
-.er-ad-outline.is-yellow {
-    --line: rgba(252, 238, 10, 0.5);
-    --line-text: #fcee0a;
-    --line-hover: #fcee0a;
-}
-
-.er-ad-outline.is-cyan {
-    --line: rgba(0, 240, 255, 0.45);
-    --line-text: #00f0ff;
-    --line-hover: #00f0ff;
-}
-
-.er-ad-outline.is-pink {
-    --line: rgba(255, 42, 109, 0.45);
-    --line-text: #ff2a6d;
-    --line-hover: #ff2a6d;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .er-ad-glitch,
-    .er-ad-glitch::before,
-    .er-ad-glitch::after,
-    .er-ad-blink {
-        animation: none;
-    }
-
-    .er-ad-field,
-    .er-ad-outline {
-        transition: none;
-    }
-}
-`;
-
 type Address = NonNullable<ReturnType<typeof useAddresses>["data"]>[number];
 
 // =====================================================
@@ -374,18 +128,18 @@ const Field = ({
     <div className={className}>
         <label
             htmlFor={htmlFor}
-            className="er-ad-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
+            className="nr-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
         >
             {label}
         </label>
 
         <div
-            className={`er-ad-field er-ad-cut-sm ${
+            className={`er-ad-field nr-cut-sm ${
                 error ? "has-error" : ""
             } ${readOnly ? "is-readonly" : ""}`}
         >
             <div
-                className={`er-ad-field-inner er-ad-cut-sm flex items-center gap-3 px-4 ${
+                className={`nr-field-inner nr-cut-sm flex items-center gap-3 px-4 ${
                     readOnly ? "opacity-70" : ""
                 }`}
             >
@@ -396,7 +150,7 @@ const Field = ({
         </div>
 
         {error && (
-            <p className="er-ad-mono mt-2 text-xs uppercase tracking-wider text-[#ff2a6d]">
+            <p className="nr-mono mt-2 text-xs uppercase tracking-wider text-[#ff2a6d]">
                 // {error}
             </p>
         )}
@@ -415,7 +169,7 @@ const SectionTitle = ({
             {title}
         </p>
 
-        <p className="er-ad-mono mt-1 text-xs text-gray-500">
+        <p className="nr-mono mt-1 text-xs text-gray-500">
             &gt; {description}
         </p>
     </div>
@@ -424,7 +178,7 @@ const SectionTitle = ({
 const iconClass = "shrink-0 text-[#00f0ff]/70";
 
 const inputClass =
-    "er-ad-mono h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-gray-600 read-only:cursor-not-allowed read-only:text-gray-500";
+    "nr-mono h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-gray-600 read-only:cursor-not-allowed read-only:text-gray-500";
 
 export const AddressesPage = () => {
     const queryClient = useQueryClient();
@@ -942,13 +696,11 @@ export const AddressesPage = () => {
 
     if (isLoading) {
         return (
-            <section className="er-ad min-h-screen bg-[#07070d] py-16 text-white">
-                <style>{addressStyles}</style>
-
+            <section className="nr-root min-h-screen bg-[#07070d] py-16 text-white">
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-                    <p className="er-ad-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                    <p className="nr-mono text-sm uppercase tracking-widest text-[#00f0ff]">
                         &gt; Cargando direcciones
-                        <span className="er-ad-blink">_</span>
+                        <span className="nr-blink">_</span>
                     </p>
                 </div>
             </section>
@@ -961,13 +713,11 @@ export const AddressesPage = () => {
 
     if (isError || !customer) {
         return (
-            <section className="er-ad min-h-screen bg-[#07070d] py-16 text-white">
-                <style>{addressStyles}</style>
-
+            <section className="nr-root min-h-screen bg-[#07070d] py-16 text-white">
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-                    <div className="er-ad-frame is-pink er-ad-cut">
-                        <div className="er-ad-inner er-ad-cut p-8">
-                            <p className="er-ad-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                    <div className="er-ad-frame is-pink nr-cut">
+                        <div className="er-ad-inner nr-cut p-8">
+                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
                                 // Error
                             </p>
 
@@ -986,9 +736,7 @@ export const AddressesPage = () => {
     // =====================================================
 
     return (
-        <section className="er-ad min-h-screen bg-[#07070d] py-12 text-white sm:py-16">
-            <style>{addressStyles}</style>
-
+        <section className="nr-root min-h-screen bg-[#07070d] py-12 text-white sm:py-16">
             <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
                 {/* ================================= */}
                 {/* VOLVER */}
@@ -996,7 +744,7 @@ export const AddressesPage = () => {
 
                 <Link
                     to="/mi-cuenta"
-                    className="er-ad-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]"
+                    className="nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]"
                 >
                     <ArrowLeft size={16} />
 
@@ -1012,10 +760,10 @@ export const AddressesPage = () => {
                         <div className="flex items-center gap-3">
                             <div
                                 aria-hidden="true"
-                                className="er-ad-hazard h-3 w-16"
+                                className="nr-hazard h-3 w-16"
                             />
 
-                            <p className="er-ad-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                            <p className="nr-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
                                 Mi cuenta
                             </p>
                         </div>
@@ -1023,24 +771,24 @@ export const AddressesPage = () => {
                         <h1 className="mt-3 text-5xl font-bold uppercase leading-[0.95] tracking-wider sm:text-6xl lg:text-7xl">
                             Mis{" "}
                             <span
-                                className="er-ad-glitch text-[#fcee0a]"
+                                className="nr-glitch text-[#fcee0a]"
                                 data-text="direcciones"
                             >
                                 direcciones
                             </span>
                         </h1>
 
-                        <p className="er-ad-mono mt-4 max-w-2xl text-sm leading-7 text-gray-400 sm:text-base">
+                        <p className="nr-mono mt-4 max-w-2xl text-sm leading-7 text-gray-400 sm:text-base">
                             &gt; Administra las direcciones y los destinatarios
                             que utilizarás para recibir tus pedidos
-                            <span className="er-ad-blink text-[#fcee0a]">_</span>
+                            <span className="nr-blink text-[#fcee0a]">_</span>
                         </p>
                     </div>
 
                     <button
                         type="button"
                         onClick={handleNewAddress}
-                        className="er-ad-btn er-ad-cut-sm flex items-center justify-center gap-2 px-5 py-3.5 text-lg font-bold uppercase tracking-widest"
+                        className="nr-btn nr-cut-sm flex items-center justify-center gap-2 px-5 py-3.5 text-lg font-bold uppercase tracking-widest"
                     >
                         <Plus size={17} />
 
@@ -1054,14 +802,14 @@ export const AddressesPage = () => {
 
                 {isFormOpen && (
                     <div
-                        className={`er-ad-frame er-ad-cut mb-8 ${
+                        className={`er-ad-frame nr-cut mb-8 ${
                             editingAddress ? "is-cyan" : "is-yellow"
                         }`}
                     >
-                        <div className="er-ad-inner er-ad-cut p-6 sm:p-8">
+                        <div className="er-ad-inner nr-cut p-6 sm:p-8">
                             <div className="mb-7 flex items-start justify-between gap-4">
                                 <div>
-                                    <p className="er-ad-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                    <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                         //{" "}
                                         {editingAddress
                                             ? "Modo edición"
@@ -1106,7 +854,7 @@ export const AddressesPage = () => {
                                             description="Persona que recibirá el pedido"
                                         />
 
-                                        <label className="er-ad-cut-sm flex cursor-pointer items-center gap-3 bg-[#07070d] px-4 py-3 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] transition hover:shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]">
+                                        <label className="nr-cut-sm flex cursor-pointer items-center gap-3 bg-[#07070d] px-4 py-3 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] transition hover:shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]">
                                             <input
                                                 type="checkbox"
                                                 {...register(
@@ -1123,7 +871,7 @@ export const AddressesPage = () => {
                                                 className="h-4 w-4 accent-[#fcee0a]"
                                             />
 
-                                            <span className="er-ad-mono text-xs uppercase tracking-widest text-gray-300">
+                                            <span className="nr-mono text-xs uppercase tracking-widest text-gray-300">
                                                 Usar mis datos
                                             </span>
                                         </label>
@@ -1189,7 +937,7 @@ export const AddressesPage = () => {
                                                 className={iconClass}
                                             />
 
-                                            <span className="er-ad-mono text-sm text-[#fcee0a]">
+                                            <span className="nr-mono text-sm text-[#fcee0a]">
                                                 +56
                                             </span>
 
@@ -1348,7 +1096,7 @@ export const AddressesPage = () => {
 
                                 {/* Errores de carga de Chilenvíos */}
                                 {(isRegionsError || isDistrictsError) && (
-                                    <div className="er-ad-mono text-xs uppercase tracking-wider text-[#ff2a6d] md:col-span-2">
+                                    <div className="nr-mono text-xs uppercase tracking-wider text-[#ff2a6d] md:col-span-2">
                                         {isRegionsError && (
                                             <p>
                                                 // No pudimos cargar las
@@ -1399,7 +1147,7 @@ export const AddressesPage = () => {
                                     <button
                                         type="submit"
                                         disabled={isPending || isRegionsLoading}
-                                        className="er-ad-btn er-ad-cut-sm flex w-full items-center justify-center gap-2 px-6 py-3.5 text-lg font-bold uppercase tracking-widest sm:w-auto"
+                                        className="nr-btn nr-cut-sm flex w-full items-center justify-center gap-2 px-6 py-3.5 text-lg font-bold uppercase tracking-widest sm:w-auto"
                                     >
                                         <Save size={17} />
 
@@ -1424,17 +1172,17 @@ export const AddressesPage = () => {
                         {addresses.map((address, index) => (
                             <article
                                 key={address.id}
-                                className={`er-ad-frame er-ad-cut ${
+                                className={`er-ad-frame nr-cut ${
                                     address.is_default ? "is-yellow" : "is-cyan"
                                 }`}
                             >
-                                <div className="er-ad-inner er-ad-cut p-6">
-                                    <span className="er-ad-mono absolute bottom-3 right-6 text-[9px] text-gray-600">
+                                <div className="er-ad-inner nr-cut p-6">
+                                    <span className="nr-mono absolute bottom-3 right-6 text-[9px] text-gray-600">
                                         ADR.{String(index + 1).padStart(2, "0")}
                                     </span>
 
                                     {address.is_default && (
-                                        <div className="er-ad-cut-sm er-ad-mono absolute right-5 top-4 flex items-center gap-1.5 bg-[#fcee0a]/10 px-2.5 py-1 text-[9px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.55)]">
+                                        <div className="nr-cut-sm nr-mono absolute right-5 top-4 flex items-center gap-1.5 bg-[#fcee0a]/10 px-2.5 py-1 text-[9px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.55)]">
                                             <Star size={11} />
 
                                             Predeterminada
@@ -1442,7 +1190,7 @@ export const AddressesPage = () => {
                                     )}
 
                                     <div
-                                        className={`er-ad-cut-sm mb-5 flex h-11 w-11 items-center justify-center bg-[#07070d] ${
+                                        className={`nr-cut-sm mb-5 flex h-11 w-11 items-center justify-center bg-[#07070d] ${
                                             address.is_default
                                                 ? "shadow-[inset_0_0_0_1px_rgba(252,238,10,0.55)]"
                                                 : "shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]"
@@ -1461,7 +1209,7 @@ export const AddressesPage = () => {
                                     {/* Destinatario */}
                                     {address.recipient_name && (
                                         <div className="mb-5 border-b border-dashed border-[#00f0ff]/25 pb-5">
-                                            <p className="er-ad-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                            <p className="nr-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
                                                 Destinatario
                                             </p>
 
@@ -1470,7 +1218,7 @@ export const AddressesPage = () => {
                                             </p>
 
                                             {address.recipient_rut && (
-                                                <p className="er-ad-mono mt-1 text-xs text-gray-500">
+                                                <p className="nr-mono mt-1 text-xs text-gray-500">
                                                     RUT:{" "}
                                                     {formatRut(
                                                         address.recipient_rut
@@ -1479,7 +1227,7 @@ export const AddressesPage = () => {
                                             )}
 
                                             {address.recipient_phone && (
-                                                <p className="er-ad-mono mt-1 text-xs text-gray-500">
+                                                <p className="nr-mono mt-1 text-xs text-gray-500">
                                                     {address.recipient_phone}
                                                 </p>
                                             )}
@@ -1492,21 +1240,21 @@ export const AddressesPage = () => {
                                     </h2>
 
                                     {address.address_line2 && (
-                                        <p className="er-ad-mono mt-1 text-sm text-gray-400">
+                                        <p className="nr-mono mt-1 text-sm text-gray-400">
                                             {address.address_line2}
                                         </p>
                                     )}
 
-                                    <p className="er-ad-mono mt-4 text-sm leading-6 text-[#00f0ff]/80">
+                                    <p className="nr-mono mt-4 text-sm leading-6 text-[#00f0ff]/80">
                                         {address.city}, {address.state}
                                     </p>
 
-                                    <p className="er-ad-mono text-sm text-gray-500">
+                                    <p className="nr-mono text-sm text-gray-500">
                                         {address.country}
                                     </p>
 
                                     {address.postal_code && (
-                                        <p className="er-ad-mono mt-1 text-xs text-gray-600">
+                                        <p className="nr-mono mt-1 text-xs text-gray-600">
                                             Código postal: {address.postal_code}
                                         </p>
                                     )}
@@ -1518,7 +1266,7 @@ export const AddressesPage = () => {
                                                 handleSetDefault(address.id)
                                             }
                                             disabled={defaultMutation.isPending}
-                                            className="er-ad-outline is-yellow er-ad-cut-sm er-ad-mono mt-6 flex w-full items-center justify-center gap-2 px-4 py-3 text-[10px] uppercase tracking-widest"
+                                            className="er-ad-outline is-yellow nr-cut-sm nr-mono mt-6 flex w-full items-center justify-center gap-2 px-4 py-3 text-[10px] uppercase tracking-widest"
                                         >
                                             <Check size={14} />
 
@@ -1532,7 +1280,7 @@ export const AddressesPage = () => {
                                             onClick={() =>
                                                 handleEditAddress(address)
                                             }
-                                            className="er-ad-outline is-cyan er-ad-cut-sm er-ad-mono flex flex-1 items-center justify-center gap-2 px-4 py-3 text-xs uppercase tracking-widest"
+                                            className="er-ad-outline is-cyan nr-cut-sm nr-mono flex flex-1 items-center justify-center gap-2 px-4 py-3 text-xs uppercase tracking-widest"
                                         >
                                             <Edit3 size={15} />
 
@@ -1546,7 +1294,7 @@ export const AddressesPage = () => {
                                             }
                                             disabled={deleteMutation.isPending}
                                             aria-label="Eliminar dirección"
-                                            className="er-ad-outline is-pink er-ad-cut-sm flex h-11 w-11 items-center justify-center"
+                                            className="er-ad-outline is-pink nr-cut-sm flex h-11 w-11 items-center justify-center"
                                         >
                                             <Trash2 size={16} />
                                         </button>
@@ -1556,9 +1304,9 @@ export const AddressesPage = () => {
                         ))}
                     </div>
                 ) : (
-                    <div className="er-ad-frame is-yellow er-ad-cut">
-                        <div className="er-ad-inner er-ad-cut px-6 py-16 text-center">
-                            <div className="er-ad-cut-sm mx-auto flex h-16 w-16 items-center justify-center bg-[#fcee0a]/10 shadow-[inset_0_0_0_1px_rgba(252,238,10,0.55)]">
+                    <div className="er-ad-frame is-yellow nr-cut">
+                        <div className="er-ad-inner nr-cut px-6 py-16 text-center">
+                            <div className="nr-cut-sm mx-auto flex h-16 w-16 items-center justify-center bg-[#fcee0a]/10 shadow-[inset_0_0_0_1px_rgba(252,238,10,0.55)]">
                                 <MapPin size={28} className="text-[#fcee0a]" />
                             </div>
 
@@ -1566,10 +1314,10 @@ export const AddressesPage = () => {
                                 No tienes direcciones
                             </h2>
 
-                            <p className="er-ad-mono mx-auto mt-3 max-w-md text-sm leading-6 text-gray-500">
+                            <p className="nr-mono mx-auto mt-3 max-w-md text-sm leading-6 text-gray-500">
                                 &gt; Agrega una dirección para utilizarla
                                 posteriormente durante el proceso de compra
-                                <span className="er-ad-blink text-[#fcee0a]">
+                                <span className="nr-blink text-[#fcee0a]">
                                     _
                                 </span>
                             </p>
@@ -1577,7 +1325,7 @@ export const AddressesPage = () => {
                             <button
                                 type="button"
                                 onClick={handleNewAddress}
-                                className="er-ad-btn er-ad-cut-sm mt-6 inline-flex items-center gap-2 px-5 py-3.5 text-lg font-bold uppercase tracking-widest"
+                                className="nr-btn nr-cut-sm mt-6 inline-flex items-center gap-2 px-5 py-3.5 text-lg font-bold uppercase tracking-widest"
                             >
                                 <Plus size={17} />
 

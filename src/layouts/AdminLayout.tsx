@@ -15,7 +15,7 @@ import "../styles/admin-netrunners.css";
 export const AdminLayout =
     () => {
         return (
-            <div className="er-root er-scan min-h-screen bg-[#080B0D] text-white">
+            <div className="er-root er-scan min-h-screen bg-[#07070d] text-white">
 
                 <div className="flex min-h-screen">
 

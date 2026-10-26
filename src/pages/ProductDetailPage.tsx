@@ -14,198 +14,7 @@ import {
 import { useProduct } from "../hooks/products/useProduct";
 import { useCartStore } from "../store/cart.store";
 
-// ==========================================
-// ESTILOS CYBERPUNK: DETALLE DE PRODUCTO
-// Autocontenido (clases er-pd-*).
-// Paleta: amarillo #fcee0a · cian #00f0ff · magenta #ff2a6d · fondo #07070d
-// ==========================================
-
-const detailStyles = `
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
-
-.er-pd {
-    font-family: 'Rajdhani', sans-serif;
-}
-
-.er-pd-mono {
-    font-family: 'Share Tech Mono', ui-monospace, monospace;
-}
-
-.er-pd-cut {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 18px) 0,
-        100% 18px,
-        100% 100%,
-        18px 100%,
-        0 calc(100% - 18px)
-    );
-}
-
-.er-pd-cut-sm {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 8px) 0,
-        100% 8px,
-        100% 100%,
-        8px 100%,
-        0 calc(100% - 8px)
-    );
-}
-
-.er-pd-hazard {
-    background: repeating-linear-gradient(
-        -45deg,
-        #fcee0a 0px,
-        #fcee0a 8px,
-        #07070d 8px,
-        #07070d 16px
-    );
-}
-
-/* Marcos de neón: el borde es un degradado con 1px de padding */
-.er-pd-frame {
-    padding: 1px;
-    background: linear-gradient(
-        135deg,
-        var(--accent) 0%,
-        rgba(255, 255, 255, 0.08) 35%,
-        rgba(255, 255, 255, 0.08) 65%,
-        var(--accent) 100%
-    );
-}
-
-.er-pd-frame.is-yellow { --accent: #fcee0a; }
-.er-pd-frame.is-cyan   { --accent: #00f0ff; }
-.er-pd-frame.is-pink   { --accent: #ff2a6d; }
-
-.er-pd-inner {
-    background:
-        repeating-linear-gradient(
-            0deg,
-            rgba(255, 255, 255, 0.015) 0px,
-            rgba(255, 255, 255, 0.015) 1px,
-            transparent 1px,
-            transparent 3px
-        ),
-        #0d0d16;
-}
-
-/* Título con glitch */
-.er-pd-glitch {
-    position: relative;
-    display: inline-block;
-    text-shadow: 2px 0 #ff2a6d, -2px 0 #00f0ff;
-    animation: er-pd-skew 4s infinite steps(1);
-}
-
-.er-pd-glitch::before,
-.er-pd-glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-}
-
-.er-pd-glitch::before {
-    color: #00f0ff;
-    transform: translate(-2px, 0);
-    clip-path: inset(0 0 60% 0);
-    animation: er-pd-a 3s infinite steps(1);
-}
-
-.er-pd-glitch::after {
-    color: #ff2a6d;
-    transform: translate(2px, 0);
-    clip-path: inset(60% 0 0 0);
-    animation: er-pd-b 3.4s infinite steps(1);
-}
-
-@keyframes er-pd-a {
-    0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
-    93% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); }
-    95% { clip-path: inset(50% 0 20% 0); transform: translate(3px, 0); }
-    97% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 0); }
-}
-
-@keyframes er-pd-b {
-    0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
-    91% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
-    94% { clip-path: inset(20% 0 55% 0); transform: translate(-3px, 0); }
-    96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
-}
-
-@keyframes er-pd-skew {
-    0%, 94%, 100% { transform: none; }
-    95% { transform: skewX(-6deg); }
-    96% { transform: skewX(4deg); }
-}
-
-.er-pd-blink {
-    animation: er-pd-blink 1s infinite steps(1);
-}
-
-@keyframes er-pd-blink {
-    50% { opacity: 0; }
-}
-
-/* Líneas de escaneo sobre la imagen principal */
-.er-pd-scan {
-    background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.18) 0px,
-        rgba(0, 0, 0, 0.18) 1px,
-        transparent 1px,
-        transparent 3px
-    );
-}
-
-/* Miniaturas */
-.er-pd-thumb {
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
-    transition: box-shadow 0.15s;
-}
-
-.er-pd-thumb:hover {
-    box-shadow: inset 0 0 0 1px rgba(252, 238, 10, 0.6);
-}
-
-.er-pd-thumb.is-active {
-    box-shadow: inset 0 0 0 2px #fcee0a, 0 0 14px rgba(252, 238, 10, 0.35);
-}
-
-/* Control de cantidad */
-.er-pd-qty {
-    box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.4);
-}
-
-/* Botón principal */
-.er-pd-btn {
-    background: #fcee0a;
-    color: #000;
-    transition: background 0.15s, box-shadow 0.15s;
-}
-
-.er-pd-btn:hover:not(:disabled) {
-    background: #00f0ff;
-    box-shadow: 0 0 26px rgba(0, 240, 255, 0.5);
-}
-
-.er-pd-btn:disabled {
-    background: #2a2a35;
-    color: #6b7280;
-    cursor: not-allowed;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .er-pd-glitch,
-    .er-pd-glitch::before,
-    .er-pd-glitch::after,
-    .er-pd-blink {
-        animation: none;
-    }
-}
-`;
+import { FavoriteButton } from "../components/products/FavoriteButton";
 
 export const ProductDetailPage = () => {
     const { productId } = useParams<{
@@ -234,7 +43,7 @@ export const ProductDetailPage = () => {
     }, [productId]);
 
     const backLink =
-        "er-pd-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
+        "nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
 
     // =====================================================
     // CARGANDO
@@ -242,13 +51,11 @@ export const ProductDetailPage = () => {
 
     if (isLoading) {
         return (
-            <section className="er-pd min-h-screen bg-[#07070d] py-16 text-white">
-                <style>{detailStyles}</style>
-
+            <section className="nr-root min-h-screen bg-[#07070d] py-16 text-white">
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-                    <p className="er-pd-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                    <p className="nr-mono text-sm uppercase tracking-widest text-[#00f0ff]">
                         &gt; Cargando producto
-                        <span className="er-pd-blink">_</span>
+                        <span className="nr-blink">_</span>
                     </p>
                 </div>
             </section>
@@ -261,13 +68,11 @@ export const ProductDetailPage = () => {
 
     if (error || !product) {
         return (
-            <section className="er-pd min-h-screen bg-[#07070d] py-16 text-white">
-                <style>{detailStyles}</style>
-
+            <section className="nr-root min-h-screen bg-[#07070d] py-16 text-white">
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-                    <div className="er-pd-frame is-pink er-pd-cut max-w-xl">
-                        <div className="er-pd-inner er-pd-cut p-6">
-                            <p className="er-pd-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                    <div className="er-pd-frame is-pink nr-cut max-w-xl">
+                        <div className="nr-inner nr-cut p-6">
+                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
                                 // Error de sistema
                             </p>
 
@@ -277,7 +82,7 @@ export const ProductDetailPage = () => {
 
                             <Link
                                 to="/productos"
-                                className="er-pd-mono mt-6 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#fcee0a] transition-colors hover:text-white"
+                                className="nr-mono mt-6 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#fcee0a] transition-colors hover:text-white"
                             >
                                 <ArrowLeft size={17} />
 
@@ -378,9 +183,7 @@ export const ProductDetailPage = () => {
     // =====================================================
 
     return (
-        <section className="er-pd min-h-screen bg-[#07070d] py-10 text-white sm:py-14">
-            <style>{detailStyles}</style>
-
+        <section className="nr-root min-h-screen bg-[#07070d] py-10 text-white sm:py-14">
             <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
                 {/* ================================= */}
                 {/* VOLVER */}
@@ -399,8 +202,8 @@ export const ProductDetailPage = () => {
 
                     <div>
                         {/* Imagen principal */}
-                        <div className="er-pd-frame is-cyan er-pd-cut">
-                            <div className="er-pd-inner er-pd-cut relative flex min-h-[420px] items-center justify-center overflow-hidden p-8 sm:min-h-[520px]">
+                        <div className="er-pd-frame is-cyan nr-cut">
+                            <div className="nr-inner nr-cut relative flex min-h-[420px] items-center justify-center overflow-hidden p-8 sm:min-h-[520px]">
                                 {currentImage ? (
                                     <img
                                         src={currentImage}
@@ -408,7 +211,7 @@ export const ProductDetailPage = () => {
                                         className="relative max-h-[520px] w-full object-contain"
                                     />
                                 ) : (
-                                    <p className="er-pd-mono text-sm text-gray-600">
+                                    <p className="nr-mono text-sm text-gray-600">
                                         Sin imagen
                                     </p>
                                 )}
@@ -427,7 +230,7 @@ export const ProductDetailPage = () => {
 
                                 {/* Tipo producto */}
                                 {productType && (
-                                    <span className="er-pd-cut-sm er-pd-mono absolute left-5 top-5 bg-[#07070d]/90 px-3 py-1.5 text-xs uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]">
+                                    <span className="nr-cut-sm nr-mono absolute left-5 top-5 bg-[#07070d]/90 px-3 py-1.5 text-xs uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]">
                                         {productType.replaceAll("_", " ")}
                                     </span>
                                 )}
@@ -451,7 +254,7 @@ export const ProductDetailPage = () => {
                                                 index + 1
                                             } de ${name}`}
                                             aria-pressed={active}
-                                            className={`er-pd-thumb er-pd-cut-sm flex aspect-square items-center justify-center overflow-hidden bg-[#0d0d16] p-2 ${
+                                            className={`nr-thumb nr-cut-sm flex aspect-square items-center justify-center overflow-hidden bg-[#0d0d16] p-2 ${
                                                 active ? "is-active" : ""
                                             }`}
                                         >
@@ -477,10 +280,10 @@ export const ProductDetailPage = () => {
                             <div className="mb-3 flex items-center gap-3">
                                 <div
                                     aria-hidden="true"
-                                    className="er-pd-hazard h-3 w-12"
+                                    className="nr-hazard h-3 w-12"
                                 />
 
-                                <p className="er-pd-mono text-[11px] uppercase tracking-[0.35em] text-[#00f0ff]">
+                                <p className="nr-mono text-[11px] uppercase tracking-[0.35em] text-[#00f0ff]">
                                     {game.name}
                                 </p>
                             </div>
@@ -488,7 +291,7 @@ export const ProductDetailPage = () => {
 
                         {/* Nombre */}
                         <h1 className="text-4xl font-bold uppercase leading-[0.95] tracking-wider sm:text-5xl lg:text-6xl">
-                            <span className="er-pd-glitch" data-text={name}>
+                            <span className="nr-glitch" data-text={name}>
                                 {name}
                             </span>
                         </h1>
@@ -501,14 +304,14 @@ export const ProductDetailPage = () => {
                         )}
 
                         {/* SKU */}
-                        <p className="er-pd-mono mt-3 text-xs uppercase tracking-widest text-gray-600">
+                        <p className="nr-mono mt-3 text-xs uppercase tracking-widest text-gray-600">
                             SKU: {product.sku}
                         </p>
 
                         {/* Precio */}
-                        <div className="er-pd-frame is-yellow er-pd-cut mt-8 w-fit">
-                            <div className="er-pd-inner er-pd-cut px-6 py-4">
-                                <p className="er-pd-mono text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                        <div className="er-pd-frame is-yellow nr-cut mt-8 w-fit">
+                            <div className="nr-inner nr-cut px-6 py-4">
+                                <p className="nr-mono text-[10px] uppercase tracking-[0.25em] text-gray-500">
                                     Precio
                                 </p>
 
@@ -528,7 +331,7 @@ export const ProductDetailPage = () => {
 
                         {description && (
                             <div className="mt-8">
-                                <h2 className="er-pd-mono mb-3 text-[11px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                <h2 className="nr-mono mb-3 text-[11px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                     // Descripción
                                 </h2>
 
@@ -544,11 +347,11 @@ export const ProductDetailPage = () => {
 
                         {product.language && (
                             <div className="mt-8">
-                                <p className="er-pd-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                                <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
                                     Idioma
                                 </p>
 
-                                <span className="er-pd-cut-sm er-pd-mono inline-flex bg-[#00f0ff]/10 px-3 py-2 text-xs uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.45)]">
+                                <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-3 py-2 text-xs uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.45)]">
                                     {product.language}
                                 </span>
                             </div>
@@ -559,7 +362,7 @@ export const ProductDetailPage = () => {
                         {/* ================================= */}
 
                         <div className="mt-8">
-                            <p className="er-pd-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                            <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
                                 Disponibilidad
                             </p>
 
@@ -573,7 +376,7 @@ export const ProductDetailPage = () => {
                                 />
 
                                 <p
-                                    className={`er-pd-mono text-sm uppercase tracking-widest ${
+                                    className={`nr-mono text-sm uppercase tracking-widest ${
                                         isAvailable
                                             ? "text-[#39ff88]"
                                             : "text-[#ff2a6d]"
@@ -590,11 +393,11 @@ export const ProductDetailPage = () => {
 
                         {isAvailable && (
                             <div className="mt-8">
-                                <p className="er-pd-mono mb-3 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                                <p className="nr-mono mb-3 text-[10px] uppercase tracking-[0.25em] text-gray-500">
                                     Cantidad
                                 </p>
 
-                                <div className="er-pd-qty er-pd-cut-sm flex w-fit items-center bg-[#07070d]">
+                                <div className="nr-qty nr-cut-sm flex w-fit items-center bg-[#07070d]">
                                     {/* Restar */}
                                     <button
                                         type="button"
@@ -607,7 +410,7 @@ export const ProductDetailPage = () => {
                                     </button>
 
                                     {/* Cantidad */}
-                                    <span className="er-pd-mono flex h-11 min-w-12 items-center justify-center border-x border-white/10 text-base">
+                                    <span className="nr-mono flex h-11 min-w-12 items-center justify-center border-x border-white/10 text-base">
                                         {quantity}
                                     </span>
 
@@ -626,21 +429,29 @@ export const ProductDetailPage = () => {
                         )}
 
                         {/* ================================= */}
-                        {/* AGREGAR AL CARRITO */}
+                        {/* AGREGAR AL CARRITO Y FAVORITOS */}
                         {/* ================================= */}
 
-                        <button
-                            type="button"
-                            onClick={handleAddToCart}
-                            disabled={!isAvailable}
-                            className="er-pd-btn er-pd-cut mt-8 flex w-full items-center justify-center gap-3 px-7 py-4 text-xl font-bold uppercase tracking-widest sm:w-fit"
-                        >
-                            <ShoppingCart size={20} />
+                        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                            <button
+                                type="button"
+                                onClick={handleAddToCart}
+                                disabled={!isAvailable}
+                                className="nr-btn nr-cut flex w-full items-center justify-center gap-3 px-7 py-4 text-xl font-bold uppercase tracking-widest sm:w-fit"
+                            >
+                                <ShoppingCart size={20} />
 
-                            {isAvailable
-                                ? "Agregar al carrito"
-                                : "Producto sin stock"}
-                        </button>
+                                {isAvailable
+                                    ? "Agregar al carrito"
+                                    : "Producto sin stock"}
+                            </button>
+
+                            <FavoriteButton
+                                productId={product.id}
+                                name={name}
+                                variant="full"
+                            />
+                        </div>
 
                         {/* ================================= */}
                         {/* BENEFICIOS */}
@@ -659,7 +470,7 @@ export const ProductDetailPage = () => {
                                         Compra segura
                                     </p>
 
-                                    <p className="er-pd-mono mt-1 text-xs leading-5 text-gray-500">
+                                    <p className="nr-mono mt-1 text-xs leading-5 text-gray-500">
                                         Información clara sobre cada producto.
                                     </p>
                                 </div>
@@ -677,7 +488,7 @@ export const ProductDetailPage = () => {
                                         Envío protegido
                                     </p>
 
-                                    <p className="er-pd-mono mt-1 text-xs leading-5 text-gray-500">
+                                    <p className="nr-mono mt-1 text-xs leading-5 text-gray-500">
                                         Preparado para proteger tus productos
                                         TCG.
                                     </p>

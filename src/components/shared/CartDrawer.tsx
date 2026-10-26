@@ -6,91 +6,6 @@ import { Link } from "react-router-dom";
 
 import { useCartStore } from "../../store/cart.store";
 
-// ==========================================
-// ESTILOS CYBERPUNK: CARRITO LATERAL
-// Autocontenido (clases er-cart-*).
-// Paleta: amarillo #fcee0a · cian #00f0ff · magenta #ff2a6d · fondo #07070d
-// ==========================================
-
-const cartStyles = `
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
-
-.er-cart {
-    font-family: 'Rajdhani', sans-serif;
-}
-
-.er-cart-mono {
-    font-family: 'Share Tech Mono', ui-monospace, monospace;
-}
-
-/* Esquina superior izquierda cortada */
-.er-cart-panel {
-    clip-path: polygon(
-        28px 0,
-        100% 0,
-        100% 100%,
-        0 100%,
-        0 28px
-    );
-}
-
-.er-cart-cut-sm {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 8px) 0,
-        100% 8px,
-        100% 100%,
-        8px 100%,
-        0 calc(100% - 8px)
-    );
-}
-
-.er-cart-hazard {
-    background: repeating-linear-gradient(
-        -45deg,
-        #fcee0a 0px,
-        #fcee0a 8px,
-        #07070d 8px,
-        #07070d 16px
-    );
-}
-
-.er-cart-scan {
-    background: repeating-linear-gradient(
-        0deg,
-        rgba(255, 255, 255, 0.015) 0px,
-        rgba(255, 255, 255, 0.015) 1px,
-        transparent 1px,
-        transparent 3px
-    );
-}
-
-.er-cart-btn {
-    background: #fcee0a;
-    color: #000;
-    transition: background 0.15s, box-shadow 0.15s;
-}
-
-.er-cart-btn:hover {
-    background: #00f0ff;
-    box-shadow: 0 0 22px rgba(0, 240, 255, 0.45);
-}
-
-.er-cart-blink {
-    animation: er-cart-blink 1s infinite steps(1);
-}
-
-@keyframes er-cart-blink {
-    50% { opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .er-cart-blink {
-        animation: none;
-    }
-}
-`;
-
 interface CartDrawerProps {
     isOpen: boolean;
     onClose: () => void;
@@ -136,8 +51,6 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
 
     return (
         <>
-            <style>{cartStyles}</style>
-
             {/* ================================= */}
             {/* FONDO OSCURO */}
             {/* ================================= */}
@@ -158,7 +71,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
             <aside
                 id="cart-drawer"
                 aria-hidden={!isOpen}
-                className={`er-cart er-cart-panel fixed right-0 top-0 z-[90] flex h-dvh w-full max-w-[430px] flex-col border-l border-[#fcee0a]/40 bg-[#07070d] text-white transition-transform duration-300 ease-out ${
+                className={`nr-root er-cart-panel fixed right-0 top-0 z-[90] flex h-dvh w-full max-w-[430px] flex-col border-l border-[#fcee0a]/40 bg-[#07070d] text-white transition-transform duration-300 ease-out ${
                     isOpen ? "translate-x-0" : "translate-x-full"
                 }`}
             >
@@ -170,7 +83,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
 
                     <div
                         aria-hidden="true"
-                        className="er-cart-hazard w-10"
+                        className="nr-hazard w-10"
                     />
                 </div>
 
@@ -180,7 +93,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
 
                 <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
                     <div>
-                        <p className="er-cart-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                        <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
                             // NetRunner
                         </p>
 
@@ -193,7 +106,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                         type="button"
                         onClick={onClose}
                         aria-label="Cerrar carrito"
-                        className="er-cart-cut-sm flex h-10 w-10 items-center justify-center text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.5)] transition-colors hover:bg-[#ff2a6d]/10 hover:text-[#ff2a6d]"
+                        className="nr-cut-sm flex h-10 w-10 items-center justify-center text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.5)] transition-colors hover:bg-[#ff2a6d]/10 hover:text-[#ff2a6d]"
                     >
                         <X size={20} />
                     </button>
@@ -204,7 +117,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                 {/* ================================= */}
 
                 <div className="flex items-center justify-between border-b border-white/10 bg-[#0d0d16] px-5 py-3">
-                    <p className="er-cart-mono text-[11px] uppercase tracking-[0.2em] text-gray-500">
+                    <p className="nr-mono text-[11px] uppercase tracking-[0.2em] text-gray-500">
                         &gt; Productos
                     </p>
 
@@ -237,7 +150,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                         <Link
                                             to={detailPath}
                                             onClick={onClose}
-                                            className="er-cart-cut-sm flex h-24 w-24 shrink-0 items-center justify-center bg-[#07070d] p-2 shadow-[inset_0_0_0_1px_rgba(0,240,255,0.25)] transition-shadow hover:shadow-[inset_0_0_0_1px_rgba(252,238,10,0.7)]"
+                                            className="nr-cut-sm flex h-24 w-24 shrink-0 items-center justify-center bg-[#07070d] p-2 shadow-[inset_0_0_0_1px_rgba(0,240,255,0.25)] transition-shadow hover:shadow-[inset_0_0_0_1px_rgba(252,238,10,0.7)]"
                                         >
                                             {item.image ? (
                                                 <img
@@ -246,7 +159,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                                     className="h-full w-full object-contain"
                                                 />
                                             ) : (
-                                                <span className="er-cart-mono text-[10px] text-gray-600">
+                                                <span className="nr-mono text-[10px] text-gray-600">
                                                     Sin imagen
                                                 </span>
                                             )}
@@ -258,7 +171,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="min-w-0 flex-1">
                                                     <p
-                                                        className={`er-cart-mono mb-1 text-[10px] uppercase tracking-[0.2em] ${
+                                                        className={`nr-mono mb-1 text-[10px] uppercase tracking-[0.2em] ${
                                                             item.type ===
                                                             "single"
                                                                 ? "text-[#00f0ff]"
@@ -287,7 +200,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                                     }
                                                     aria-label={`Eliminar ${item.name} del carrito`}
                                                     title="Eliminar producto"
-                                                    className="er-cart-cut-sm flex h-8 w-8 shrink-0 items-center justify-center text-gray-500 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.15)] transition-colors hover:bg-[#ff2a6d]/10 hover:text-[#ff2a6d] hover:shadow-[inset_0_0_0_1px_rgba(255,42,109,0.6)]"
+                                                    className="nr-cut-sm flex h-8 w-8 shrink-0 items-center justify-center text-gray-500 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.15)] transition-colors hover:bg-[#ff2a6d]/10 hover:text-[#ff2a6d] hover:shadow-[inset_0_0_0_1px_rgba(255,42,109,0.6)]"
                                                 >
                                                     <Trash2 size={14} />
                                                 </button>
@@ -296,7 +209,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                             {/* Idioma */}
                                             {item.language && (
                                                 <div className="mt-2">
-                                                    <span className="er-cart-cut-sm er-cart-mono inline-flex bg-[#00f0ff]/10 px-2 py-0.5 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
+                                                    <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-0.5 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
                                                         {item.language}
                                                     </span>
                                                 </div>
@@ -307,11 +220,11 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                             {/* ================================= */}
 
                                             <div className="mt-3">
-                                                <p className="er-cart-mono mb-2 text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                                <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.2em] text-gray-500">
                                                     Cantidad
                                                 </p>
 
-                                                <div className="er-cart-cut-sm flex w-fit items-center bg-[#07070d] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.15)]">
+                                                <div className="nr-cut-sm flex w-fit items-center bg-[#07070d] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.15)]">
                                                     <button
                                                         type="button"
                                                         onClick={() =>
@@ -328,7 +241,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                                         <Minus size={13} />
                                                     </button>
 
-                                                    <span className="er-cart-mono flex h-8 min-w-9 items-center justify-center border-x border-white/10 text-sm text-white">
+                                                    <span className="nr-mono flex h-8 min-w-9 items-center justify-center border-x border-white/10 text-sm text-white">
                                                         {item.quantity}
                                                     </span>
 
@@ -373,7 +286,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                         /* ================================= */
 
                         <div className="flex h-full min-h-[350px] flex-col items-center justify-center px-8 text-center">
-                            <div className="er-cart-cut-sm mb-5 flex h-16 w-16 items-center justify-center bg-[#0d0d16] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.45)]">
+                            <div className="nr-cut-sm mb-5 flex h-16 w-16 items-center justify-center bg-[#0d0d16] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.45)]">
                                 <ShoppingCart
                                     size={28}
                                     className="text-[#fcee0a]"
@@ -384,10 +297,10 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                 Carrito vacío
                             </h3>
 
-                            <p className="er-cart-mono mt-3 max-w-xs text-sm leading-6 text-gray-500">
+                            <p className="nr-mono mt-3 max-w-xs text-sm leading-6 text-gray-500">
                                 &gt; Todavía no has agregado productos a tu
                                 carrito
-                                <span className="er-cart-blink text-[#fcee0a]">
+                                <span className="nr-blink text-[#fcee0a]">
                                     _
                                 </span>
                             </p>
@@ -403,11 +316,11 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                     {/* Subtotal */}
                     <div className="mb-5 flex items-end justify-between gap-4">
                         <div>
-                            <p className="er-cart-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">
+                            <p className="nr-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">
                                 Subtotal
                             </p>
 
-                            <p className="er-cart-mono mt-1 text-[11px] text-gray-600">
+                            <p className="nr-mono mt-1 text-[11px] text-gray-600">
                                 Sin incluir envío
                             </p>
                         </div>
@@ -429,7 +342,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                         <Link
                             to="/carrito"
                             onClick={onClose}
-                            className="er-cart-btn er-cart-cut-sm flex w-full items-center justify-center px-5 py-3.5 text-lg font-bold uppercase tracking-widest"
+                            className="er-cart-btn nr-cut-sm flex w-full items-center justify-center px-5 py-3.5 text-lg font-bold uppercase tracking-widest"
                         >
                             Ver carrito
                         </Link>
@@ -438,7 +351,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                             type="button"
                             onClick={clearCart}
                             disabled={items.length === 0}
-                            className="er-cart-cut-sm er-cart-mono flex w-full items-center justify-center gap-2 px-5 py-3 text-[11px] uppercase tracking-widest text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)] transition-colors hover:bg-[#ff2a6d]/10 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="nr-cut-sm nr-mono flex w-full items-center justify-center gap-2 px-5 py-3 text-[11px] uppercase tracking-widest text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)] transition-colors hover:bg-[#ff2a6d]/10 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <Trash2 size={15} />
 

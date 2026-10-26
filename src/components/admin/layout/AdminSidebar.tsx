@@ -9,23 +9,34 @@ import {
 export const AdminSidebar =
     () => {
         return (
-            <aside className="hidden w-64 shrink-0 border-r border-white/10 bg-[#0B0E10] lg:block">
+            <aside className="hidden w-64 shrink-0 border-r border-[#fcee0a]/30 bg-[#0a0a12] lg:block">
 
-                <div className="sticky top-0">
+                <div className="sticky top-0 flex h-screen flex-col">
 
                     {/* ================================= */}
                     {/* BRAND */}
                     {/* ================================= */}
 
-                    <div className="border-b border-white/10 px-6 py-6">
+                    <div className="border-b border-dashed border-[#00f0ff]/25 px-6 py-6">
 
-                        <p className="er-mono text-[10px] font-black uppercase tracking-[0.25em] text-[var(--er-yellow)]">
-                            NetRunner
-                        </p>
+                        <img
+                            src="/img/logo.png"
+                            alt="NetRunner"
+                            className="h-12 w-auto object-contain"
+                        />
 
-                        <h1 className="mt-2 text-xl font-black uppercase">
-                            Administración
-                        </h1>
+                        <div className="mt-4 flex items-center gap-3">
+
+                            <div
+                                aria-hidden="true"
+                                className="er-hazard h-3 w-12"
+                            />
+
+                            <p className="er-mono text-[10px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                                // Admin
+                            </p>
+
+                        </div>
 
                     </div>
 
@@ -33,7 +44,7 @@ export const AdminSidebar =
                     {/* NAVIGATION */}
                     {/* ================================= */}
 
-                    <nav className="space-y-1 p-4">
+                    <nav className="flex flex-col gap-1.5 p-4">
 
                         {adminNavigation.map(
                             ({
@@ -41,7 +52,7 @@ export const AdminSidebar =
                                 path,
                                 icon: Icon,
                                 end,
-                            }) => (
+                            }, index) => (
                                 <NavLink
                                     key={
                                         path
@@ -55,10 +66,10 @@ export const AdminSidebar =
                                     className={({
                                         isActive,
                                     }) =>
-                                        `group relative flex items-center gap-3 overflow-hidden px-4 py-3 text-xs font-black uppercase tracking-wider transition-all ${
+                                        `er-side-link er-cut-sm flex items-center gap-3 px-4 py-3 text-base font-bold uppercase tracking-wider ${
                                             isActive
-                                                ? "bg-[var(--er-yellow)] text-black"
-                                                : "text-gray-400 hover:bg-white/[0.03] hover:text-[var(--er-yellow)]"
+                                                ? "is-active"
+                                                : ""
                                         }`
                                     }
                                 >
@@ -69,10 +80,17 @@ export const AdminSidebar =
                                         className="shrink-0"
                                     />
 
-                                    <span>
+                                    <span className="flex-1">
                                         {
                                             name
                                         }
+                                    </span>
+
+                                    <span
+                                        aria-hidden="true"
+                                        className="er-side-code er-mono text-[10px]"
+                                    >
+                                        {String(index + 1).padStart(2, "0")}
                                     </span>
 
                                 </NavLink>
@@ -82,14 +100,27 @@ export const AdminSidebar =
                     </nav>
 
                     {/* ================================= */}
-                    {/* DECORACIÓN */}
+                    {/* ESTADO */}
                     {/* ================================= */}
 
-                    <div className="mx-4 mt-4">
+                    <div className="mt-auto px-6 pb-6">
 
-                        <div className="er-hazard h-1 opacity-60" />
+                        <div
+                            aria-hidden="true"
+                            className="er-hazard h-1 opacity-60"
+                        />
 
-                        <p className="er-mono mt-3 text-[8px] uppercase tracking-[0.2em] text-gray-700">
+                        <div className="mt-3 flex items-center gap-2">
+
+                            <span className="er-blink h-1.5 w-1.5 bg-[#00f0ff] shadow-[0_0_8px_#00f0ff]" />
+
+                            <p className="er-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                Sistema en línea
+                            </p>
+
+                        </div>
+
+                        <p className="er-mono mt-1 text-[9px] uppercase tracking-[0.2em] text-gray-700">
                             Netrunner admin system
                         </p>
 

@@ -25,209 +25,6 @@ import {
 } from "../schemas/register.schema";
 
 // ==========================================
-// ESTILOS CYBERPUNK: REGISTRO
-// Autocontenido (clases er-rg-*).
-// Paleta: amarillo #fcee0a · cian #00f0ff · magenta #ff2a6d · fondo #07070d
-// ==========================================
-
-const registerStyles = `
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
-
-.er-rg {
-    font-family: 'Rajdhani', sans-serif;
-}
-
-.er-rg-mono {
-    font-family: 'Share Tech Mono', ui-monospace, monospace;
-}
-
-.er-rg-cut {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 22px) 0,
-        100% 22px,
-        100% 100%,
-        22px 100%,
-        0 calc(100% - 22px)
-    );
-}
-
-.er-rg-cut-sm {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 8px) 0,
-        100% 8px,
-        100% 100%,
-        8px 100%,
-        0 calc(100% - 8px)
-    );
-}
-
-.er-rg-hazard {
-    background: repeating-linear-gradient(
-        -45deg,
-        #fcee0a 0px,
-        #fcee0a 8px,
-        #07070d 8px,
-        #07070d 16px
-    );
-}
-
-.er-rg-scan {
-    background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.2) 0px,
-        rgba(0, 0, 0, 0.2) 1px,
-        transparent 1px,
-        transparent 3px
-    );
-}
-
-/* Franjas diagonales de fondo */
-.er-rg-slash {
-    transform: skewX(-20deg);
-}
-
-/* Título con glitch */
-.er-rg-glitch {
-    position: relative;
-    display: inline-block;
-    text-shadow: 2px 0 #ff2a6d, -2px 0 #00f0ff;
-    animation: er-rg-skew 4s infinite steps(1);
-}
-
-.er-rg-glitch::before,
-.er-rg-glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-}
-
-.er-rg-glitch::before {
-    color: #00f0ff;
-    transform: translate(-2px, 0);
-    clip-path: inset(0 0 60% 0);
-    animation: er-rg-a 3s infinite steps(1);
-}
-
-.er-rg-glitch::after {
-    color: #ff2a6d;
-    transform: translate(2px, 0);
-    clip-path: inset(60% 0 0 0);
-    animation: er-rg-b 3.4s infinite steps(1);
-}
-
-@keyframes er-rg-a {
-    0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
-    93% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); }
-    95% { clip-path: inset(50% 0 20% 0); transform: translate(3px, 0); }
-    97% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 0); }
-}
-
-@keyframes er-rg-b {
-    0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
-    91% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
-    94% { clip-path: inset(20% 0 55% 0); transform: translate(-3px, 0); }
-    96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
-}
-
-@keyframes er-rg-skew {
-    0%, 94%, 100% { transform: none; }
-    95% { transform: skewX(-6deg); }
-    96% { transform: skewX(4deg); }
-}
-
-.er-rg-blink {
-    animation: er-rg-blink 1s infinite steps(1);
-}
-
-@keyframes er-rg-blink {
-    50% { opacity: 0; }
-}
-
-/* Marco de neón del formulario */
-.er-rg-frame {
-    padding: 1px;
-    background: linear-gradient(
-        135deg,
-        #fcee0a 0%,
-        rgba(255, 255, 255, 0.08) 35%,
-        rgba(255, 255, 255, 0.08) 65%,
-        #00f0ff 100%
-    );
-}
-
-.er-rg-inner {
-    background:
-        repeating-linear-gradient(
-            0deg,
-            rgba(255, 255, 255, 0.015) 0px,
-            rgba(255, 255, 255, 0.015) 1px,
-            transparent 1px,
-            transparent 3px
-        ),
-        #0d0d16;
-}
-
-/* Campos: el borde es un fondo con 1px de padding */
-.er-rg-field {
-    padding: 1px;
-    background: rgba(0, 240, 255, 0.3);
-    transition: background 0.15s, filter 0.15s;
-}
-
-.er-rg-field:focus-within {
-    background: #00f0ff;
-    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.45));
-}
-
-.er-rg-field.has-error {
-    background: rgba(255, 42, 109, 0.8);
-}
-
-.er-rg-field.has-error:focus-within {
-    background: #ff2a6d;
-    filter: drop-shadow(0 0 8px rgba(255, 42, 109, 0.5));
-}
-
-.er-rg-field-inner {
-    background: #07070d;
-}
-
-/* Botón principal */
-.er-rg-btn {
-    background: #fcee0a;
-    color: #000;
-    transition: background 0.15s, box-shadow 0.15s;
-}
-
-.er-rg-btn:hover:not(:disabled) {
-    background: #00f0ff;
-    box-shadow: 0 0 26px rgba(0, 240, 255, 0.5);
-}
-
-.er-rg-btn:disabled {
-    background: #2a2a35;
-    color: #6b7280;
-    cursor: not-allowed;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .er-rg-glitch,
-    .er-rg-glitch::before,
-    .er-rg-glitch::after,
-    .er-rg-blink {
-        animation: none;
-    }
-
-    .er-rg-field {
-        transition: none;
-    }
-}
-`;
-
-// ==========================================
 // COMPONENTE DE APOYO: CAMPO DEL FORMULARIO
 // ==========================================
 
@@ -247,13 +44,13 @@ const Field = ({
     <div>
         <label
             htmlFor={htmlFor}
-            className="er-rg-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
+            className="nr-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
         >
             {label}
         </label>
 
-        <div className={`er-rg-field er-rg-cut-sm ${error ? "has-error" : ""}`}>
-            <div className="er-rg-field-inner er-rg-cut-sm flex items-center gap-3 px-4">
+        <div className={`nr-field nr-cut-sm ${error ? "has-error" : ""}`}>
+            <div className="nr-field-inner nr-cut-sm flex items-center gap-3 px-4">
                 <span className="shrink-0 text-[#00f0ff]/70">{icon}</span>
 
                 {children}
@@ -261,7 +58,7 @@ const Field = ({
         </div>
 
         {error && (
-            <p className="er-rg-mono mt-2 text-xs uppercase tracking-wider text-[#ff2a6d]">
+            <p className="nr-mono mt-2 text-xs uppercase tracking-wider text-[#ff2a6d]">
                 // {error}
             </p>
         )}
@@ -269,7 +66,7 @@ const Field = ({
 );
 
 const inputClass =
-    "er-rg-mono h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-gray-600";
+    "nr-mono h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-gray-600";
 
 export const RegisterPage = () => {
     const navigate = useNavigate();
@@ -339,9 +136,7 @@ export const RegisterPage = () => {
     };
 
     return (
-        <section className="er-rg relative isolate min-h-[calc(100vh-100px)] overflow-hidden bg-[#07070d] py-12 text-white sm:py-16">
-            <style>{registerStyles}</style>
-
+        <section className="nr-root relative isolate min-h-[calc(100vh-100px)] overflow-hidden bg-[#07070d] py-12 text-white sm:py-16">
             {/* Tinte cian a la derecha */}
             <div className="absolute inset-0 bg-gradient-to-l from-[#00f0ff]/10 via-transparent to-transparent" />
 
@@ -350,20 +145,20 @@ export const RegisterPage = () => {
                 aria-hidden="true"
                 className="absolute inset-y-0 right-[8%] hidden w-24 md:block"
             >
-                <div className="er-rg-slash h-full w-full border-l border-[#fcee0a]/40 bg-gradient-to-b from-[#fcee0a]/12 to-transparent" />
+                <div className="nr-slash h-full w-full border-l border-[#fcee0a]/40 bg-gradient-to-b from-[#fcee0a]/12 to-transparent" />
             </div>
 
             <div
                 aria-hidden="true"
                 className="absolute inset-y-0 left-[8%] hidden w-8 md:block"
             >
-                <div className="er-rg-slash h-full w-full border-l border-[#00f0ff]/40 bg-gradient-to-b from-[#00f0ff]/12 to-transparent" />
+                <div className="nr-slash h-full w-full border-l border-[#00f0ff]/40 bg-gradient-to-b from-[#00f0ff]/12 to-transparent" />
             </div>
 
             {/* Líneas de escaneo */}
             <div
                 aria-hidden="true"
-                className="er-rg-scan pointer-events-none absolute inset-0"
+                className="nr-scan pointer-events-none absolute inset-0"
             />
 
             <div className="relative mx-auto flex w-full max-w-[1600px] items-center justify-center px-5 lg:px-12">
@@ -373,45 +168,45 @@ export const RegisterPage = () => {
                         <div className="mb-3 flex items-center justify-center gap-3">
                             <div
                                 aria-hidden="true"
-                                className="er-rg-hazard h-3 w-12"
+                                className="nr-hazard h-3 w-12"
                             />
 
-                            <p className="er-rg-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                            <p className="nr-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
                                 Únete a NetRunner
                             </p>
 
                             <div
                                 aria-hidden="true"
-                                className="er-rg-hazard h-3 w-12"
+                                className="nr-hazard h-3 w-12"
                             />
                         </div>
 
                         <h1 className="text-5xl font-bold uppercase leading-none tracking-wider sm:text-6xl">
                             Crear{" "}
                             <span
-                                className="er-rg-glitch text-[#fcee0a]"
+                                className="nr-glitch text-[#fcee0a]"
                                 data-text="cuenta"
                             >
                                 cuenta
                             </span>
                         </h1>
 
-                        <p className="er-rg-mono mx-auto mt-4 max-w-md text-sm leading-6 text-gray-400">
+                        <p className="nr-mono mx-auto mt-4 max-w-md text-sm leading-6 text-gray-400">
                             &gt; Crea tu cuenta para administrar tus compras,
                             direcciones y pedidos
-                            <span className="er-rg-blink text-[#fcee0a]">_</span>
+                            <span className="nr-blink text-[#fcee0a]">_</span>
                         </p>
                     </div>
 
                     {/* Formulario */}
-                    <div className="er-rg-frame er-rg-cut">
-                        <div className="er-rg-inner er-rg-cut p-6 sm:p-8">
+                    <div className="nr-frame er-rg-cut">
+                        <div className="nr-inner er-rg-cut p-6 sm:p-8">
                             <div className="mb-6 flex items-center justify-between">
-                                <p className="er-rg-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                     // Nuevo registro
                                 </p>
 
-                                <span className="er-rg-mono text-[9px] text-gray-600">
+                                <span className="nr-mono text-[9px] text-gray-600">
                                     AUTH.02
                                 </span>
                             </div>
@@ -559,7 +354,7 @@ export const RegisterPage = () => {
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="er-rg-btn er-rg-cut-sm flex w-full items-center justify-center gap-2 px-5 py-4 text-xl font-bold uppercase tracking-widest"
+                                    className="nr-btn nr-cut-sm flex w-full items-center justify-center gap-2 px-5 py-4 text-xl font-bold uppercase tracking-widest"
                                 >
                                     <UserPlus size={18} />
 
@@ -571,7 +366,7 @@ export const RegisterPage = () => {
 
                             {/* Login */}
                             <div className="mt-6 border-t border-dashed border-[#00f0ff]/25 pt-6 text-center">
-                                <p className="er-rg-mono text-xs uppercase tracking-widest text-gray-500">
+                                <p className="nr-mono text-xs uppercase tracking-widest text-gray-500">
                                     ¿Ya tienes una cuenta?
                                 </p>
 

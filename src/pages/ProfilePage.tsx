@@ -30,203 +30,6 @@ import {
     type ProfileFormData,
 } from "../schemas/profile.schema";
 
-// ==========================================
-// ESTILOS CYBERPUNK: PERFIL
-// Autocontenido (clases er-pf-*).
-// Paleta: amarillo #fcee0a · cian #00f0ff · magenta #ff2a6d · fondo #07070d
-// ==========================================
-
-const profileStyles = `
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
-
-.er-pf {
-    font-family: 'Rajdhani', sans-serif;
-}
-
-.er-pf-mono {
-    font-family: 'Share Tech Mono', ui-monospace, monospace;
-}
-
-.er-pf-cut {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 18px) 0,
-        100% 18px,
-        100% 100%,
-        18px 100%,
-        0 calc(100% - 18px)
-    );
-}
-
-.er-pf-cut-sm {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 8px) 0,
-        100% 8px,
-        100% 100%,
-        8px 100%,
-        0 calc(100% - 8px)
-    );
-}
-
-.er-pf-hazard {
-    background: repeating-linear-gradient(
-        -45deg,
-        #fcee0a 0px,
-        #fcee0a 8px,
-        #07070d 8px,
-        #07070d 16px
-    );
-}
-
-/* Título con glitch */
-.er-pf-glitch {
-    position: relative;
-    display: inline-block;
-    text-shadow: 2px 0 #ff2a6d, -2px 0 #00f0ff;
-    animation: er-pf-skew 4s infinite steps(1);
-}
-
-.er-pf-glitch::before,
-.er-pf-glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-}
-
-.er-pf-glitch::before {
-    color: #00f0ff;
-    transform: translate(-2px, 0);
-    clip-path: inset(0 0 60% 0);
-    animation: er-pf-a 3s infinite steps(1);
-}
-
-.er-pf-glitch::after {
-    color: #ff2a6d;
-    transform: translate(2px, 0);
-    clip-path: inset(60% 0 0 0);
-    animation: er-pf-b 3.4s infinite steps(1);
-}
-
-@keyframes er-pf-a {
-    0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
-    93% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); }
-    95% { clip-path: inset(50% 0 20% 0); transform: translate(3px, 0); }
-    97% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 0); }
-}
-
-@keyframes er-pf-b {
-    0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
-    91% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
-    94% { clip-path: inset(20% 0 55% 0); transform: translate(-3px, 0); }
-    96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
-}
-
-@keyframes er-pf-skew {
-    0%, 94%, 100% { transform: none; }
-    95% { transform: skewX(-6deg); }
-    96% { transform: skewX(4deg); }
-}
-
-.er-pf-blink {
-    animation: er-pf-blink 1s infinite steps(1);
-}
-
-@keyframes er-pf-blink {
-    50% { opacity: 0; }
-}
-
-/* Marcos de neón */
-.er-pf-frame {
-    padding: 1px;
-    background: linear-gradient(
-        135deg,
-        var(--accent, #fcee0a) 0%,
-        rgba(255, 255, 255, 0.08) 35%,
-        rgba(255, 255, 255, 0.08) 65%,
-        var(--accent, #fcee0a) 100%
-    );
-}
-
-.er-pf-frame.is-yellow { --accent: #fcee0a; }
-.er-pf-frame.is-cyan   { --accent: #00f0ff; }
-.er-pf-frame.is-pink   { --accent: #ff2a6d; }
-
-.er-pf-inner {
-    background:
-        repeating-linear-gradient(
-            0deg,
-            rgba(255, 255, 255, 0.015) 0px,
-            rgba(255, 255, 255, 0.015) 1px,
-            transparent 1px,
-            transparent 3px
-        ),
-        #0d0d16;
-}
-
-/* Campos: el borde es un fondo con 1px de padding */
-.er-pf-field {
-    padding: 1px;
-    background: rgba(0, 240, 255, 0.3);
-    transition: background 0.15s, filter 0.15s;
-}
-
-.er-pf-field:focus-within {
-    background: #00f0ff;
-    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.45));
-}
-
-.er-pf-field.has-error {
-    background: rgba(255, 42, 109, 0.8);
-}
-
-.er-pf-field.has-error:focus-within {
-    background: #ff2a6d;
-    filter: drop-shadow(0 0 8px rgba(255, 42, 109, 0.5));
-}
-
-.er-pf-field.is-disabled {
-    background: rgba(255, 255, 255, 0.12);
-    filter: none;
-}
-
-.er-pf-field-inner {
-    background: #07070d;
-}
-
-/* Botón principal */
-.er-pf-btn {
-    background: #fcee0a;
-    color: #000;
-    transition: background 0.15s, box-shadow 0.15s;
-}
-
-.er-pf-btn:hover:not(:disabled) {
-    background: #00f0ff;
-    box-shadow: 0 0 26px rgba(0, 240, 255, 0.5);
-}
-
-.er-pf-btn:disabled {
-    background: #2a2a35;
-    color: #6b7280;
-    cursor: not-allowed;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .er-pf-glitch,
-    .er-pf-glitch::before,
-    .er-pf-glitch::after,
-    .er-pf-blink {
-        animation: none;
-    }
-
-    .er-pf-field {
-        transition: none;
-    }
-}
-`;
-
 // =====================================================
 // TELÉFONO PARA MOSTRAR EN EL FORMULARIO
 // =====================================================
@@ -309,18 +112,18 @@ const Field = ({
     <div>
         <label
             htmlFor={htmlFor}
-            className="er-pf-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
+            className="nr-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
         >
             {label}
         </label>
 
         <div
-            className={`er-pf-field er-pf-cut-sm ${
+            className={`er-pf-field nr-cut-sm ${
                 error ? "has-error" : ""
             } ${disabled ? "is-disabled" : ""}`}
         >
             <div
-                className={`er-pf-field-inner er-pf-cut-sm flex items-center gap-3 px-4 ${
+                className={`nr-field-inner nr-cut-sm flex items-center gap-3 px-4 ${
                     disabled ? "opacity-60" : ""
                 }`}
             >
@@ -331,13 +134,13 @@ const Field = ({
         </div>
 
         {error && (
-            <p className="er-pf-mono mt-2 text-xs uppercase tracking-wider text-[#ff2a6d]">
+            <p className="nr-mono mt-2 text-xs uppercase tracking-wider text-[#ff2a6d]">
                 // {error}
             </p>
         )}
 
         {hint && (
-            <p className="er-pf-mono mt-2 text-xs text-gray-600">&gt; {hint}</p>
+            <p className="nr-mono mt-2 text-xs text-gray-600">&gt; {hint}</p>
         )}
     </div>
 );
@@ -345,7 +148,7 @@ const Field = ({
 const iconClass = "shrink-0 text-[#00f0ff]/70";
 
 const inputClass =
-    "er-pf-mono h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-gray-600";
+    "nr-mono h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-gray-600";
 
 export const ProfilePage = () => {
     const queryClient = useQueryClient();
@@ -472,13 +275,11 @@ export const ProfilePage = () => {
 
     if (isLoading) {
         return (
-            <section className="er-pf min-h-screen bg-[#07070d] py-16 text-white">
-                <style>{profileStyles}</style>
-
+            <section className="nr-root min-h-screen bg-[#07070d] py-16 text-white">
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-                    <p className="er-pf-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                    <p className="nr-mono text-sm uppercase tracking-widest text-[#00f0ff]">
                         &gt; Cargando perfil
-                        <span className="er-pf-blink">_</span>
+                        <span className="nr-blink">_</span>
                     </p>
                 </div>
             </section>
@@ -491,13 +292,11 @@ export const ProfilePage = () => {
 
     if (isError || !customer) {
         return (
-            <section className="er-pf min-h-screen bg-[#07070d] py-16 text-white">
-                <style>{profileStyles}</style>
-
+            <section className="nr-root min-h-screen bg-[#07070d] py-16 text-white">
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-                    <div className="er-pf-frame is-pink er-pf-cut">
-                        <div className="er-pf-inner er-pf-cut p-8">
-                            <p className="er-pf-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                    <div className="er-pf-frame is-pink nr-cut">
+                        <div className="nr-inner nr-cut p-8">
+                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
                                 // Error
                             </p>
 
@@ -505,10 +304,10 @@ export const ProfilePage = () => {
                                 No encontramos tu perfil
                             </h1>
 
-                            <p className="er-pf-mono mt-3 text-sm text-gray-400">
+                            <p className="nr-mono mt-3 text-sm text-gray-400">
                                 &gt; No se pudo cargar la información asociada
                                 a tu cuenta
-                                <span className="er-pf-blink text-[#fcee0a]">
+                                <span className="nr-blink text-[#fcee0a]">
                                     _
                                 </span>
                             </p>
@@ -524,9 +323,7 @@ export const ProfilePage = () => {
     // =====================================================
 
     return (
-        <section className="er-pf min-h-screen bg-[#07070d] py-12 text-white sm:py-16">
-            <style>{profileStyles}</style>
-
+        <section className="nr-root min-h-screen bg-[#07070d] py-12 text-white sm:py-16">
             <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
                 {/* ================================= */}
                 {/* VOLVER */}
@@ -534,7 +331,7 @@ export const ProfilePage = () => {
 
                 <Link
                     to="/mi-cuenta"
-                    className="er-pf-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]"
+                    className="nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]"
                 >
                     <ArrowLeft size={16} />
 
@@ -549,10 +346,10 @@ export const ProfilePage = () => {
                     <div className="flex items-center gap-3">
                         <div
                             aria-hidden="true"
-                            className="er-pf-hazard h-3 w-16"
+                            className="nr-hazard h-3 w-16"
                         />
 
-                        <p className="er-pf-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                        <p className="nr-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
                             Mi cuenta
                         </p>
                     </div>
@@ -560,17 +357,17 @@ export const ProfilePage = () => {
                     <h1 className="mt-3 text-5xl font-bold uppercase leading-[0.95] tracking-wider sm:text-6xl lg:text-7xl">
                         Mi{" "}
                         <span
-                            className="er-pf-glitch text-[#fcee0a]"
+                            className="nr-glitch text-[#fcee0a]"
                             data-text="perfil"
                         >
                             perfil
                         </span>
                     </h1>
 
-                    <p className="er-pf-mono mt-4 max-w-2xl text-sm leading-7 text-gray-400 sm:text-base">
+                    <p className="nr-mono mt-4 max-w-2xl text-sm leading-7 text-gray-400 sm:text-base">
                         &gt; Administra los datos asociados a tu cuenta
                         NetRunner
-                        <span className="er-pf-blink text-[#fcee0a]">_</span>
+                        <span className="nr-blink text-[#fcee0a]">_</span>
                     </p>
                 </div>
 
@@ -580,20 +377,20 @@ export const ProfilePage = () => {
                     {/* ================================= */}
 
                     <aside className="h-fit">
-                        <div className="er-pf-frame is-cyan er-pf-cut">
-                            <div className="er-pf-inner er-pf-cut relative p-6">
-                                <span className="er-pf-mono absolute right-6 top-3 text-[9px] text-gray-600">
+                        <div className="er-pf-frame is-cyan nr-cut">
+                            <div className="nr-inner nr-cut relative p-6">
+                                <span className="nr-mono absolute right-6 top-3 text-[9px] text-gray-600">
                                     PRF.01
                                 </span>
 
-                                <div className="er-pf-cut-sm flex h-16 w-16 items-center justify-center bg-[#fcee0a]/10 shadow-[inset_0_0_0_1px_rgba(252,238,10,0.55)]">
+                                <div className="nr-cut-sm flex h-16 w-16 items-center justify-center bg-[#fcee0a]/10 shadow-[inset_0_0_0_1px_rgba(252,238,10,0.55)]">
                                     <UserRound
                                         size={28}
                                         className="text-[#fcee0a]"
                                     />
                                 </div>
 
-                                <p className="er-pf-mono mt-5 text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                <p className="nr-mono mt-5 text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                     // Perfil
                                 </p>
 
@@ -601,18 +398,18 @@ export const ProfilePage = () => {
                                     {customer.full_name || "Usuario NetRunner"}
                                 </h2>
 
-                                <p className="er-pf-mono mt-2 break-all text-sm text-[#00f0ff]/80">
+                                <p className="nr-mono mt-2 break-all text-sm text-[#00f0ff]/80">
                                     {customer.email}
                                 </p>
 
                                 {customer.rut && (
-                                    <p className="er-pf-mono mt-2 text-sm text-gray-400">
+                                    <p className="nr-mono mt-2 text-sm text-gray-400">
                                         {formatRut(customer.rut)}
                                     </p>
                                 )}
 
                                 {customer.phone && (
-                                    <p className="er-pf-mono mt-2 text-sm text-gray-400">
+                                    <p className="nr-mono mt-2 text-sm text-gray-400">
                                         {customer.phone}
                                     </p>
                                 )}
@@ -624,11 +421,11 @@ export const ProfilePage = () => {
                     {/* FORMULARIO */}
                     {/* ================================= */}
 
-                    <div className="er-pf-frame is-yellow er-pf-cut">
-                        <div className="er-pf-inner er-pf-cut p-6 sm:p-8">
+                    <div className="er-pf-frame is-yellow nr-cut">
+                        <div className="nr-inner nr-cut p-6 sm:p-8">
                             <div className="mb-7 flex items-start justify-between gap-4">
                                 <div>
-                                    <p className="er-pf-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                    <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                         // Datos personales
                                     </p>
 
@@ -637,7 +434,7 @@ export const ProfilePage = () => {
                                     </h2>
                                 </div>
 
-                                <span className="er-pf-mono text-[9px] text-gray-600">
+                                <span className="nr-mono text-[9px] text-gray-600">
                                     PRF.02
                                 </span>
                             </div>
@@ -703,7 +500,7 @@ export const ProfilePage = () => {
                                                 className={iconClass}
                                             />
 
-                                            <span className="er-pf-mono text-sm text-[#fcee0a]">
+                                            <span className="nr-mono text-sm text-[#fcee0a]">
                                                 +56
                                             </span>
 
@@ -750,7 +547,7 @@ export const ProfilePage = () => {
                                         type="email"
                                         value={customer.email ?? ""}
                                         disabled
-                                        className="er-pf-mono h-12 w-full cursor-not-allowed bg-transparent text-sm text-gray-500 outline-none"
+                                        className="nr-mono h-12 w-full cursor-not-allowed bg-transparent text-sm text-gray-500 outline-none"
                                     />
                                 </Field>
 
@@ -758,9 +555,9 @@ export const ProfilePage = () => {
                                 <div className="flex items-center justify-between gap-4 border-t border-dashed border-[#00f0ff]/25 pt-6">
                                     <div>
                                         {hasChanges && (
-                                            <p className="er-pf-mono text-xs uppercase tracking-widest text-[#fcee0a]">
+                                            <p className="nr-mono text-xs uppercase tracking-widest text-[#fcee0a]">
                                                 &gt; Tienes cambios sin guardar
-                                                <span className="er-pf-blink">
+                                                <span className="nr-blink">
                                                     _
                                                 </span>
                                             </p>
@@ -773,7 +570,7 @@ export const ProfilePage = () => {
                                             updateMutation.isPending ||
                                             !hasChanges
                                         }
-                                        className="er-pf-btn er-pf-cut-sm flex w-full items-center justify-center gap-2 px-6 py-3.5 text-lg font-bold uppercase tracking-widest sm:w-auto"
+                                        className="nr-btn nr-cut-sm flex w-full items-center justify-center gap-2 px-6 py-3.5 text-lg font-bold uppercase tracking-widest sm:w-auto"
                                     >
                                         <Save size={17} />
 

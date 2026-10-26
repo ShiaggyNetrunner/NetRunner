@@ -17,3 +17,8 @@ export * from "./AddressesPage";
 export * from "./OrdersPage";
 export * from "./OrderDetailPage";
 export * from "./CheckoutPage";
+export * from "./FaqPage";
+export * from "./ShippingPage";
+export * from "./ContactPage";
+export * from "./SearchPage";
+export * from "./FavoritesPage";

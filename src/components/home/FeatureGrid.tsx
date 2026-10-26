@@ -3,138 +3,6 @@ import { HiMiniReceiptRefund } from "react-icons/hi2";
 import { MdLocalShipping } from "react-icons/md";
 import { GiCardExchange } from "react-icons/gi";
 
-// ==========================================
-// ESTILOS CYBERPUNK: FEATURE GRID
-// Autocontenido (clases er-feat-*).
-// Paleta: amarillo #fcee0a · cian #00f0ff · magenta #ff2a6d · fondo #07070d
-// ==========================================
-
-const featureStyles = `
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
-
-.er-feat {
-    font-family: 'Rajdhani', sans-serif;
-}
-
-.er-feat-mono {
-    font-family: 'Share Tech Mono', ui-monospace, monospace;
-}
-
-.er-feat-cut {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 18px) 0,
-        100% 18px,
-        100% 100%,
-        18px 100%,
-        0 calc(100% - 18px)
-    );
-}
-
-.er-feat-cut-sm {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 8px) 0,
-        100% 8px,
-        100% 100%,
-        8px 100%,
-        0 calc(100% - 8px)
-    );
-}
-
-.er-feat-hazard {
-    background: repeating-linear-gradient(
-        -45deg,
-        #fcee0a 0px,
-        #fcee0a 8px,
-        #07070d 8px,
-        #07070d 16px
-    );
-}
-
-/* Cada tarjeta define su color de acento */
-.er-feat-card.is-yellow { --accent: #fcee0a; }
-.er-feat-card.is-cyan   { --accent: #00f0ff; }
-.er-feat-card.is-pink   { --accent: #ff2a6d; }
-
-/* Marco de neón: el borde es un degradado con 1px de padding */
-.er-feat-card {
-    padding: 1px;
-    background: linear-gradient(
-        135deg,
-        var(--accent) 0%,
-        rgba(255, 255, 255, 0.08) 35%,
-        rgba(255, 255, 255, 0.08) 65%,
-        var(--accent) 100%
-    );
-    transition: background 0.2s;
-}
-
-.er-feat-card:hover {
-    background: var(--accent);
-}
-
-.er-feat-inner {
-    position: relative;
-    height: 100%;
-    background:
-        repeating-linear-gradient(
-            0deg,
-            rgba(255, 255, 255, 0.015) 0px,
-            rgba(255, 255, 255, 0.015) 1px,
-            transparent 1px,
-            transparent 3px
-        ),
-        #0d0d16;
-    transition: box-shadow 0.2s;
-}
-
-.er-feat-card:hover .er-feat-inner {
-    box-shadow: inset 0 0 50px color-mix(in srgb, var(--accent) 14%, transparent);
-}
-
-.er-feat-icon {
-    color: var(--accent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
-    transition: background 0.2s;
-}
-
-.er-feat-card:hover .er-feat-icon {
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
-}
-
-.er-feat-code {
-    color: var(--accent);
-    opacity: 0.7;
-}
-
-/* Barra inferior que crece al pasar el mouse */
-.er-feat-bar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 2px;
-    width: 0;
-    background: var(--accent);
-    box-shadow: 0 0 10px var(--accent);
-    transition: width 0.3s;
-}
-
-.er-feat-card:hover .er-feat-bar {
-    width: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .er-feat-card,
-    .er-feat-inner,
-    .er-feat-icon,
-    .er-feat-bar {
-        transition: none;
-    }
-}
-`;
-
 const features = [
     {
         id: 1,
@@ -172,18 +40,16 @@ const features = [
 
 export const FeatureGrid = () => {
     return (
-        <section className="er-feat relative bg-[#07070d] py-10 text-white sm:py-14">
-            <style>{featureStyles}</style>
-
+        <section className="nr-root relative bg-[#07070d] py-10 text-white sm:py-14">
             <div className="mx-auto max-w-[1600px] px-5 lg:px-12">
                 <div className="mb-8">
                     <div className="flex items-center gap-3">
                         <div
                             aria-hidden="true"
-                            className="er-feat-hazard h-3 w-16"
+                            className="nr-hazard h-3 w-16"
                         />
 
-                        <p className="er-feat-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                        <p className="nr-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
                             ¿Por qué NetRunner?
                         </p>
                     </div>
@@ -201,10 +67,10 @@ export const FeatureGrid = () => {
                         return (
                             <div
                                 key={feature.id}
-                                className={`er-feat-card er-feat-cut ${feature.tone}`}
+                                className={`er-feat-card nr-cut ${feature.tone}`}
                             >
-                                <div className="er-feat-inner er-feat-cut flex items-start gap-4 p-5">
-                                    <div className="er-feat-icon er-feat-cut-sm flex h-12 w-12 shrink-0 items-center justify-center">
+                                <div className="er-feat-inner nr-cut flex items-start gap-4 p-5">
+                                    <div className="nr-icon nr-cut-sm flex h-12 w-12 shrink-0 items-center justify-center">
                                         <Icon size={27} />
                                     </div>
 
@@ -218,7 +84,7 @@ export const FeatureGrid = () => {
                                         </p>
                                     </div>
 
-                                    <span className="er-feat-code er-feat-mono absolute right-6 top-3 text-[9px]">
+                                    <span className="nr-code nr-mono absolute right-6 top-3 text-[9px]">
                                         {feature.code}
                                     </span>
 

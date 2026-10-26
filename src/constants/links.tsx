@@ -50,3 +50,21 @@ export const socialLinks = [
 		icon: <FaYoutube />,
 	},
 ];
+
+export const helpLinks = [
+    {
+        id: 1,
+        name: 'Preguntas frecuentes',
+        href: '/preguntas-frecuentes',
+    },
+    {
+        id: 2,
+        name: 'Envíos',
+        href: '/envios',
+    },
+    {
+        id: 3,
+        name: 'Contacto',
+        href: '/contacto',
+    },
+];

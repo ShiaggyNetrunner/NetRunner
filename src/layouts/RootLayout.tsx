@@ -1,24 +1,16 @@
 import { useEffect } from "react";
 
-import {
-    Outlet,
-    useLocation,
-} from "react-router-dom";
+import { Outlet } from "react-router-dom";
 
 import { Toaster } from "react-hot-toast";
 
 import { Navbar } from "../components/shared/Navbar";
 import { Footer } from "../components/shared/Footer";
-import { Banner } from "../components/home/Banner";
-import { Newsletter } from "../components/home/Newsletter";
 
 import { supabase } from "../utils/client";
 import { useAuthStore } from "../store/auth.store";
 
 export const RootLayout = () => {
-    const { pathname } =
-        useLocation();
-
     const setSession =
         useAuthStore(
             (state) =>
@@ -70,67 +62,53 @@ export const RootLayout = () => {
     }, [setSession]);
 
     return (
-        <div className="flex min-h-screen flex-col bg-[#080B0D]">
+        <div className="flex min-h-screen flex-col bg-[#07070d]">
             <Navbar />
 
-            {pathname === "/" && (
-                <Banner />
-            )}
-
-            <main className="w-full flex-1">
+            <main className="flex w-full flex-1 flex-col">
                 <Outlet />
             </main>
-
-            {pathname === "/" && (
-                <Newsletter />
-            )}
 
             <Footer />
 
             <Toaster
-                position="bottom-right"
+                position="bottom-left"
                 reverseOrder={false}
-                gutter={10}
+                gutter={12}
                 containerStyle={{
                     bottom: 24,
-                    right: 24,
+                    left: 24,
                 }}
                 toastOptions={{
                     duration: 2600,
 
+                    className:
+                        "er-toast",
+
                     style: {
                         background:
-                            "#101416",
+                            "repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 3px), #0d0d16",
 
                         color:
                             "#E5E7EB",
 
                         border:
-                            "1px solid rgba(250, 204, 21, 0.25)",
+                            "1px solid rgba(0, 240, 255, 0.35)",
 
                         borderLeft:
-                            "3px solid #FACC15",
+                            "4px solid #fcee0a",
 
                         borderRadius:
                             "0px",
 
                         padding:
-                            "14px 18px",
-
-                        fontSize:
-                            "13px",
-
-                        fontWeight:
-                            "600",
-
-                        lineHeight:
-                            "1.5",
+                            "14px 22px 16px 16px",
 
                         maxWidth:
                             "420px",
 
                         boxShadow:
-                            "0 10px 35px rgba(0, 0, 0, 0.45), 0 0 16px rgba(250, 204, 21, 0.05)",
+                            "inset 0 0 30px rgba(252, 238, 10, 0.06)",
                     },
 
                     success: {
@@ -139,10 +117,10 @@ export const RootLayout = () => {
 
                         iconTheme: {
                             primary:
-                                "#FACC15",
+                                "#fcee0a",
 
                             secondary:
-                                "#080B0D",
+                                "#07070d",
                         },
                     },
 
@@ -152,27 +130,24 @@ export const RootLayout = () => {
 
                         iconTheme: {
                             primary:
-                                "#F87171",
+                                "#ff2a6d",
 
                             secondary:
-                                "#080B0D",
+                                "#07070d",
                         },
 
                         style: {
-                            background:
-                                "#101416",
-
                             color:
                                 "#F3F4F6",
 
                             border:
-                                "1px solid rgba(248, 113, 113, 0.25)",
+                                "1px solid rgba(255, 42, 109, 0.4)",
 
                             borderLeft:
-                                "3px solid #F87171",
+                                "4px solid #ff2a6d",
 
-                            borderRadius:
-                                "0px",
+                            boxShadow:
+                                "inset 0 0 30px rgba(255, 42, 109, 0.08)",
                         },
                     },
                 }}

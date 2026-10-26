@@ -269,7 +269,7 @@ export const AdminDashboardPage = () => {
         "er-mono px-5 py-4 text-[10px] font-normal uppercase tracking-[0.2em] text-[#00f0ff]/70";
 
     return (
-        <section className="er-root er-scan">
+        <section className="er-root">
 
             {/* ================================= */}
             {/* HEADER */}

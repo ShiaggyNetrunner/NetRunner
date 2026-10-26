@@ -18,67 +18,73 @@ export const PaymentCancelledPage = () => {
         );
 
     return (
-        <section className="min-h-screen bg-[#080B0D] py-16 text-white">
+        <section className="nr-root min-h-screen bg-[#07070d] py-16 text-white">
+            <div className="mx-auto flex w-full max-w-[1600px] justify-center px-5 lg:px-12">
 
-            <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
+                <div className="er-pay-frame is-cyan nr-cut w-full max-w-xl">
+                    <div className="nr-inner nr-cut flex flex-col items-center p-8 text-center sm:p-10">
 
-                <div className="mx-auto max-w-xl border border-white/10 bg-[#101416] p-8 text-center sm:p-10">
-
-                    <div className="mx-auto flex h-20 w-20 items-center justify-center border border-white/10 bg-[#080B0D]">
-
-                        <Ban
-                            size={38}
-                            className="text-gray-400"
-                        />
-                    </div>
-
-                    <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-yellow-400">
-                        Webpay
-                    </p>
-
-                    <h1 className="mt-3 text-3xl font-black uppercase">
-                        Pago cancelado
-                    </h1>
-
-                    <p className="mt-4 text-sm leading-7 text-gray-400">
-                        Cancelaste el proceso de pago.
-                        No se realizó ningún cobro.
-                    </p>
-
-                    <p className="mt-2 text-sm leading-7 text-gray-500">
-                        Tus productos siguen en el carrito,
-                        por lo que puedes intentar realizar
-                        la compra nuevamente.
-                    </p>
-
-                    {orderId && (
-                        <div className="mt-8 border border-white/10 bg-[#080B0D] p-5">
-
-                            <p className="text-[10px] font-black uppercase tracking-wider text-gray-600">
-                                Pedido cancelado
-                            </p>
-
-                            <p className="mt-2 break-all text-xs text-gray-500">
-                                {orderId}
-                            </p>
+                        <div className="er-pay-icon nr-cut-sm flex h-[72px] w-[72px] items-center justify-center">
+                            <Ban size={36} />
                         </div>
-                    )}
 
-                    <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+                        <p className="nr-mono er-pay-accent mt-6 text-[11px] uppercase tracking-[0.35em]">
+                            Webpay
+                        </p>
 
-                        <Link
-                            to="/checkout"
-                            className="inline-flex items-center justify-center bg-yellow-400 px-6 py-3.5 text-xs font-black uppercase tracking-wider text-black transition-colors hover:bg-yellow-300"
-                        >
-                            Intentar nuevamente
-                        </Link>
+                        <h1 className="mt-3 text-4xl font-bold uppercase leading-none tracking-wider sm:text-[42px]">
+                            Pago{" "}
+                            <span
+                                className="er-pay-glitch"
+                                data-text="cancelado"
+                            >
+                                cancelado
+                            </span>
+                        </h1>
 
-                        <Link
-                            to="/carrito"
-                            className="inline-flex items-center justify-center border border-white/10 px-6 py-3.5 text-xs font-black uppercase tracking-wider text-gray-300 transition-colors hover:border-yellow-400 hover:text-yellow-400"
-                        >
-                            Volver al carrito
-                        </Link>
+                        <p className="nr-mono mt-4 max-w-md text-[13px] leading-7 text-gray-400">
+                            &gt; Cancelaste el proceso de pago.
+                            No se realizó ningún cobro.
+                            <span className="nr-blink er-pay-accent">_</span>
+                        </p>
+
+                        <p className="nr-mono mt-1.5 max-w-md text-[13px] leading-7 text-gray-500">
+                            Tus productos siguen en el carrito,
+                            por lo que puedes intentar realizar
+                            la compra nuevamente.
+                        </p>
+
+                        {orderId && (
+                            <div className="nr-cut-sm mt-7 w-full bg-[#07070d] p-5 text-left shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
+
+                                <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-gray-500">
+                                    // Pedido cancelado
+                                </p>
+
+                                <p className="nr-mono mt-1.5 break-all text-[13px] text-gray-400">
+                                    {orderId}
+                                </p>
+                            </div>
+                        )}
+
+                        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
+
+                            <Link
+                                to="/checkout"
+                                className="er-pay-btn nr-cut-sm inline-flex items-center justify-center px-6 py-3 text-lg font-bold uppercase tracking-widest"
+                            >
+                                Intentar nuevamente
+                            </Link>
+
+                            <Link
+                                to="/carrito"
+                                className="er-pay-ghost nr-cut-sm inline-flex"
+                            >
+                                <span className="nr-cut-sm inline-flex w-full items-center justify-center px-6 py-3 text-lg font-bold uppercase tracking-widest">
+                                    Volver al carrito
+                                </span>
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>

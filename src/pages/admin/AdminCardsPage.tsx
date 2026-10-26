@@ -498,7 +498,7 @@ export const AdminCardsPage = () => {
     }
 
     return (
-        <section className="er-root er-scan">
+        <section className="er-root">
             <Link to="/admin/catalogo" className={backLink}>
                 <ArrowLeft size={15} />
 

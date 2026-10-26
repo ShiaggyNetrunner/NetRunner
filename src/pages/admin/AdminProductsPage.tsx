@@ -240,7 +240,7 @@ export const AdminProductsPage = () => {
     // =====================================================
 
     return (
-        <section className="er-root er-scan">
+        <section className="er-root">
 
             {/* ================================= */}
             {/* HEADER */}

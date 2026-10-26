@@ -351,7 +351,7 @@ export const AdminProductEditPage = () => {
               : "text-white";
 
     return (
-        <section className="er-root er-scan">
+        <section className="er-root">
 
             {/* ================================= */}
             {/* VOLVER */}

@@ -19,7 +19,8 @@ Todo el sitio se está rediseñando con la estética de **Cyberpunk: Edgerunners
 
 **Antes de pasar cualquier componente o página nueva, lee los que ya están pasados y replica su estilo.** No inventes una paleta ni componentes visuales nuevos.
 
-- Estilos del admin: unificados en **un solo archivo CSS**. No dupliques estilos; reutiliza clases existentes.
+- Estilos del admin: unificados en **un solo archivo CSS** (`src/styles/admin-netrunners.css`). No dupliques estilos; reutiliza clases existentes.
+- Estilos del sitio público: todos en `src/styles/netrunner.css` (importado desde `index.css`). Las piezas comunes usan el prefijo `nr-*` (`nr-cut`, `nr-cut-sm`, `nr-mono`, `nr-glitch`, `nr-blink`, `nr-hazard`, `nr-frame`, `nr-inner`, `nr-btn`…); lo propio de cada página va con su prefijo `er-xx-*`. **No agregues bloques `<style>` en los componentes.**
 - Buenas referencias de lo ya pasado: `Footer`, `Navbar`, `CartDrawer`, `Banner`, `ProductGrid`, `SinglesPage`, `CheckoutPage`, `AdminDashboardPage`.
 - Detalle importante: los **bordes con puntas / esquinas cortadas** estilo cyberpunk.net (ver Footer).
 
@@ -53,6 +54,11 @@ El formulario del Newsletter aún no está conectado al backend (solo `preventDe
 | `/restablecer-password` | ResetPasswordPage |
 | `/carrito` | CartPage |
 | `/checkout` | CheckoutPage |
+| `/buscar?q=` | SearchPage (`useCatalogSearch`: filtra `useSingles` + `useProducts` en el cliente, sin tildes ni mayúsculas). El Navbar muestra sugerencias desde 2 letras (`SearchSuggestions`) |
+| `/preguntas-frecuentes` | FaqPage (`HelpShell`) |
+| `/envios` | ShippingPage (`HelpShell`) |
+| `/contacto` | ContactPage (`HelpShell`, `contact.schema`) |
+| `/pago/exitoso`, `/pago/cancelado`, `/pago/error` | Páginas de resultado de Webpay |
 
 ### Mi cuenta
 | Ruta | Página |
@@ -62,6 +68,7 @@ El formulario del Newsletter aún no está conectado al backend (solo `preventDe
 | `/mi-cuenta/direcciones` | AddressesPage |
 | `/mi-cuenta/pedidos` | OrdersPage (`useOrders`) |
 | `/mi-cuenta/pedidos/:orderId` | OrderDetailPage (`useOrder`) |
+| `/mi-cuenta/favoritos` | FavoritesPage (`useFavorites`) |
 
 ### Admin
 | Ruta | Página |
@@ -81,14 +88,24 @@ El formulario del Newsletter aún no está conectado al backend (solo `preventDe
 | `/admin/clientes/:customerId` | AdminCustomerDetailPage |
 
 ### Base de datos (Supabase)
-Tablas: `games`, `sets`, `cards`, `products`, `sealed_products`, `customers`, `addresses`, `orders`, `order_items`, `user_roles`. RLS activado.
+Tablas: `games`, `sets`, `cards`, `products`, `sealed_products`, `customers`, `addresses`, `orders`, `order_items`, `user_roles`, `favorites`. RLS activado.
+
+`favorites` (`customer_id`, `product_id`, único por par; `grant select, insert, delete` a `authenticated`, porque el proyecto no da permisos automáticos a tablas nuevas). RLS: cada cliente solo ve, agrega y quita los suyos. El corazón (`FavoriteButton`) está en las tarjetas y fichas; sin sesión lleva al login.
 
 ## Pendientes de rediseño
 
-- [ ] Páginas de resultado del pago de Webpay
-- [ ] `HomePage` (el contenedor; sus secciones ya están pasadas)
-- [ ] Páginas de ayuda
-- [ ] `AdminGalleryEditor`
-- [ ] Layout del admin
+- [x] Páginas de resultado del pago de Webpay
+- [x] `HomePage` (el contenedor; ahora incluye `Banner` y `Newsletter`, que antes estaban en `RootLayout`)
+- [x] Páginas de ayuda (Preguntas frecuentes, Envíos, Contacto)
+- [x] `AdminGalleryEditor` (mismo diseño que la galería de `AdminCardsPage`)
+- [x] Layout del admin (`AdminLayout`, `AdminSidebar`, `AdminTopbar`; con menú horizontal en móvil)
 
-Problema conocido: las secciones del Home no ocupaban todo el ancho ni la altura completa; revisarlo al pasar `HomePage`.
+El Home se revisó en desktop y en móvil (390px): todas las secciones ocupan el ancho completo.
+
+## Pendientes de contenido / backend
+
+- [ ] Datos de contacto reales en `src/constants/contact.ts` (correo, WhatsApp, horario). Mientras sean `null`, Contacto muestra "Por definir".
+- [ ] Conectar el formulario de Contacto al backend (hoy solo valida con zod y muestra un toast).
+- [ ] Conectar el formulario del Newsletter al backend (solo `preventDefault`).
+- [ ] Enlaces reales de redes sociales en `socialLinks` (`src/constants/links.tsx`).
+- [ ] Política de cambios y devoluciones (no se incluyó en Preguntas frecuentes).

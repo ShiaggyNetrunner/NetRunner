@@ -23,152 +23,6 @@ import { useAuthStore } from "../store/auth.store";
 import { useCustomer } from "../hooks/customers/useCustomer";
 import { useOrder } from "../hooks/orders/useOrder";
 
-// ==========================================
-// ESTILOS CYBERPUNK: DETALLE DE MI PEDIDO
-// Autocontenido (clases er-ox-*).
-// Paleta: amarillo #fcee0a · cian #00f0ff · magenta #ff2a6d · fondo #07070d
-// ==========================================
-
-const orderStyles = `
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
-
-.er-ox {
-    font-family: 'Rajdhani', sans-serif;
-}
-
-.er-ox-mono {
-    font-family: 'Share Tech Mono', ui-monospace, monospace;
-}
-
-.er-ox-cut {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 18px) 0,
-        100% 18px,
-        100% 100%,
-        18px 100%,
-        0 calc(100% - 18px)
-    );
-}
-
-.er-ox-cut-sm {
-    clip-path: polygon(
-        0 0,
-        calc(100% - 8px) 0,
-        100% 8px,
-        100% 100%,
-        8px 100%,
-        0 calc(100% - 8px)
-    );
-}
-
-.er-ox-hazard {
-    background: repeating-linear-gradient(
-        -45deg,
-        #fcee0a 0px,
-        #fcee0a 8px,
-        #07070d 8px,
-        #07070d 16px
-    );
-}
-
-/* Título con glitch */
-.er-ox-glitch {
-    position: relative;
-    display: inline-block;
-    text-shadow: 2px 0 #ff2a6d, -2px 0 #00f0ff;
-    animation: er-ox-skew 4s infinite steps(1);
-}
-
-.er-ox-glitch::before,
-.er-ox-glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-}
-
-.er-ox-glitch::before {
-    color: #00f0ff;
-    transform: translate(-2px, 0);
-    clip-path: inset(0 0 60% 0);
-    animation: er-ox-a 3s infinite steps(1);
-}
-
-.er-ox-glitch::after {
-    color: #ff2a6d;
-    transform: translate(2px, 0);
-    clip-path: inset(60% 0 0 0);
-    animation: er-ox-b 3.4s infinite steps(1);
-}
-
-@keyframes er-ox-a {
-    0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
-    93% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); }
-    95% { clip-path: inset(50% 0 20% 0); transform: translate(3px, 0); }
-    97% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 0); }
-}
-
-@keyframes er-ox-b {
-    0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
-    91% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
-    94% { clip-path: inset(20% 0 55% 0); transform: translate(-3px, 0); }
-    96% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
-}
-
-@keyframes er-ox-skew {
-    0%, 94%, 100% { transform: none; }
-    95% { transform: skewX(-6deg); }
-    96% { transform: skewX(4deg); }
-}
-
-.er-ox-blink {
-    animation: er-ox-blink 1s infinite steps(1);
-}
-
-@keyframes er-ox-blink {
-    50% { opacity: 0; }
-}
-
-/* Marcos de neón: el borde es un degradado con 1px de padding */
-.er-ox-frame {
-    padding: 1px;
-    background: linear-gradient(
-        135deg,
-        var(--accent, #fcee0a) 0%,
-        rgba(255, 255, 255, 0.08) 35%,
-        rgba(255, 255, 255, 0.08) 65%,
-        var(--accent, #fcee0a) 100%
-    );
-}
-
-.er-ox-frame.is-yellow { --accent: #fcee0a; }
-.er-ox-frame.is-cyan   { --accent: #00f0ff; }
-.er-ox-frame.is-pink   { --accent: #ff2a6d; }
-.er-ox-frame.is-orange { --accent: #ff9a1f; }
-
-.er-ox-inner {
-    background:
-        repeating-linear-gradient(
-            0deg,
-            rgba(255, 255, 255, 0.015) 0px,
-            rgba(255, 255, 255, 0.015) 1px,
-            transparent 1px,
-            transparent 3px
-        ),
-        #0d0d16;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .er-ox-glitch,
-    .er-ox-glitch::before,
-    .er-ox-glitch::after,
-    .er-ox-blink {
-        animation: none;
-    }
-}
-`;
-
 // =====================================================
 // FORMATEAR RUT
 // =====================================================
@@ -230,8 +84,8 @@ const Panel = ({
     flush?: boolean;
     children: ReactNode;
 }) => (
-    <div className={`er-ox-frame er-ox-cut is-${accent}`}>
-        <div className="er-ox-inner er-ox-cut">
+    <div className={`er-ox-frame nr-cut is-${accent}`}>
+        <div className="nr-inner nr-cut">
             <div
                 className={`flex items-center justify-between border-b ${accentBorder[accent]} px-6 py-4`}
             >
@@ -244,7 +98,7 @@ const Panel = ({
                 </div>
 
                 {code && (
-                    <span className="er-ox-mono text-[9px] text-gray-600">
+                    <span className="nr-mono text-[9px] text-gray-600">
                         {code}
                     </span>
                 )}
@@ -256,7 +110,7 @@ const Panel = ({
 );
 
 const Label = ({ children }: { children: ReactNode }) => (
-    <p className="er-ox-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
+    <p className="nr-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
         {children}
     </p>
 );
@@ -273,7 +127,7 @@ const Value = ({
     <p
         className={`mt-1 ${
             mono
-                ? "er-ox-mono text-sm text-gray-300"
+                ? "nr-mono text-sm text-gray-300"
                 : "text-lg font-semibold tracking-wide text-gray-200"
         } ${className}`}
     >
@@ -465,7 +319,7 @@ export const OrderDetailPage = () => {
     };
 
     const backLink =
-        "er-ox-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
+        "nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
 
     // =====================================================
     // CARGANDO
@@ -475,13 +329,11 @@ export const OrderDetailPage = () => {
 
     if (isLoading) {
         return (
-            <section className="er-ox min-h-screen bg-[#07070d] py-16 text-white">
-                <style>{orderStyles}</style>
-
+            <section className="nr-root min-h-screen bg-[#07070d] py-16 text-white">
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-                    <p className="er-ox-mono text-sm uppercase tracking-widest text-[#00f0ff]">
+                    <p className="nr-mono text-sm uppercase tracking-widest text-[#00f0ff]">
                         &gt; Cargando pedido
-                        <span className="er-ox-blink">_</span>
+                        <span className="nr-blink">_</span>
                     </p>
                 </div>
             </section>
@@ -494,13 +346,11 @@ export const OrderDetailPage = () => {
 
     if (isError || !order) {
         return (
-            <section className="er-ox min-h-screen bg-[#07070d] py-16 text-white">
-                <style>{orderStyles}</style>
-
+            <section className="nr-root min-h-screen bg-[#07070d] py-16 text-white">
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
-                    <div className="er-ox-frame is-pink er-ox-cut max-w-xl">
-                        <div className="er-ox-inner er-ox-cut p-8">
-                            <p className="er-ox-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                    <div className="er-ox-frame is-pink nr-cut max-w-xl">
+                        <div className="nr-inner nr-cut p-8">
+                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
                                 // Pedido no encontrado
                             </p>
 
@@ -510,7 +360,7 @@ export const OrderDetailPage = () => {
 
                             <Link
                                 to="/mi-cuenta/pedidos"
-                                className="er-ox-mono mt-6 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#fcee0a] transition-colors hover:text-white"
+                                className="nr-mono mt-6 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#fcee0a] transition-colors hover:text-white"
                             >
                                 <ArrowLeft size={16} />
 
@@ -571,9 +421,7 @@ export const OrderDetailPage = () => {
     // =====================================================
 
     return (
-        <section className="er-ox min-h-screen bg-[#07070d] py-12 text-white sm:py-16">
-            <style>{orderStyles}</style>
-
+        <section className="nr-root min-h-screen bg-[#07070d] py-12 text-white sm:py-16">
             <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
                 {/* ================================= */}
                 {/* VOLVER */}
@@ -593,10 +441,10 @@ export const OrderDetailPage = () => {
                     <div className="flex items-center gap-3">
                         <div
                             aria-hidden="true"
-                            className="er-ox-hazard h-3 w-16"
+                            className="nr-hazard h-3 w-16"
                         />
 
-                        <p className="er-ox-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
+                        <p className="nr-mono text-[11px] uppercase tracking-[0.35em] text-[#fcee0a]">
                             Detalle del pedido
                         </p>
                     </div>
@@ -606,7 +454,7 @@ export const OrderDetailPage = () => {
                             <h1 className="text-5xl font-bold uppercase leading-[0.95] tracking-wider sm:text-6xl">
                                 Pedido{" "}
                                 <span
-                                    className="er-ox-glitch text-[#fcee0a]"
+                                    className="nr-glitch text-[#fcee0a]"
                                     data-text={`#${order.id
                                         .slice(0, 8)
                                         .toUpperCase()}`}
@@ -616,7 +464,7 @@ export const OrderDetailPage = () => {
                             </h1>
 
                             <div className="mt-4 flex flex-wrap items-center gap-4">
-                                <span className="er-ox-mono flex items-center gap-2 text-sm text-gray-400">
+                                <span className="nr-mono flex items-center gap-2 text-sm text-gray-400">
                                     <CalendarDays
                                         size={16}
                                         className="text-[#00f0ff]/70"
@@ -626,7 +474,7 @@ export const OrderDetailPage = () => {
                                 </span>
 
                                 <span
-                                    className={`er-ox-cut-sm er-ox-mono px-3 py-1 text-[10px] uppercase tracking-widest ${getStatusClasses(
+                                    className={`nr-cut-sm nr-mono px-3 py-1 text-[10px] uppercase tracking-widest ${getStatusClasses(
                                         order.status
                                     )}`}
                                 >
@@ -634,7 +482,7 @@ export const OrderDetailPage = () => {
                                 </span>
 
                                 {order.paid_at && (
-                                    <span className="er-ox-mono flex items-center gap-2 text-xs uppercase tracking-widest text-[#39ff88]">
+                                    <span className="nr-mono flex items-center gap-2 text-xs uppercase tracking-widest text-[#39ff88]">
                                         <BadgeCheck size={15} />
 
                                         Pagado {formatDate(order.paid_at)}
@@ -644,7 +492,7 @@ export const OrderDetailPage = () => {
                         </div>
 
                         <div className="md:text-right">
-                            <p className="er-ox-mono text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                            <p className="nr-mono text-[10px] uppercase tracking-[0.25em] text-gray-500">
                                 Total
                             </p>
 
@@ -698,7 +546,7 @@ export const OrderDetailPage = () => {
                                             key={item.id}
                                             className="flex gap-4 p-5 transition-colors hover:bg-[#fcee0a]/[0.03]"
                                         >
-                                            <div className="er-ox-cut-sm flex h-24 w-24 shrink-0 items-center justify-center bg-[#07070d] p-2 shadow-[inset_0_0_0_1px_rgba(0,240,255,0.25)]">
+                                            <div className="nr-cut-sm flex h-24 w-24 shrink-0 items-center justify-center bg-[#07070d] p-2 shadow-[inset_0_0_0_1px_rgba(0,240,255,0.25)]">
                                                 {image ? (
                                                     <img
                                                         src={image}
@@ -715,7 +563,7 @@ export const OrderDetailPage = () => {
 
                                             <div className="min-w-0 flex-1">
                                                 <p
-                                                    className={`er-ox-mono text-[10px] uppercase tracking-[0.2em] ${
+                                                    className={`nr-mono text-[10px] uppercase tracking-[0.2em] ${
                                                         isSingle
                                                             ? "text-[#00f0ff]"
                                                             : "text-[#ff2a6d]"
@@ -731,13 +579,13 @@ export const OrderDetailPage = () => {
                                                 </h3>
 
                                                 {product?.language && (
-                                                    <p className="er-ox-mono mt-2 text-xs uppercase text-gray-500">
+                                                    <p className="nr-mono mt-2 text-xs uppercase text-gray-500">
                                                         {product.language}
                                                     </p>
                                                 )}
 
                                                 <div className="mt-4 flex items-end justify-between gap-4">
-                                                    <p className="er-ox-mono text-xs text-gray-500">
+                                                    <p className="nr-mono text-xs text-gray-500">
                                                         {item.quantity} ×{" "}
                                                         {formatCurrency(
                                                             item.price
@@ -814,7 +662,7 @@ export const OrderDetailPage = () => {
                                 <div className="mt-6 border-t border-dashed border-[#00f0ff]/25 pt-5">
                                     <Label>Número de seguimiento</Label>
 
-                                    <p className="er-ox-mono mt-2 break-all text-lg text-[#fcee0a]">
+                                    <p className="nr-mono mt-2 break-all text-lg text-[#fcee0a]">
                                         {order.shipping_tracking_number}
                                     </p>
                                 </div>
@@ -846,7 +694,7 @@ export const OrderDetailPage = () => {
                                         </div>
 
                                         <span
-                                            className={`er-ox-cut-sm er-ox-mono px-3 py-1 text-[10px] uppercase tracking-widest ${getPaymentStatusClasses(
+                                            className={`nr-cut-sm nr-mono px-3 py-1 text-[10px] uppercase tracking-widest ${getPaymentStatusClasses(
                                                 payment.status
                                             )}`}
                                         >
@@ -939,10 +787,10 @@ export const OrderDetailPage = () => {
                                             Sin pago registrado
                                         </p>
 
-                                        <p className="er-ox-mono mt-2 text-xs leading-6 text-gray-500">
+                                        <p className="nr-mono mt-2 text-xs leading-6 text-gray-500">
                                             &gt; Este pedido todavía no tiene un
                                             intento de pago asociado
-                                            <span className="er-ox-blink text-[#fcee0a]">
+                                            <span className="nr-blink text-[#fcee0a]">
                                                 _
                                             </span>
                                         </p>
@@ -1048,13 +896,13 @@ export const OrderDetailPage = () => {
                                     </p>
 
                                     {shippingAddressLine2 && (
-                                        <p className="er-ox-mono">
+                                        <p className="nr-mono">
                                             {shippingAddressLine2}
                                         </p>
                                     )}
 
                                     {(shippingCity || shippingState) && (
-                                        <p className="er-ox-mono mt-3 text-[#00f0ff]/80">
+                                        <p className="nr-mono mt-3 text-[#00f0ff]/80">
                                             {shippingCity ?? ""}
 
                                             {shippingCity && shippingState
@@ -1066,26 +914,26 @@ export const OrderDetailPage = () => {
                                     )}
 
                                     {shippingCountry && (
-                                        <p className="er-ox-mono">
+                                        <p className="nr-mono">
                                             {shippingCountry}
                                         </p>
                                     )}
 
                                     {shippingPostalCode && (
-                                        <p className="er-ox-mono mt-2 text-xs text-gray-600">
+                                        <p className="nr-mono mt-2 text-xs text-gray-600">
                                             Código postal: {shippingPostalCode}
                                         </p>
                                     )}
 
                                     {hasShippingSnapshot && (
-                                        <p className="er-ox-mono mt-4 border-t border-dashed border-[#00f0ff]/25 pt-4 text-[10px] uppercase tracking-widest text-gray-600">
+                                        <p className="nr-mono mt-4 border-t border-dashed border-[#00f0ff]/25 pt-4 text-[10px] uppercase tracking-widest text-gray-600">
                                             // Datos registrados al realizar
                                             la compra
                                         </p>
                                     )}
                                 </div>
                             ) : (
-                                <p className="er-ox-mono text-sm text-gray-500">
+                                <p className="nr-mono text-sm text-gray-500">
                                     &gt; Sin información de dirección
                                 </p>
                             )}
@@ -1103,7 +951,7 @@ export const OrderDetailPage = () => {
                         >
                             <div className="space-y-4">
                                 <div className="flex items-center justify-between">
-                                    <span className="er-ox-mono text-xs uppercase tracking-widest text-gray-500">
+                                    <span className="nr-mono text-xs uppercase tracking-widest text-gray-500">
                                         Subtotal
                                     </span>
 
@@ -1113,7 +961,7 @@ export const OrderDetailPage = () => {
                                 </div>
 
                                 <div className="flex items-center justify-between">
-                                    <span className="er-ox-mono text-xs uppercase tracking-widest text-gray-500">
+                                    <span className="nr-mono text-xs uppercase tracking-widest text-gray-500">
                                         Envío
                                     </span>
 
@@ -1124,7 +972,7 @@ export const OrderDetailPage = () => {
 
                                 <div className="border-t border-dashed border-[#fcee0a]/30 pt-4">
                                     <div className="flex items-end justify-between gap-4">
-                                        <span className="er-ox-mono text-xs uppercase tracking-widest text-[#fcee0a]">
+                                        <span className="nr-mono text-xs uppercase tracking-widest text-[#fcee0a]">
                                             Total
                                         </span>
 
@@ -1142,8 +990,8 @@ export const OrderDetailPage = () => {
 
                         {order.status === "pending_payment" &&
                             order.payment_expires_at && (
-                                <div className="er-ox-frame is-orange er-ox-cut">
-                                    <div className="er-ox-inner er-ox-cut p-5">
+                                <div className="er-ox-frame is-orange nr-cut">
+                                    <div className="nr-inner nr-cut p-5">
                                         <div className="flex items-start gap-3">
                                             <Clock3
                                                 size={18}
@@ -1151,16 +999,16 @@ export const OrderDetailPage = () => {
                                             />
 
                                             <div>
-                                                <p className="er-ox-mono text-[11px] uppercase tracking-[0.25em] text-[#ff9a1f]">
+                                                <p className="nr-mono text-[11px] uppercase tracking-[0.25em] text-[#ff9a1f]">
                                                     // Pago pendiente
                                                 </p>
 
-                                                <p className="er-ox-mono mt-2 text-xs leading-6 text-gray-500">
+                                                <p className="nr-mono mt-2 text-xs leading-6 text-gray-500">
                                                     &gt; Esta reserva
                                                     permanecerá activa
                                                     temporalmente mientras se
                                                     verifica el pago
-                                                    <span className="er-ox-blink text-[#ff9a1f]">
+                                                    <span className="nr-blink text-[#ff9a1f]">
                                                         _
                                                     </span>
                                                 </p>

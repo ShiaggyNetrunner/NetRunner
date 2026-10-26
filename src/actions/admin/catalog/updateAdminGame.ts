@@ -4,6 +4,7 @@ interface UpdateAdminGameParams {
     id: string;
     name: string;
     slug: string;
+    imageUrl?: string | null;
 }
 
 export const updateAdminGame =
@@ -11,6 +12,7 @@ export const updateAdminGame =
         id,
         name,
         slug,
+        imageUrl,
     }: UpdateAdminGameParams) => {
         const {
             data,
@@ -25,6 +27,10 @@ export const updateAdminGame =
                     slug
                         .trim()
                         .toLowerCase(),
+
+                image_url:
+                    imageUrl?.trim() ||
+                    null,
             })
             .eq(
                 "id",
@@ -33,7 +39,8 @@ export const updateAdminGame =
             .select(`
                 id,
                 name,
-                slug
+                slug,
+                image_url
             `)
             .single();
 

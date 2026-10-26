@@ -34,6 +34,18 @@ export const useCreateAdminSet =
                                 "admin-product-catalog",
                             ],
                         }),
+
+                        queryClient.invalidateQueries({
+                            queryKey: [
+                                "latest-sets",
+                            ],
+                        }),
+
+                        queryClient.invalidateQueries({
+                            queryKey: [
+                                "games",
+                            ],
+                        }),
                     ]);
                 },
         });
@@ -60,6 +72,18 @@ export const useUpdateAdminSet =
                         queryClient.invalidateQueries({
                             queryKey: [
                                 "admin-product-catalog",
+                            ],
+                        }),
+
+                        queryClient.invalidateQueries({
+                            queryKey: [
+                                "latest-sets",
+                            ],
+                        }),
+
+                        queryClient.invalidateQueries({
+                            queryKey: [
+                                "games",
                             ],
                         }),
                     ]);

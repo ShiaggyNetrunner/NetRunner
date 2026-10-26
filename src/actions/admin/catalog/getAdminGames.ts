@@ -10,7 +10,8 @@ export const getAdminGames =
             .select(`
                 id,
                 name,
-                slug
+                slug,
+                image_url
             `)
             .order(
                 "name",

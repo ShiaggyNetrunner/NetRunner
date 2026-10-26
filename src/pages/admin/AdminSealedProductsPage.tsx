@@ -15,6 +15,7 @@ import { Link } from "react-router-dom";
 
 import toast from "react-hot-toast";
 
+import { AdminImagePickerButton } from "../../components/admin/storage/AdminImagePickerButton";
 import { AdminGalleryEditor } from "../../components/admin/AdminGalleryEditor";
 
 import { useAdminGames } from "../../hooks/admin/catalog/useAdminGames";
@@ -475,15 +476,22 @@ export const AdminSealedProductsPage = () => {
                             <label className="md:col-span-2">
                                 <span className={labelClass}>URL portada</span>
 
-                                <input
-                                    type="url"
-                                    value={imageUrl}
-                                    onChange={(event) =>
-                                        setImageUrl(event.target.value)
-                                    }
-                                    placeholder="https://..."
-                                    className={inputClass}
-                                />
+                                <div className="flex gap-2">
+                                    <input
+                                        type="url"
+                                        value={imageUrl}
+                                        onChange={(event) =>
+                                            setImageUrl(event.target.value)
+                                        }
+                                        placeholder="https://..."
+                                        className={inputClass}
+                                    />
+
+                                    <AdminImagePickerButton
+                                        onSelect={setImageUrl}
+                                        className="mt-2"
+                                    />
+                                </div>
                             </label>
                         </div>
 

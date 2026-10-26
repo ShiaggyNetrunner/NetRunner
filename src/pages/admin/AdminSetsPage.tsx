@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import {
     ArrowLeft,
     CalendarDays,
+    ImageIcon,
     Layers3,
     Pencil,
     Plus,
@@ -14,6 +15,8 @@ import {
 import { Link } from "react-router-dom";
 
 import toast from "react-hot-toast";
+
+import { AdminImagePickerButton } from "../../components/admin/storage/AdminImagePickerButton";
 
 import { useAdminGames } from "../../hooks/admin/catalog/useAdminGames";
 
@@ -61,6 +64,8 @@ export const AdminSetsPage = () => {
 
     const [releaseDate, setReleaseDate] = useState("");
 
+    const [imageUrl, setImageUrl] = useState("");
+
     // =====================================================
     // LIMPIAR
     // =====================================================
@@ -70,6 +75,7 @@ export const AdminSetsPage = () => {
         setName("");
         setCode("");
         setReleaseDate("");
+        setImageUrl("");
 
         setEditingId(null);
 
@@ -99,6 +105,7 @@ export const AdminSetsPage = () => {
                 name: name.trim(),
                 code: code.trim() || null,
                 releaseDate: releaseDate || null,
+                imageUrl: imageUrl.trim() || null,
             });
 
             toast.success("Set creado correctamente.");
@@ -125,6 +132,8 @@ export const AdminSetsPage = () => {
         setCode(set.code ?? "");
 
         setReleaseDate(set.release_date ?? "");
+
+        setImageUrl(set.image_url ?? "");
 
         setIsCreating(false);
     };
@@ -153,6 +162,7 @@ export const AdminSetsPage = () => {
                 name: name.trim(),
                 code: code.trim() || null,
                 releaseDate: releaseDate || null,
+                imageUrl: imageUrl.trim() || null,
             });
 
             toast.success("Set actualizado correctamente.");
@@ -415,6 +425,48 @@ export const AdminSetsPage = () => {
                             </label>
                         </div>
 
+                        <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end">
+                            <label className="flex-1">
+                                <span className={labelClass}>URL imagen</span>
+
+                                <div className="flex gap-2">
+                                    <input
+                                        type="url"
+                                        value={imageUrl}
+                                        onChange={(event) =>
+                                            setImageUrl(event.target.value)
+                                        }
+                                        placeholder="https://..."
+                                        className="er-input er-mono er-cut-sm mt-2 w-full px-4 py-3 text-sm"
+                                    />
+
+                                    <AdminImagePickerButton
+                                        onSelect={setImageUrl}
+                                        className="mt-2"
+                                    />
+                                </div>
+
+                                <span className="er-mono mt-2 block text-[10px] text-gray-600">
+                                    &gt; Se muestra en el Home, en "Explora el universo" del juego
+                                </span>
+                            </label>
+
+                            <div className="er-cut-sm flex h-28 w-24 shrink-0 items-center justify-center bg-[#07070d] p-2 shadow-[inset_0_0_0_1px_rgba(0,240,255,0.2)]">
+                                {imageUrl.trim() ? (
+                                    <img
+                                        src={imageUrl.trim()}
+                                        alt="Vista previa del set"
+                                        className="h-full w-full object-contain"
+                                    />
+                                ) : (
+                                    <ImageIcon
+                                        size={20}
+                                        className="text-gray-700"
+                                    />
+                                )}
+                            </div>
+                        </div>
+
                         <button
                             type="button"
                             onClick={editingId ? handleUpdate : handleCreate}
@@ -505,11 +557,21 @@ export const AdminSetsPage = () => {
                                         className="er-row border-b border-white/5 last:border-0"
                                     >
                                         <td className="px-5 py-5">
-                                            <div className="flex items-center gap-3">
-                                                <Layers3
-                                                    size={18}
-                                                    className="text-[#fcee0a]"
-                                                />
+                                            <div className="flex items-center gap-4">
+                                                <div className="er-cut-sm flex h-16 w-14 shrink-0 items-center justify-center bg-[#07070d] p-1.5 shadow-[inset_0_0_0_1px_rgba(0,240,255,0.2)]">
+                                                    {set.image_url ? (
+                                                        <img
+                                                            src={set.image_url}
+                                                            alt={set.name}
+                                                            className="h-full w-full object-contain"
+                                                        />
+                                                    ) : (
+                                                        <Layers3
+                                                            size={18}
+                                                            className="text-[#fcee0a]"
+                                                        />
+                                                    )}
+                                                </div>
 
                                                 <p className="text-xl font-semibold uppercase tracking-wide text-gray-100">
                                                     {set.name}

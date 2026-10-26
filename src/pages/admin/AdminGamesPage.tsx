@@ -1,10 +1,20 @@
 import { useState } from "react";
 
-import { ArrowLeft, Pencil, Plus, Save, Swords, X } from "lucide-react";
+import {
+    ArrowLeft,
+    ImageIcon,
+    Pencil,
+    Plus,
+    Save,
+    Swords,
+    X,
+} from "lucide-react";
 
 import { Link } from "react-router-dom";
 
 import toast from "react-hot-toast";
+
+import { AdminImagePickerButton } from "../../components/admin/storage/AdminImagePickerButton";
 
 import { useAdminGames } from "../../hooks/admin/catalog/useAdminGames";
 
@@ -38,6 +48,8 @@ export const AdminGamesPage = () => {
 
     const [slug, setSlug] = useState("");
 
+    const [imageUrl, setImageUrl] = useState("");
+
     // =====================================================
     // LIMPIAR FORMULARIO
     // =====================================================
@@ -45,6 +57,7 @@ export const AdminGamesPage = () => {
     const resetForm = () => {
         setName("");
         setSlug("");
+        setImageUrl("");
         setEditingId(null);
         setIsCreating(false);
     };
@@ -72,6 +85,7 @@ export const AdminGamesPage = () => {
             await createGame.mutateAsync({
                 name: name.trim(),
                 slug: finalSlug,
+                imageUrl: imageUrl.trim() || null,
             });
 
             toast.success("Juego creado correctamente.");
@@ -95,6 +109,8 @@ export const AdminGamesPage = () => {
 
         setSlug(game.slug);
 
+        setImageUrl(game.image_url ?? "");
+
         setIsCreating(false);
     };
 
@@ -110,6 +126,7 @@ export const AdminGamesPage = () => {
                 id: editingId,
                 name: name.trim(),
                 slug: createSlug(slug),
+                imageUrl: imageUrl.trim() || null,
             });
 
             toast.success("Juego actualizado correctamente.");
@@ -290,6 +307,48 @@ export const AdminGamesPage = () => {
                             </label>
                         </div>
 
+                        <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end">
+                            <label className="flex-1">
+                                <span className={labelClass}>URL imagen</span>
+
+                                <div className="flex gap-2">
+                                    <input
+                                        type="url"
+                                        value={imageUrl}
+                                        onChange={(event) =>
+                                            setImageUrl(event.target.value)
+                                        }
+                                        placeholder="https://..."
+                                        className="er-input er-mono er-cut-sm mt-2 w-full px-4 py-3 text-sm"
+                                    />
+
+                                    <AdminImagePickerButton
+                                        onSelect={setImageUrl}
+                                        className="mt-2"
+                                    />
+                                </div>
+
+                                <span className="er-mono mt-2 block text-[10px] text-gray-600">
+                                    &gt; Portada del juego en /juegos. Usa una imagen horizontal (ej: 1600×900)
+                                </span>
+                            </label>
+
+                            <div className="er-cut-sm flex h-24 w-40 shrink-0 items-center justify-center overflow-hidden bg-[#07070d] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.2)]">
+                                {imageUrl.trim() ? (
+                                    <img
+                                        src={imageUrl.trim()}
+                                        alt="Vista previa del juego"
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    <ImageIcon
+                                        size={20}
+                                        className="text-gray-700"
+                                    />
+                                )}
+                            </div>
+                        </div>
+
                         <button
                             type="button"
                             onClick={editingId ? handleUpdate : handleCreate}
@@ -320,11 +379,19 @@ export const AdminGamesPage = () => {
                                     className="er-row flex items-center justify-between gap-5 p-5"
                                 >
                                     <div className="flex min-w-0 items-center gap-4">
-                                        <div className="er-cut-sm flex h-12 w-12 shrink-0 items-center justify-center bg-[#07070d] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.35)]">
-                                            <Swords
-                                                size={20}
-                                                className="text-[#fcee0a]"
-                                            />
+                                        <div className="er-cut-sm flex h-12 w-20 shrink-0 items-center justify-center overflow-hidden bg-[#07070d] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.35)]">
+                                            {game.image_url ? (
+                                                <img
+                                                    src={game.image_url}
+                                                    alt={game.name}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            ) : (
+                                                <Swords
+                                                    size={20}
+                                                    className="text-[#fcee0a]"
+                                                />
+                                            )}
                                         </div>
 
                                         <div className="min-w-0">

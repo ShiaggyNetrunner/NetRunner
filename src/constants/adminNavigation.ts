@@ -1,6 +1,7 @@
 import {
     Boxes,
     ClipboardList,
+    Images,
     LayoutDashboard,
     Package,
     Tags,
@@ -46,5 +47,10 @@ export const adminNavigation: AdminNavigationItem[] = [
         name: "Clientes",
         path: "/admin/clientes",
         icon: Users,
+    },
+    {
+        name: "Imágenes",
+        path: "/admin/imagenes",
+        icon: Images,
     },
 ];

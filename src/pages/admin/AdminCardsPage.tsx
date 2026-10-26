@@ -16,6 +16,8 @@ import { Link } from "react-router-dom";
 
 import toast from "react-hot-toast";
 
+import { AdminImagePickerButton } from "../../components/admin/storage/AdminImagePickerButton";
+
 import { useAdminGames } from "../../hooks/admin/catalog/useAdminGames";
 
 import { useAdminSets } from "../../hooks/admin/catalog/useAdminSets";
@@ -689,15 +691,22 @@ export const AdminCardsPage = () => {
                                         URL portada
                                     </span>
 
-                                    <input
-                                        type="url"
-                                        value={imageUrl}
-                                        onChange={(event) =>
-                                            setImageUrl(event.target.value)
-                                        }
-                                        placeholder="https://..."
-                                        className={inputClass}
-                                    />
+                                    <div className="flex gap-2">
+                                        <input
+                                            type="url"
+                                            value={imageUrl}
+                                            onChange={(event) =>
+                                                setImageUrl(event.target.value)
+                                            }
+                                            placeholder="https://..."
+                                            className={inputClass}
+                                        />
+
+                                        <AdminImagePickerButton
+                                            onSelect={setImageUrl}
+                                            className="mt-2"
+                                        />
+                                    </div>
                                 </label>
                             </div>
 
@@ -789,19 +798,32 @@ export const AdminCardsPage = () => {
                                                             )}
                                                         </div>
 
-                                                        <input
-                                                            type="url"
-                                                            value={galleryImage}
-                                                            onChange={(event) =>
-                                                                updateGalleryImage(
-                                                                    index,
-                                                                    event.target
-                                                                        .value
-                                                                )
-                                                            }
-                                                            placeholder="https://..."
-                                                            className="er-input er-mono er-cut-sm mt-3 w-full px-3 py-2.5 text-xs"
-                                                        />
+                                                        <div className="mt-3 flex gap-2">
+                                                            <input
+                                                                type="url"
+                                                                value={galleryImage}
+                                                                onChange={(event) =>
+                                                                    updateGalleryImage(
+                                                                        index,
+                                                                        event.target
+                                                                            .value
+                                                                    )
+                                                                }
+                                                                placeholder="https://..."
+                                                                className="er-input er-mono er-cut-sm w-full min-w-0 px-3 py-2.5 text-xs"
+                                                            />
+
+                                                            <AdminImagePickerButton
+                                                                label=""
+                                                                onSelect={(url) =>
+                                                                    updateGalleryImage(
+                                                                        index,
+                                                                        url
+                                                                    )
+                                                                }
+                                                                className="px-3"
+                                                            />
+                                                        </div>
 
                                                         <button
                                                             type="button"

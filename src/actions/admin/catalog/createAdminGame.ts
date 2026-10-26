@@ -3,12 +3,14 @@ import { supabase } from "../../../utils/client";
 interface CreateAdminGameParams {
     name: string;
     slug: string;
+    imageUrl?: string | null;
 }
 
 export const createAdminGame =
     async ({
         name,
         slug,
+        imageUrl,
     }: CreateAdminGameParams) => {
         const {
             data,
@@ -23,11 +25,16 @@ export const createAdminGame =
                     slug
                         .trim()
                         .toLowerCase(),
+
+                image_url:
+                    imageUrl?.trim() ||
+                    null,
             })
             .select(`
                 id,
                 name,
-                slug
+                slug,
+                image_url
             `)
             .single();
 

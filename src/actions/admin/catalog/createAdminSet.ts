@@ -5,6 +5,7 @@ interface CreateAdminSetParams {
     name: string;
     code?: string | null;
     releaseDate?: string | null;
+    imageUrl?: string | null;
 }
 
 export const createAdminSet =
@@ -13,6 +14,7 @@ export const createAdminSet =
         name,
         code,
         releaseDate,
+        imageUrl,
     }: CreateAdminSetParams) => {
         const {
             data,
@@ -33,13 +35,18 @@ export const createAdminSet =
                 release_date:
                     releaseDate ||
                     null,
+
+                image_url:
+                    imageUrl?.trim() ||
+                    null,
             })
             .select(`
                 id,
                 game_id,
                 name,
                 code,
-                release_date
+                release_date,
+                image_url
             `)
             .single();
 

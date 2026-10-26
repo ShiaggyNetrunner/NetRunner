@@ -13,6 +13,7 @@ export const getAdminSets =
                 name,
                 code,
                 release_date,
+                image_url,
 
                 game:games!sets_game_id_fkey (
                     id,

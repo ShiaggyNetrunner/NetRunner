@@ -6,6 +6,7 @@ interface UpdateAdminSetParams {
     name: string;
     code?: string | null;
     releaseDate?: string | null;
+    imageUrl?: string | null;
 }
 
 export const updateAdminSet =
@@ -15,6 +16,7 @@ export const updateAdminSet =
         name,
         code,
         releaseDate,
+        imageUrl,
     }: UpdateAdminSetParams) => {
         const {
             data,
@@ -35,6 +37,10 @@ export const updateAdminSet =
                 release_date:
                     releaseDate ||
                     null,
+
+                image_url:
+                    imageUrl?.trim() ||
+                    null,
             })
             .eq(
                 "id",
@@ -45,7 +51,8 @@ export const updateAdminSet =
                 game_id,
                 name,
                 code,
-                release_date
+                release_date,
+                image_url
             `)
             .single();
 

@@ -4,6 +4,8 @@ import {
     Trash2,
 } from "lucide-react";
 
+import { AdminImagePickerButton } from "./storage/AdminImagePickerButton";
+
 interface AdminGalleryEditorProps {
     title?: string;
     coverImageUrl: string;
@@ -164,18 +166,28 @@ export const AdminGalleryEditor = ({
                                             )}
                                         </div>
 
-                                        <input
-                                            type="url"
-                                            value={image}
-                                            onChange={(event) =>
-                                                updateImage(
-                                                    index,
-                                                    event.target.value
-                                                )
-                                            }
-                                            placeholder="https://..."
-                                            className="er-input er-mono er-cut-sm mt-3 w-full px-3 py-2.5 text-xs"
-                                        />
+                                        <div className="mt-3 flex gap-2">
+                                            <input
+                                                type="url"
+                                                value={image}
+                                                onChange={(event) =>
+                                                    updateImage(
+                                                        index,
+                                                        event.target.value
+                                                    )
+                                                }
+                                                placeholder="https://..."
+                                                className="er-input er-mono er-cut-sm w-full min-w-0 px-3 py-2.5 text-xs"
+                                            />
+
+                                            <AdminImagePickerButton
+                                                label=""
+                                                onSelect={(url) =>
+                                                    updateImage(index, url)
+                                                }
+                                                className="px-3"
+                                            />
+                                        </div>
 
                                         <button
                                             type="button"

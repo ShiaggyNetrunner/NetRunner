@@ -25,6 +25,7 @@ export const useGameCatalog = (
 
     return {
         game: data?.game,
+        sets: data?.sets ?? [],
         singles: data?.singles ?? [],
         products: data?.products ?? [],
         isLoading,

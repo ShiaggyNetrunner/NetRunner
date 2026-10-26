@@ -1,6 +1,9 @@
 import { Banner } from "../components/home/Banner";
 import { ProductGrid } from "../components/home/ProductGrid";
-import { Brands } from "../components/home/Brands";
+import {
+    GameExpansions,
+    pokemonLocalCovers,
+} from "../components/home/GameExpansions";
 import { FeatureGrid } from "../components/home/FeatureGrid";
 import { Newsletter } from "../components/home/Newsletter";
 
@@ -18,7 +21,18 @@ export const HomePage = () => {
 
             <ProductGrid title="Productos destacados" />
 
-            <Brands />
+            <GameExpansions
+                gameName="cyberpunk%"
+                title="Cyberpunk TCG"
+                accent="cyan"
+                description="Las expansiones más recientes de Night City para armar tu mazo y salir a la calle"
+            />
+
+            <GameExpansions
+                gameName="pok%mon"
+                title="Pokémon TCG"
+                localCovers={pokemonLocalCovers}
+            />
 
             <FeatureGrid />
 

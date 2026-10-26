@@ -36,192 +36,104 @@ export const getGameCatalog = async (
     }
 
     // =====================================================
-    // EXPANSIONES
+    // EXPANSIONES, SINGLES Y SELLADOS
+    // Los productos se filtran por juego con joins
+    // (!inner), sin mandar listas de IDs en la URL.
     // =====================================================
 
-    const {
-        data: sets,
-        error: setsError,
-    } = await supabase
-        .from("sets")
-        .select(`
-            id,
-            name
-        `)
-        .eq("game_id", game.id);
+    const [
+        setsQuery,
+        singlesQuery,
+        productsQuery,
+    ] = await Promise.all([
+        supabase
+            .from("sets")
+            .select(`
+                id,
+                name,
+                release_date
+            `)
+            .eq("game_id", game.id)
+            .order("release_date", {
+                ascending: false,
+                nullsFirst: false,
+            }),
 
-    if (setsError) {
-        console.error(
-            "Error cargando expansiones:",
-            setsError
-        );
+        supabase
+            .from("products")
+            .select(`
+                id,
+                sku,
+                language,
+                price,
+                stock,
+                created_at,
 
-        throw setsError;
-    }
-
-    const setIds =
-        sets?.map((set) => set.id) ?? [];
-
-    if (setIds.length === 0) {
-        return {
-            game,
-            singles: [],
-            products: [],
-        };
-    }
-
-    // =====================================================
-    // CARTAS
-    // =====================================================
-
-    const {
-        data: cards,
-        error: cardsError,
-    } = await supabase
-        .from("cards")
-        .select("id")
-        .in("set_id", setIds);
-
-    if (cardsError) {
-        console.error(
-            "Error cargando cartas:",
-            cardsError
-        );
-
-        throw cardsError;
-    }
-
-    // =====================================================
-    // PRODUCTOS SELLADOS
-    // =====================================================
-
-    const {
-        data: sealedProducts,
-        error: sealedError,
-    } = await supabase
-        .from("sealed_products")
-        .select("id")
-        .in("set_id", setIds);
-
-    if (sealedError) {
-        console.error(
-            "Error cargando productos sellados:",
-            sealedError
-        );
-
-        throw sealedError;
-    }
-
-    const cardIds =
-        cards?.map(
-            (card) => card.id
-        ) ?? [];
-
-    const sealedIds =
-        sealedProducts?.map(
-            (sealed) => sealed.id
-        ) ?? [];
-
-    // =====================================================
-    // SINGLES
-    // =====================================================
-
-    const singlesQuery =
-        cardIds.length > 0
-            ? await supabase
-                .from("products")
-                .select(`
+                card:cards!products_card_id_fkey!inner (
                     id,
-                    sku,
-                    language,
-                    price,
-                    stock,
-                    created_at,
+                    name,
+                    number,
+                    image_url,
 
-                    card:cards!products_card_id_fkey (
+                    set:sets!cards_set_id_fkey!inner (
                         id,
                         name,
-                        number,
-                        image_url,
-
-                        set:sets!cards_set_id_fkey (
-                            id,
-                            name
-                        )
+                        game_id
                     )
-                `)
-                .eq("type", "single")
-                .eq("active", true)
-                .in("card_id", cardIds)
-                .order("created_at", {
-                    ascending: false,
-                })
-                .limit(20)
-            : null;
-
-    if (singlesQuery?.error) {
-        console.error(
-            "Error cargando singles:",
-            singlesQuery.error
-        );
-
-        throw singlesQuery.error;
-    }
-
-    const singles =
-        singlesQuery?.data ?? [];
-
-    // =====================================================
-    // PRODUCTOS
-    // =====================================================
-
-    const productsQuery =
-        sealedIds.length > 0
-            ? await supabase
-                .from("products")
-                .select(`
-                    id,
-                    sku,
-                    language,
-                    price,
-                    stock,
-                    created_at,
-
-                    sealed_product:sealed_products!products_sealed_product_id_fkey (
-                        id,
-                        name,
-                        type,
-                        image_url,
-
-                        set:sets!sealed_products_set_id_fkey (
-                            id,
-                            name
-                        )
-                    )
-                `)
-                .eq("type", "sealed")
-                .eq("active", true)
-                .in(
-                    "sealed_product_id",
-                    sealedIds
                 )
-                .order("created_at", {
-                    ascending: false,
-                })
-                .limit(20)
-            : null;
+            `)
+            .eq("type", "single")
+            .eq("active", true)
+            .eq("card.set.game_id", game.id)
+            .order("created_at", {
+                ascending: false,
+            }),
 
-    if (productsQuery?.error) {
-        console.error(
-            "Error cargando productos:",
-            productsQuery.error
-        );
+        supabase
+            .from("products")
+            .select(`
+                id,
+                sku,
+                language,
+                price,
+                stock,
+                created_at,
 
-        throw productsQuery.error;
+                sealed_product:sealed_products!products_sealed_product_id_fkey!inner (
+                    id,
+                    name,
+                    type,
+                    image_url,
+
+                    set:sets!sealed_products_set_id_fkey!inner (
+                        id,
+                        name,
+                        game_id
+                    )
+                )
+            `)
+            .eq("type", "sealed")
+            .eq("active", true)
+            .eq("sealed_product.set.game_id", game.id)
+            .order("created_at", {
+                ascending: false,
+            }),
+    ]);
+
+    for (const [label, query] of [
+        ["expansiones", setsQuery],
+        ["singles", singlesQuery],
+        ["productos", productsQuery],
+    ] as const) {
+        if (query.error) {
+            console.error(
+                `Error cargando ${label}:`,
+                query.error
+            );
+
+            throw query.error;
+        }
     }
-
-    const products =
-        productsQuery?.data ?? [];
 
     // =====================================================
     // RESULTADO
@@ -229,7 +141,8 @@ export const getGameCatalog = async (
 
     return {
         game,
-        singles,
-        products,
+        sets: setsQuery.data ?? [],
+        singles: singlesQuery.data ?? [],
+        products: productsQuery.data ?? [],
     };
 };

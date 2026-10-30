@@ -37,6 +37,31 @@ export const useRouteSeo = () => {
 };
 
 // =====================================================
+// DATOS ESTRUCTURADOS (JSON-LD)
+// Se agrega al <head> con textContent (nunca como HTML)
+// y se quita al salir de la página.
+// =====================================================
+
+export const useJsonLd = (data: object | null) => {
+    const json = data ? JSON.stringify(data) : null;
+
+    useEffect(() => {
+        if (!json) {
+            return;
+        }
+
+        const script = document.createElement("script");
+        script.type = "application/ld+json";
+        script.textContent = json;
+        document.head.appendChild(script);
+
+        return () => {
+            script.remove();
+        };
+    }, [json]);
+};
+
+// =====================================================
 // SEO DE UNA PÁGINA CON DATOS
 // null mientras carga: se mantiene lo anterior.
 // =====================================================

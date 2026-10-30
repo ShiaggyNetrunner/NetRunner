@@ -29,6 +29,89 @@ export interface SeoOptions {
     noindex?: boolean;
 }
 
+// =====================================================
+// JSON-LD DE UNA FICHA (Product + Offer + BreadcrumbList)
+// Google lo usa para mostrar precio y stock en resultados.
+// =====================================================
+
+interface ProductJsonLdInput {
+    name: string;
+    description?: string | null;
+    images: string[];
+    sku: string;
+    price: number;
+    inStock: boolean;
+    brand?: string | null;
+    // Los sellados son nuevos; los singles no tienen un
+    // estado registrado todavía, así que no se declara.
+    isNew: boolean;
+    listing: { name: string; path: string };
+}
+
+export const buildProductJsonLd = ({
+    name,
+    description,
+    images,
+    sku,
+    price,
+    inStock,
+    brand,
+    isNew,
+    listing,
+}: ProductJsonLdInput) => {
+    const origin = window.location.origin;
+
+    const url = `${origin}${window.location.pathname}`;
+
+    return {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Product",
+                name,
+                ...(description ? { description } : {}),
+                image: images.map(toAbsolute),
+                sku,
+                ...(brand
+                    ? { brand: { "@type": "Brand", name: brand } }
+                    : {}),
+                offers: {
+                    "@type": "Offer",
+                    url,
+                    priceCurrency: "CLP",
+                    // Número plano: nunca el texto formateado
+                    price: String(Math.round(price)),
+                    availability: inStock
+                        ? "https://schema.org/InStock"
+                        : "https://schema.org/OutOfStock",
+                    ...(isNew
+                        ? { itemCondition: "https://schema.org/NewCondition" }
+                        : {}),
+                    seller: { "@type": "Organization", name: SITE_NAME },
+                },
+            },
+            {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                    {
+                        "@type": "ListItem",
+                        position: 1,
+                        name: "Inicio",
+                        item: `${origin}/`,
+                    },
+                    {
+                        "@type": "ListItem",
+                        position: 2,
+                        name: listing.name,
+                        item: `${origin}${listing.path}`,
+                    },
+                    { "@type": "ListItem", position: 3, name },
+                ],
+            },
+        ],
+    };
+};
+
 const setMeta = (
     attribute: "name" | "property",
     key: string,

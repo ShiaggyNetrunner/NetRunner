@@ -296,6 +296,7 @@ export const GameDetailPage = () => {
 
                                     <select
                                         id="game-set-filter"
+                                        aria-label="Filtrar por expansión"
                                         value={setIdFilter}
                                         onChange={(event) => {
                                             setSetIdFilter(event.target.value);

@@ -1184,6 +1184,15 @@
     transition: color 0.15s, transform 0.15s, filter 0.15s;
 }
 
+/* Área táctil más grande sin cambiar el diseño: el ícono mide
+   21px; esto la lleva a ~35x45px. En horizontal llena solo el
+   espacio entre íconos (gap-3.5) para que no se pisen. */
+.er-nav-icon::before {
+    content: "";
+    position: absolute;
+    inset: -12px -7px;
+}
+
 .er-nav-icon:hover {
     color: #fcee0a;
     transform: translateY(-2px);

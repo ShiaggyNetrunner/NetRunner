@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 
 import { useSingle } from "../hooks/products/useSingle";
-import { useSeo } from "../hooks/useSeo";
+import { useJsonLd, useSeo } from "../hooks/useSeo";
 import { useCartStore } from "../store/cart.store";
-import { formatClp } from "../utils/seo";
+import { buildProductJsonLd, formatClp } from "../utils/seo";
 
 import { FavoriteButton } from "../components/products/FavoriteButton";
 
@@ -67,6 +67,25 @@ export const SingleDetailPage = () => {
                     description: `Compra ${seoName || "esta carta"}${seoCard?.set?.name ? ` de ${seoCard.set.name}` : ""} a ${formatClp(Number(single.price))} en NetRunner. ${single.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago con Webpay.`,
                     image: seoCard?.image_url,
                 }
+    );
+
+    useJsonLd(
+        single && seoCard
+            ? buildProductJsonLd({
+                  name: seoName || "Carta TCG",
+                  description: seoCard.description,
+                  images: [
+                      seoCard.image_url,
+                      ...(seoCard.images ?? []).map((image) => image.image_url),
+                  ].filter((image): image is string => Boolean(image)),
+                  sku: single.sku,
+                  price: Number(single.price),
+                  inStock: single.stock > 0,
+                  brand: seoCard.set?.game?.name,
+                  isNew: false,
+                  listing: { name: "Singles", path: "/singles" },
+              })
+            : null
     );
 
     // =====================================================

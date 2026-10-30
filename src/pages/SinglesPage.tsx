@@ -284,6 +284,7 @@ export const SinglesPage = () => {
                 <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     {/* Juego */}
                     <select
+                        aria-label="Filtrar por juego"
                         value={gameFilter}
                         onChange={(event) => {
                             setGameFilter(event.target.value);
@@ -303,6 +304,7 @@ export const SinglesPage = () => {
 
                     {/* Expansión */}
                     <select
+                        aria-label="Filtrar por expansión"
                         value={setFilter}
                         onChange={(event) => setSetFilter(event.target.value)}
                         className={selectClass}
@@ -318,6 +320,7 @@ export const SinglesPage = () => {
 
                     {/* Idioma */}
                     <select
+                        aria-label="Filtrar por idioma"
                         value={languageFilter}
                         onChange={(event) =>
                             setLanguageFilter(event.target.value)
@@ -335,6 +338,7 @@ export const SinglesPage = () => {
 
                     {/* Orden */}
                     <select
+                        aria-label="Ordenar por"
                         value={sortBy}
                         onChange={(event) => setSortBy(event.target.value)}
                         className={selectClass}

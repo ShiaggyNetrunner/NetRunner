@@ -5,24 +5,18 @@ import { createBrowserRouter } from "react-router-dom";
 // =====================================================
 
 import { RootLayout } from "../layouts/RootLayout";
-import { AdminLayout } from "../layouts/AdminLayout";
 
 // =====================================================
 // PÁGINAS
 // =====================================================
 
-import {
-    HomePage,
-    GamesPage,
-    SinglesPage,
-    ProductPage,
-    AboutPage,
-    RegisterPage,
-    LoginPage,
-    OrdersPage,
-    OrderDetailPage,
-} from "../pages";
-
+// Importes directos, no desde ../pages: el barril arrastraría
+// al paquete principal las páginas que se cargan diferidas.
+import { HomePage } from "../pages/HomePage";
+import { GamesPage } from "../pages/GamesPage";
+import { SinglesPage } from "../pages/SinglesPage";
+import { ProductPage } from "../pages/ProductPage";
+import { AboutPage } from "../pages/AboutPage";
 import { ProductDetailPage } from "../pages/ProductDetailPage";
 import { SingleDetailPage } from "../pages/SingleDetailPage";
 import { GameDetailPage } from "../pages/GameDetailPage";
@@ -32,45 +26,7 @@ import { ShippingPage } from "../pages/ShippingPage";
 import { ReturnsPage } from "../pages/ReturnsPage";
 import { ContactPage } from "../pages/ContactPage";
 import { SearchPage } from "../pages/SearchPage";
-import { FavoritesPage } from "../pages/FavoritesPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
-import { ResetPasswordPage } from "../pages/ResetPasswordPage";
-import { ForgotPasswordPage } from "../pages/ForgotPasswordPage";
-import { AccountPage } from "../pages/AccountPage";
-import { ProfilePage } from "../pages/ProfilePage";
-import { AddressesPage } from "../pages/AddressesPage";
-import { CheckoutPage } from "../pages/CheckoutPage";
-
-// =====================================================
-// PAYMENT
-// =====================================================
-
-import { PaymentSuccessPage } from "../pages/payment/PaymentSuccessPage";
-import { PaymentCancelledPage } from "../pages/payment/PaymentCancelledPage";
-import { PaymentErrorPage } from "../pages/payment/PaymentErrorPage";
-
-// =====================================================
-// ADMIN
-// =====================================================
-
-import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
-import { AdminOrdersPage } from "../pages/admin/AdminOrdersPage";
-import { AdminOrderDetailPage } from "../pages/admin/AdminOrderDetailPage";
-import { AdminProductsPage } from "../pages/admin/AdminProductsPage";
-import { AdminCatalogPage } from "../pages/admin/AdminCatalogPage";
-import { AdminGamesPage } from "../pages/admin/AdminGamesPage";
-import { AdminSetsPage } from "../pages/admin/AdminSetsPage";
-import { AdminCardsPage } from "../pages/admin/AdminCardsPage";
-import { AdminSealedProductsPage } from "../pages/admin/AdminSealedProductsPage";
-import { AdminProductEditPage } from "../pages/admin/AdminProductEditPage";
-import { AdminInventoryPage } from "../pages/admin/AdminInventoryPage";
-import { AdminCustomersPage } from "../pages/admin/AdminCustomersPage";
-import { AdminImagesPage } from "../pages/admin/AdminImagesPage";
-import { AdminMessagesPage } from "../pages/admin/AdminMessagesPage";
-
-import {
-    AdminCustomerDetailPage,
-} from "../pages/admin/AdminCustomerDetailPage";
 
 // =====================================================
 // PROTECCIÓN DE RUTAS
@@ -78,6 +34,22 @@ import {
 
 import { ProtectedRoute } from "../components/auth/ProtectedRoute";
 import { AdminRoute } from "../components/auth/AdminRoute";
+
+// =====================================================
+// CARGA DIFERIDA
+// El admin, la cuenta, el checkout, el pago y el login
+// son archivos aparte que se descargan al visitarlos:
+// no pesan en la primera carga de la tienda.
+// =====================================================
+
+const lazyPage =
+    <T extends Record<string, React.ComponentType>>(
+        load: () => Promise<T>,
+        name: keyof T
+    ) =>
+    async () => ({
+        Component: (await load())[name],
+    });
 
 // =====================================================
 // ROUTER
@@ -208,22 +180,22 @@ export const router = createBrowserRouter([
 
             {
                 path: "login",
-                element: <LoginPage />,
+                lazy: lazyPage(() => import("../pages/LoginPage"), "LoginPage"),
                 handle: { seo: { title: "Iniciar sesión", noindex: true } },
             },
             {
                 path: "registro",
-                element: <RegisterPage />,
+                lazy: lazyPage(() => import("../pages/RegisterPage"), "RegisterPage"),
                 handle: { seo: { title: "Crear cuenta", noindex: true } },
             },
             {
                 path: "recuperar-password",
-                element: <ForgotPasswordPage />,
+                lazy: lazyPage(() => import("../pages/ForgotPasswordPage"), "ForgotPasswordPage"),
                 handle: { seo: { title: "Recuperar contraseña", noindex: true } },
             },
             {
                 path: "restablecer-password",
-                element: <ResetPasswordPage />,
+                lazy: lazyPage(() => import("../pages/ResetPasswordPage"), "ResetPasswordPage"),
                 handle: { seo: { title: "Restablecer contraseña", noindex: true } },
             },
 
@@ -241,27 +213,27 @@ export const router = createBrowserRouter([
 
                     {
                         path: "mi-cuenta",
-                        element: <AccountPage />,
+                        lazy: lazyPage(() => import("../pages/AccountPage"), "AccountPage"),
                     },
                     {
                         path: "mi-cuenta/perfil",
-                        element: <ProfilePage />,
+                        lazy: lazyPage(() => import("../pages/ProfilePage"), "ProfilePage"),
                     },
                     {
                         path: "mi-cuenta/direcciones",
-                        element: <AddressesPage />,
+                        lazy: lazyPage(() => import("../pages/AddressesPage"), "AddressesPage"),
                     },
                     {
                         path: "mi-cuenta/pedidos",
-                        element: <OrdersPage />,
+                        lazy: lazyPage(() => import("../pages/OrdersPage"), "OrdersPage"),
                     },
                     {
                         path: "mi-cuenta/pedidos/:orderId",
-                        element: <OrderDetailPage />,
+                        lazy: lazyPage(() => import("../pages/OrderDetailPage"), "OrderDetailPage"),
                     },
                     {
                         path: "mi-cuenta/favoritos",
-                        element: <FavoritesPage />,
+                        lazy: lazyPage(() => import("../pages/FavoritesPage"), "FavoritesPage"),
                     },
 
                     // =====================================================
@@ -270,7 +242,7 @@ export const router = createBrowserRouter([
 
                     {
                         path: "checkout",
-                        element: <CheckoutPage />,
+                        lazy: lazyPage(() => import("../pages/CheckoutPage"), "CheckoutPage"),
                     },
 
                     // =====================================================
@@ -279,15 +251,15 @@ export const router = createBrowserRouter([
 
                     {
                         path: "pago/exitoso",
-                        element: <PaymentSuccessPage />,
+                        lazy: lazyPage(() => import("../pages/payment/PaymentSuccessPage"), "PaymentSuccessPage"),
                     },
                     {
                         path: "pago/cancelado",
-                        element: <PaymentCancelledPage />,
+                        lazy: lazyPage(() => import("../pages/payment/PaymentCancelledPage"), "PaymentCancelledPage"),
                     },
                     {
                         path: "pago/error",
-                        element: <PaymentErrorPage />,
+                        lazy: lazyPage(() => import("../pages/payment/PaymentErrorPage"), "PaymentErrorPage"),
                     },
                 ],
             },
@@ -312,11 +284,18 @@ export const router = createBrowserRouter([
         path: "/admin",
         handle: { seo: { title: "Administración", noindex: true } },
 
-        element: (
-            <AdminRoute>
-                <AdminLayout />
-            </AdminRoute>
-        ),
+        // El admin se descarga solo al entrar: no pesa en la tienda
+        lazy: async () => {
+            const { AdminLayout } = await import("../layouts/AdminLayout");
+
+            return {
+                element: (
+                    <AdminRoute>
+                        <AdminLayout />
+                    </AdminRoute>
+                ),
+            };
+        },
 
         children: [
             // =====================================================
@@ -325,63 +304,63 @@ export const router = createBrowserRouter([
 
             {
                 index: true,
-                element: <AdminDashboardPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminDashboardPage"), "AdminDashboardPage"),
             },
             {
                 path: "pedidos",
-                element: <AdminOrdersPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminOrdersPage"), "AdminOrdersPage"),
             },
             {
                 path: "pedidos/:orderId",
-                element: <AdminOrderDetailPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminOrderDetailPage"), "AdminOrderDetailPage"),
             },
             {
                 path: "productos",
-                element: <AdminProductsPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminProductsPage"), "AdminProductsPage"),
             },
             {
                 path: "productos/:productId/editar",
-                element: <AdminProductEditPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminProductEditPage"), "AdminProductEditPage"),
             },
             {
                 path: "catalogo",
-                element: <AdminCatalogPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminCatalogPage"), "AdminCatalogPage"),
             },
             {
                 path: "catalogo/juegos",
-                element: <AdminGamesPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminGamesPage"), "AdminGamesPage"),
             },
             {
                 path: "catalogo/sets",
-                element: <AdminSetsPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminSetsPage"), "AdminSetsPage"),
             },
             {
                 path: "catalogo/cartas",
-                element: <AdminCardsPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminCardsPage"), "AdminCardsPage"),
             },
             {
                 path: "catalogo/sellados",
-                element: <AdminSealedProductsPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminSealedProductsPage"), "AdminSealedProductsPage"),
             },
             {
                 path: "inventario",
-                element: <AdminInventoryPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminInventoryPage"), "AdminInventoryPage"),
             },
             {
                 path: "clientes",
-                element: <AdminCustomersPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminCustomersPage"), "AdminCustomersPage"),
             },
             {
                 path: "clientes/:customerId",
-                element: <AdminCustomerDetailPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminCustomerDetailPage"), "AdminCustomerDetailPage"),
             },
             {
                 path: "imagenes",
-                element: <AdminImagesPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminImagesPage"), "AdminImagesPage"),
             },
             {
                 path: "mensajes",
-                element: <AdminMessagesPage />,
+                lazy: lazyPage(() => import("../pages/admin/AdminMessagesPage"), "AdminMessagesPage"),
             },
         ],
     },

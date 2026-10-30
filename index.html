@@ -6,6 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#07070d" />
 
+    <!-- Fuentes: <link> en vez de @import en el CSS, para que se pidan
+         en paralelo y no después de descargar la hoja de estilos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&amp;family=Share+Tech+Mono&amp;display=swap" />
+
+    <!-- Imagen principal de la portada (fondo CSS: sin esto el navegador
+         la descubre recién después de ejecutar el JS) -->
+    <link rel="preload" as="image" href="/img/banner.webp" fetchpriority="high" />
+
     <!-- Valores por defecto: cada ruta los actualiza con src/utils/seo.ts -->
     <title>NetRunner · Tienda de cartas TCG en Chile</title>
     <meta
@@ -36,6 +46,48 @@
       content="Singles y productos sellados de tus juegos de cartas favoritos. Compra con Webpay y recibe tu pedido en todo Chile."
     />
     <meta name="twitter:image" content="https://netrunnerstcg.netlify.app/img/og-banner.jpg" />
+
+    <!-- Datos estructurados de la tienda (las fichas agregan Product al cargar) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "OnlineStore",
+            "@id": "https://netrunnerstcg.netlify.app/#store",
+            "name": "NetRunner",
+            "description": "Tienda online de cartas coleccionables TCG en Chile: singles y productos sellados de Pokémon, One Piece, Cyberpunk TCG y más.",
+            "url": "https://netrunnerstcg.netlify.app/",
+            "logo": "https://netrunnerstcg.netlify.app/img/logo.webp",
+            "image": "https://netrunnerstcg.netlify.app/img/og-banner.jpg",
+            "email": "netrunnerstcg@gmail.com",
+            "areaServed": "CL",
+            "currenciesAccepted": "CLP",
+            "sameAs": [
+              "https://www.instagram.com/netrunner_tcg/",
+              "https://www.tiktok.com/@netrunner_tcg",
+              "https://www.youtube.com/@netrunner_tcg"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://netrunnerstcg.netlify.app/#website",
+            "name": "NetRunner",
+            "url": "https://netrunnerstcg.netlify.app/",
+            "inLanguage": "es-CL",
+            "publisher": { "@id": "https://netrunnerstcg.netlify.app/#store" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://netrunnerstcg.netlify.app/buscar?q={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -9,8 +9,8 @@ export const Logo = ({ staticLogo = false }: LogoProps) => {
         <img
             src="/img/logo.webp"
             alt="NetRunner"
-            width={2478}
-            height={455}
+            width={900}
+            height={165}
             className="er-logo-img h-8 w-auto object-contain sm:h-12 lg:h-16 xl:h-20"
         />
     );

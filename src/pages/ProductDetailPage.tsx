@@ -12,10 +12,10 @@ import {
 } from "lucide-react";
 
 import { useProduct } from "../hooks/products/useProduct";
-import { useSeo } from "../hooks/useSeo";
+import { useJsonLd, useSeo } from "../hooks/useSeo";
 import { useCartStore } from "../store/cart.store";
 import { formatSealedType } from "../utils/sealedType";
-import { formatClp } from "../utils/seo";
+import { buildProductJsonLd, formatClp } from "../utils/seo";
 
 import { FavoriteButton } from "../components/products/FavoriteButton";
 
@@ -68,6 +68,25 @@ export const ProductDetailPage = () => {
                     description: `Compra ${seoName || "este producto sellado"}${seoProduct?.set?.game?.name ? ` de ${seoProduct.set.game.name}` : ""} a ${formatClp(Number(product.price))} en NetRunner. ${product.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago con Webpay.`,
                     image: seoProduct?.image_url,
                 }
+    );
+
+    useJsonLd(
+        product && seoProduct
+            ? buildProductJsonLd({
+                  name: seoName || "Producto TCG",
+                  description: seoProduct.description,
+                  images: [
+                      seoProduct.image_url,
+                      ...(seoProduct.images ?? []).map((image) => image.image_url),
+                  ].filter((image): image is string => Boolean(image)),
+                  sku: product.sku,
+                  price: Number(product.price),
+                  inStock: product.stock > 0,
+                  brand: seoProduct.set?.game?.name,
+                  isNew: true,
+                  listing: { name: "Productos", path: "/productos" },
+              })
+            : null
     );
 
     // =====================================================

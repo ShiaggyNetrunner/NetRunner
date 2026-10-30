@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 
 import { useCartStore } from "../store/cart.store";
+import { formatClp } from "../utils/format";
 
 export const CartPage = () => {
     const items = useCartStore((state) => state.items);
@@ -245,14 +246,7 @@ export const CartPage = () => {
                                                 <p className="nr-mono mt-5 text-sm text-gray-500">
                                                     Precio unitario:{" "}
                                                     <span className="text-gray-300">
-                                                        {item.price.toLocaleString(
-                                                            "es-CL",
-                                                            {
-                                                                style: "currency",
-                                                                currency: "CLP",
-                                                                maximumFractionDigits: 0,
-                                                            }
-                                                        )}
+                                                        {formatClp(item.price)}
                                                     </span>
                                                 </p>
 
@@ -316,14 +310,7 @@ export const CartPage = () => {
                                                         </p>
 
                                                         <p className="text-3xl font-bold leading-none text-[#fcee0a]">
-                                                            {itemSubtotal.toLocaleString(
-                                                                "es-CL",
-                                                                {
-                                                                    style: "currency",
-                                                                    currency: "CLP",
-                                                                    maximumFractionDigits: 0,
-                                                                }
-                                                            )}
+                                                            {formatClp(itemSubtotal)}
                                                         </p>
                                                     </div>
                                                 </div>
@@ -388,11 +375,7 @@ export const CartPage = () => {
                                     </div>
 
                                     <p className="text-4xl font-bold leading-none text-[#fcee0a]">
-                                        {subtotal.toLocaleString("es-CL", {
-                                            style: "currency",
-                                            currency: "CLP",
-                                            maximumFractionDigits: 0,
-                                        })}
+                                        {formatClp(subtotal)}
                                     </p>
                                 </div>
 

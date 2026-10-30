@@ -14,7 +14,8 @@ import {
 import { useSingle } from "../hooks/products/useSingle";
 import { useJsonLd, useSeo } from "../hooks/useSeo";
 import { useCartStore } from "../store/cart.store";
-import { buildProductJsonLd, formatClp } from "../utils/seo";
+import { buildProductJsonLd } from "../utils/seo";
+import { formatClp } from "../utils/format";
 
 import { FavoriteButton } from "../components/products/FavoriteButton";
 
@@ -64,7 +65,7 @@ export const SingleDetailPage = () => {
               ? { title: "Carta no encontrada", noindex: true }
               : {
                     title: `${seoName || "Carta TCG"} – ${seoCard?.set?.game?.name ?? "Single TCG"}`,
-                    description: `Compra ${seoName || "esta carta"}${seoCard?.set?.name ? ` de ${seoCard.set.name}` : ""} a ${formatClp(Number(single.price))} en NetRunner. ${single.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago con Webpay.`,
+                    description: `Compra ${seoName || "esta carta"}${seoCard?.set?.name ? ` de ${seoCard.set.name}` : ""} a ${formatClp(single.price)} en NetRunner. ${single.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago con Webpay.`,
                     image: seoCard?.image_url,
                 }
     );
@@ -364,11 +365,7 @@ export const SingleDetailPage = () => {
                                 </p>
 
                                 <p className="text-5xl font-bold leading-none text-[#fcee0a] sm:text-6xl">
-                                    {price.toLocaleString("es-CL", {
-                                        style: "currency",
-                                        currency: "CLP",
-                                        maximumFractionDigits: 0,
-                                    })}
+                                    {formatClp(price)}
                                 </p>
                             </div>
                         </div>

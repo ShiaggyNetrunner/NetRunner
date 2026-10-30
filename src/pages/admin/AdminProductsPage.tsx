@@ -5,6 +5,7 @@ import { Boxes, Package, Pencil, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { useAdminProducts } from "../../hooks/admin/products/useAdminProducts";
+import { formatClp } from "../../utils/format";
 
 export const AdminProductsPage = () => {
     // =====================================================
@@ -24,18 +25,6 @@ export const AdminProductsPage = () => {
     const [typeFilter, setTypeFilter] = useState("all");
 
     const [statusFilter, setStatusFilter] = useState("all");
-
-    // =====================================================
-    // MONEDA
-    // =====================================================
-
-    const formatCurrency = (value: number | string | null | undefined) => {
-        return Number(value ?? 0).toLocaleString("es-CL", {
-            style: "currency",
-            currency: "CLP",
-            maximumFractionDigits: 0,
-        });
-    };
 
     // =====================================================
     // NOMBRE + IMAGEN
@@ -517,7 +506,7 @@ export const AdminProductsPage = () => {
 
                                             <td className="px-5 py-4 text-right">
                                                 <p className="text-xl font-bold text-[#fcee0a]">
-                                                    {formatCurrency(
+                                                    {formatClp(
                                                         product.price
                                                     )}
                                                 </p>

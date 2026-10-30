@@ -15,7 +15,8 @@ import { useProduct } from "../hooks/products/useProduct";
 import { useJsonLd, useSeo } from "../hooks/useSeo";
 import { useCartStore } from "../store/cart.store";
 import { formatSealedType } from "../utils/sealedType";
-import { buildProductJsonLd, formatClp } from "../utils/seo";
+import { buildProductJsonLd } from "../utils/seo";
+import { formatClp } from "../utils/format";
 
 import { FavoriteButton } from "../components/products/FavoriteButton";
 
@@ -65,7 +66,7 @@ export const ProductDetailPage = () => {
               ? { title: "Producto no encontrado", noindex: true }
               : {
                     title: `${seoName || "Producto TCG"} – ${seoProduct?.set?.game?.name ?? "Sellado TCG"}`,
-                    description: `Compra ${seoName || "este producto sellado"}${seoProduct?.set?.game?.name ? ` de ${seoProduct.set.game.name}` : ""} a ${formatClp(Number(product.price))} en NetRunner. ${product.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago con Webpay.`,
+                    description: `Compra ${seoName || "este producto sellado"}${seoProduct?.set?.game?.name ? ` de ${seoProduct.set.game.name}` : ""} a ${formatClp(product.price)} en NetRunner. ${product.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago con Webpay.`,
                     image: seoProduct?.image_url,
                 }
     );
@@ -360,11 +361,7 @@ export const ProductDetailPage = () => {
                                 </p>
 
                                 <p className="text-5xl font-bold leading-none text-[#fcee0a] sm:text-6xl">
-                                    {price.toLocaleString("es-CL", {
-                                        style: "currency",
-                                        currency: "CLP",
-                                        maximumFractionDigits: 0,
-                                    })}
+                                    {formatClp(price)}
                                 </p>
                             </div>
                         </div>

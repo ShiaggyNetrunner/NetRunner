@@ -5,6 +5,7 @@ import { Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { useCartStore } from "../../store/cart.store";
+import { formatClp } from "../../utils/format";
 
 interface CartDrawerProps {
     isOpen: boolean;
@@ -266,14 +267,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
 
                                             {/* Subtotal producto */}
                                             <p className="mt-3 text-2xl font-bold leading-none text-[#fcee0a]">
-                                                {itemTotal.toLocaleString(
-                                                    "es-CL",
-                                                    {
-                                                        style: "currency",
-                                                        currency: "CLP",
-                                                        maximumFractionDigits: 0,
-                                                    }
-                                                )}
+                                                {formatClp(itemTotal)}
                                             </p>
                                         </div>
                                     </div>
@@ -326,11 +320,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                         </div>
 
                         <p className="text-4xl font-bold leading-none text-[#fcee0a]">
-                            {subtotal.toLocaleString("es-CL", {
-                                style: "currency",
-                                currency: "CLP",
-                                maximumFractionDigits: 0,
-                            })}
+                            {formatClp(subtotal)}
                         </p>
                     </div>
 

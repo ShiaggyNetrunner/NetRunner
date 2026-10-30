@@ -13,6 +13,8 @@ import { useAuthStore } from "../store/auth.store";
 
 import { useCustomer } from "../hooks/customers/useCustomer";
 import { useOrders } from "../hooks/orders/useOrders";
+import { formatClp } from "../utils/format";
+import { getOrderStatusLabel, getOrderStatusBadgeClass } from "../constants/orderStatus";
 
 export const OrdersPage = () => {
     // =====================================================
@@ -40,18 +42,6 @@ export const OrdersPage = () => {
     } = useOrders(customer?.id);
 
     // =====================================================
-    // FORMATO MONEDA
-    // =====================================================
-
-    const formatCurrency = (value: number | string | null) => {
-        return Number(value ?? 0).toLocaleString("es-CL", {
-            style: "currency",
-            currency: "CLP",
-            maximumFractionDigits: 0,
-        });
-    };
-
-    // =====================================================
     // FORMATO FECHA
     // =====================================================
 
@@ -67,60 +57,8 @@ export const OrdersPage = () => {
     // ESTADO
     // =====================================================
 
-    const getStatusLabel = (status: string) => {
-        switch (status.toLowerCase()) {
-            case "pending":
-                return "Pendiente";
-
-            case "pending_payment":
-                return "Pendiente de pago";
-
-            case "confirmed":
-                return "Confirmado";
-
-            case "processing":
-                return "En preparación";
-
-            case "shipped":
-                return "Enviado";
-
-            case "delivered":
-                return "Entregado";
-
-            case "cancelled":
-                return "Cancelado";
-
-            default:
-                return status;
-        }
-    };
 
     // Mismos colores que en el panel de administración.
-    const getStatusClasses = (status: string) => {
-        switch (status.toLowerCase()) {
-            case "pending":
-            case "pending_payment":
-                return "bg-[#ff9a1f]/10 text-[#ff9a1f] shadow-[inset_0_0_0_1px_rgba(255,154,31,0.5)]";
-
-            case "confirmed":
-                return "bg-[#00f0ff]/10 text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.5)]";
-
-            case "processing":
-                return "bg-[#fcee0a]/10 text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]";
-
-            case "shipped":
-                return "bg-[#4d7cff]/10 text-[#7fa0ff] shadow-[inset_0_0_0_1px_rgba(77,124,255,0.5)]";
-
-            case "delivered":
-                return "bg-[#39ff88]/10 text-[#39ff88] shadow-[inset_0_0_0_1px_rgba(57,255,136,0.5)]";
-
-            case "cancelled":
-                return "bg-[#ff2a6d]/10 text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)]";
-
-            default:
-                return "bg-white/5 text-gray-400 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.15)]";
-        }
-    };
 
     // =====================================================
     // TEXTO SECUNDARIO DEL ESTADO
@@ -275,11 +213,11 @@ export const OrdersPage = () => {
                                             <div>
                                                 <div className="mb-4 flex flex-wrap items-center gap-3">
                                                     <span
-                                                        className={`nr-cut-sm nr-mono px-3 py-1 text-[10px] uppercase tracking-widest ${getStatusClasses(
+                                                        className={`nr-cut-sm nr-mono px-3 py-1 text-[10px] uppercase tracking-widest ${getOrderStatusBadgeClass(
                                                             order.status
                                                         )}`}
                                                     >
-                                                        {getStatusLabel(
+                                                        {getOrderStatusLabel(
                                                             order.status
                                                         )}
                                                     </span>
@@ -328,7 +266,7 @@ export const OrdersPage = () => {
                                                             </p>
 
                                                             <p className="mt-1 text-2xl font-bold leading-none text-[#fcee0a]">
-                                                                {formatCurrency(
+                                                                {formatClp(
                                                                     order.total_amount
                                                                 )}
                                                             </p>

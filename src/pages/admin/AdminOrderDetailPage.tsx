@@ -19,6 +19,8 @@ import toast from "react-hot-toast";
 import { useAdminOrder } from "../../hooks/admin/orders/useAdminOrder";
 
 import { useUpdateAdminOrderFulfillment } from "../../hooks/admin/orders/useUpdateAdminOrderFulfillment";
+import { formatClp } from "../../utils/format";
+import { getOrderStatusLabel, getOrderStatusTextClass } from "../../constants/orderStatus";
 
 // ==========================================
 // COMPONENTES DE APOYO
@@ -121,57 +123,9 @@ export const AdminOrderDetailPage = () => {
     // FORMATO
     // =====================================================
 
-    const formatCurrency = (value: number | string | null | undefined) => {
-        return Number(value ?? 0).toLocaleString("es-CL", {
-            style: "currency",
-            currency: "CLP",
-            maximumFractionDigits: 0,
-        });
-    };
 
     const formatDateTime = (value: string) => {
         return new Date(value).toLocaleString("es-CL");
-    };
-
-    const getStatusLabel = (status: string) => {
-        switch (status) {
-            case "pending":
-                return "Pendiente";
-            case "pending_payment":
-                return "Pendiente de pago";
-            case "confirmed":
-                return "Confirmado";
-            case "processing":
-                return "En preparación";
-            case "shipped":
-                return "Enviado";
-            case "delivered":
-                return "Entregado";
-            case "cancelled":
-                return "Cancelado";
-            default:
-                return status;
-        }
-    };
-
-    const getStatusTextClass = (status: string) => {
-        switch (status) {
-            case "confirmed":
-                return "text-[#00f0ff]";
-            case "processing":
-                return "text-[#fcee0a]";
-            case "shipped":
-                return "text-[#7fa0ff]";
-            case "delivered":
-                return "text-[#39ff88]";
-            case "cancelled":
-                return "text-[#ff2a6d]";
-            case "pending":
-            case "pending_payment":
-                return "text-[#ff9a1f]";
-            default:
-                return "text-gray-400";
-        }
     };
 
     // =====================================================
@@ -380,11 +334,11 @@ export const AdminOrderDetailPage = () => {
                         </p>
 
                         <p
-                            className={`mt-1 text-3xl font-bold uppercase tracking-wider ${getStatusTextClass(
+                            className={`mt-1 text-3xl font-bold uppercase tracking-wider ${getOrderStatusTextClass(
                                 order.status
                             )}`}
                         >
-                            {getStatusLabel(order.status)}
+                            {getOrderStatusLabel(order.status)}
                         </p>
                     </div>
                 </div>
@@ -575,11 +529,11 @@ export const AdminOrderDetailPage = () => {
                                             <div className="mt-3 flex items-end justify-between gap-4">
                                                 <p className="er-mono text-xs text-gray-500">
                                                     {item.quantity} ×{" "}
-                                                    {formatCurrency(item.price)}
+                                                    {formatClp(item.price)}
                                                 </p>
 
                                                 <p className="text-xl font-bold text-[#fcee0a]">
-                                                    {formatCurrency(
+                                                    {formatClp(
                                                         Number(item.price) *
                                                             item.quantity
                                                     )}
@@ -608,7 +562,7 @@ export const AdminOrderDetailPage = () => {
 
                                 <Field label="Monto">
                                     <span className="text-2xl font-bold text-[#fcee0a]">
-                                        {formatCurrency(order.payment.amount)}
+                                        {formatClp(order.payment.amount)}
                                     </span>
                                 </Field>
 
@@ -655,11 +609,11 @@ export const AdminOrderDetailPage = () => {
                         </p>
 
                         <p
-                            className={`mt-1 text-2xl font-bold uppercase tracking-wider ${getStatusTextClass(
+                            className={`mt-1 text-2xl font-bold uppercase tracking-wider ${getOrderStatusTextClass(
                                 order.status
                             )}`}
                         >
-                            {getStatusLabel(order.status)}
+                            {getOrderStatusLabel(order.status)}
                         </p>
 
                         {(order.status === "processing" ||
@@ -739,7 +693,7 @@ export const AdminOrderDetailPage = () => {
 
                             <Field label="Costo">
                                 <span className="font-bold text-[#fcee0a]">
-                                    {formatCurrency(order.shipping_amount)}
+                                    {formatClp(order.shipping_amount)}
                                 </span>
                             </Field>
                         </div>
@@ -756,7 +710,7 @@ export const AdminOrderDetailPage = () => {
                                     </span>
 
                                     <span className="text-lg font-semibold text-gray-200">
-                                        {formatCurrency(subtotal)}
+                                        {formatClp(subtotal)}
                                     </span>
                                 </div>
 
@@ -766,7 +720,7 @@ export const AdminOrderDetailPage = () => {
                                     </span>
 
                                     <span className="text-lg font-semibold text-gray-200">
-                                        {formatCurrency(order.shipping_amount)}
+                                        {formatClp(order.shipping_amount)}
                                     </span>
                                 </div>
 
@@ -777,7 +731,7 @@ export const AdminOrderDetailPage = () => {
                                         </span>
 
                                         <span className="text-4xl font-bold text-[#fcee0a]">
-                                            {formatCurrency(order.total_amount)}
+                                            {formatClp(order.total_amount)}
                                         </span>
                                     </div>
                                 </div>

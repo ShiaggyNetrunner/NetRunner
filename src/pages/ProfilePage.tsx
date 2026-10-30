@@ -29,64 +29,7 @@ import {
     profileSchema,
     type ProfileFormData,
 } from "../schemas/profile.schema";
-
-// =====================================================
-// TELÉFONO PARA MOSTRAR EN EL FORMULARIO
-// =====================================================
-
-const getPhoneForForm = (phone?: string | null) => {
-    if (!phone) {
-        return "";
-    }
-
-    const digits = phone.replace(/\D/g, "");
-
-    if (digits.startsWith("56")) {
-        return digits.slice(2);
-    }
-
-    return digits;
-};
-
-// =====================================================
-// NORMALIZAR RUT PARA COMPARAR
-// =====================================================
-
-const normalizeRut = (rut?: string | null) => {
-    if (!rut) {
-        return "";
-    }
-
-    return rut
-        .replace(/\./g, "")
-        .replace(/-/g, "")
-        .replace(/\s/g, "")
-        .toUpperCase();
-};
-
-// =====================================================
-// FORMATEAR RUT PARA MOSTRAR
-// =====================================================
-
-const formatRut = (rut?: string | null) => {
-    if (!rut) {
-        return "";
-    }
-
-    const cleanRut = normalizeRut(rut);
-
-    if (cleanRut.length < 2) {
-        return cleanRut;
-    }
-
-    const body = cleanRut.slice(0, -1);
-
-    const verifier = cleanRut.slice(-1);
-
-    const formattedBody = body.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-
-    return `${formattedBody}-${verifier}`;
-};
+import { normalizeRut, formatRut, getPhoneForForm } from "../utils/rut";
 
 // =====================================================
 // COMPONENTE DE APOYO: CAMPO DEL FORMULARIO

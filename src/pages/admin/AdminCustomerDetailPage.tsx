@@ -14,6 +14,8 @@ import {
 import { Link, useParams } from "react-router-dom";
 
 import { useAdminCustomer } from "../../hooks/admin/customers/useAdminCustomer";
+import { formatClp } from "../../utils/format";
+import { getOrderStatusLabel, getOrderStatusBadgeClass } from "../../constants/orderStatus";
 
 // ==========================================
 // COMPONENTES DE APOYO
@@ -94,13 +96,6 @@ export const AdminCustomerDetailPage = () => {
         isError,
     } = useAdminCustomer(customerId);
 
-    const formatMoney = (value: number) => {
-        return new Intl.NumberFormat("es-CL", {
-            style: "currency",
-            currency: "CLP",
-            maximumFractionDigits: 0,
-        }).format(value);
-    };
 
     const formatDate = (value: string | null) => {
         if (!value) {
@@ -111,53 +106,6 @@ export const AdminCustomerDetailPage = () => {
             dateStyle: "short",
             timeStyle: "short",
         });
-    };
-
-    const getStatusLabel = (status: string) => {
-        switch (status) {
-            case "pending":
-                return "Pendiente";
-            case "pending_payment":
-                return "Esperando pago";
-            case "confirmed":
-                return "Confirmado";
-            case "processing":
-                return "Preparando";
-            case "shipped":
-                return "Enviado";
-            case "delivered":
-                return "Entregado";
-            case "cancelled":
-                return "Cancelado";
-            default:
-                return status;
-        }
-    };
-
-    const getStatusClass = (status: string) => {
-        switch (status) {
-            case "confirmed":
-                return "bg-[#00f0ff]/10 text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.5)]";
-
-            case "processing":
-                return "bg-[#fcee0a]/10 text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]";
-
-            case "shipped":
-                return "bg-[#4d7cff]/10 text-[#7fa0ff] shadow-[inset_0_0_0_1px_rgba(77,124,255,0.5)]";
-
-            case "delivered":
-                return "bg-[#39ff88]/10 text-[#39ff88] shadow-[inset_0_0_0_1px_rgba(57,255,136,0.5)]";
-
-            case "cancelled":
-                return "bg-[#ff2a6d]/10 text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)]";
-
-            case "pending":
-            case "pending_payment":
-                return "bg-[#ff9a1f]/10 text-[#ff9a1f] shadow-[inset_0_0_0_1px_rgba(255,154,31,0.5)]";
-
-            default:
-                return "bg-white/5 text-gray-400 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.15)]";
-        }
     };
 
     const backLink =
@@ -234,7 +182,7 @@ export const AdminCustomerDetailPage = () => {
         },
         {
             label: "Total pagado",
-            value: formatMoney(totalPaid),
+            value: formatClp(totalPaid),
             icon: ShoppingBag,
             accent: "er-accent-yellow",
             text: "text-[#fcee0a]",
@@ -471,11 +419,11 @@ export const AdminCustomerDetailPage = () => {
                                         </p>
 
                                         <span
-                                            className={`er-cut-sm er-mono mt-1 inline-flex px-3 py-1 text-[10px] uppercase tracking-widest ${getStatusClass(
+                                            className={`er-cut-sm er-mono mt-1 inline-flex px-3 py-1 text-[10px] uppercase tracking-widest ${getOrderStatusBadgeClass(
                                                 order.status
                                             )}`}
                                         >
-                                            {getStatusLabel(order.status)}
+                                            {getOrderStatusLabel(order.status)}
                                         </span>
                                     </div>
 
@@ -485,7 +433,7 @@ export const AdminCustomerDetailPage = () => {
                                         </p>
 
                                         <p className="mt-1 text-2xl font-bold text-white">
-                                            {formatMoney(
+                                            {formatClp(
                                                 Number(order.total_amount)
                                             )}
                                         </p>

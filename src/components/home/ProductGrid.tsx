@@ -6,6 +6,7 @@ import { useProducts } from "../../hooks/products/useProducts";
 import { useCartStore } from "../../store/cart.store";
 import { formatSealedType } from "../../utils/sealedType";
 import { FavoriteButton } from "../products/FavoriteButton";
+import { formatClp } from "../../utils/format";
 
 interface Props {
     title: string;
@@ -208,14 +209,7 @@ export const ProductGrid = ({ title }: Props) => {
                                                     {/* Precio + carrito */}
                                                     <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-6">
                                                         <p className="text-3xl font-bold leading-none text-[#fcee0a]">
-                                                            {price.toLocaleString(
-                                                                "es-CL",
-                                                                {
-                                                                    style: "currency",
-                                                                    currency: "CLP",
-                                                                    maximumFractionDigits: 0,
-                                                                }
-                                                            )}
+                                                            {formatClp(price)}
                                                         </p>
 
                                                         <div className="flex shrink-0 gap-2">

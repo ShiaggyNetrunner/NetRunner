@@ -12,6 +12,7 @@ import {
 import { Link } from "react-router-dom";
 
 import { useAdminCustomers } from "../../hooks/admin/customers/useAdminCustomers";
+import { formatClp } from "../../utils/format";
 
 export const AdminCustomersPage = () => {
     const { data: customers = [], isLoading, isError } = useAdminCustomers();
@@ -22,13 +23,6 @@ export const AdminCustomersPage = () => {
     // FORMATO
     // ==========================================
 
-    const formatMoney = (value: number) => {
-        return new Intl.NumberFormat("es-CL", {
-            style: "currency",
-            currency: "CLP",
-            maximumFractionDigits: 0,
-        }).format(value);
-    };
 
     const formatDate = (value: string | null) => {
         if (!value) {
@@ -358,7 +352,7 @@ export const AdminCustomersPage = () => {
 
                                         <td className="px-5 py-4 text-right">
                                             <span className="text-xl font-bold text-[#fcee0a]">
-                                                {formatMoney(totalPaid)}
+                                                {formatClp(totalPaid)}
                                             </span>
                                         </td>
 

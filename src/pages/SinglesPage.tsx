@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { useSingles } from "../hooks/products/useSingles";
 import { useCartStore } from "../store/cart.store";
 import { FavoriteButton } from "../components/products/FavoriteButton";
+import { formatClp } from "../utils/format";
 
 const ITEMS_PER_PAGE = 50;
 
@@ -505,14 +506,7 @@ export const SinglesPage = () => {
                                                     {/* Precio + carrito */}
                                                     <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
                                                         <p className="text-2xl font-bold leading-none text-[#fcee0a]">
-                                                            {price.toLocaleString(
-                                                                "es-CL",
-                                                                {
-                                                                    style: "currency",
-                                                                    currency: "CLP",
-                                                                    maximumFractionDigits: 0,
-                                                                }
-                                                            )}
+                                                            {formatClp(price)}
                                                         </p>
 
                                                         <div className="flex shrink-0 gap-2">

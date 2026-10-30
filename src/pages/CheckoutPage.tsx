@@ -36,6 +36,7 @@ import {
     checkoutSchema,
     type CheckoutFormData,
 } from "../schemas/checkout.schema";
+import { formatClp } from "../utils/format";
 
 // =====================================================
 // COMPONENTES DE APOYO
@@ -374,18 +375,6 @@ export const CheckoutPage = () => {
         }
 
         paymentMutation.mutate(data);
-    };
-
-    // =====================================================
-    // MONEDA
-    // =====================================================
-
-    const formatCurrency = (value: number) => {
-        return value.toLocaleString("es-CL", {
-            style: "currency",
-            currency: "CLP",
-            maximumFractionDigits: 0,
-        });
     };
 
     // =====================================================
@@ -791,7 +780,7 @@ export const CheckoutPage = () => {
 
                                                                 <div className="flex items-start gap-3">
                                                                     <p className="text-3xl font-bold leading-none text-[#fcee0a]">
-                                                                        {formatCurrency(
+                                                                        {formatClp(
                                                                             Number(
                                                                                 option.price
                                                                             )
@@ -903,13 +892,13 @@ export const CheckoutPage = () => {
                                                     <div className="mt-4 flex items-end justify-between gap-4">
                                                         <p className="nr-mono text-xs text-gray-500">
                                                             {item.quantity} ×{" "}
-                                                            {formatCurrency(
+                                                            {formatClp(
                                                                 item.price
                                                             )}
                                                         </p>
 
                                                         <p className="text-2xl font-bold leading-none text-[#fcee0a]">
-                                                            {formatCurrency(
+                                                            {formatClp(
                                                                 item.price *
                                                                     item.quantity
                                                             )}
@@ -959,7 +948,7 @@ export const CheckoutPage = () => {
                                             </span>
 
                                             <span className="text-lg font-semibold text-gray-200">
-                                                {formatCurrency(subtotal)}
+                                                {formatClp(subtotal)}
                                             </span>
                                         </div>
 
@@ -976,7 +965,7 @@ export const CheckoutPage = () => {
                                                 }
                                             >
                                                 {selectedShippingOption
-                                                    ? formatCurrency(
+                                                    ? formatClp(
                                                           shippingAmount
                                                       )
                                                     : "Selecciona envío"}
@@ -1023,7 +1012,7 @@ export const CheckoutPage = () => {
                                             </span>
 
                                             <span className="text-4xl font-bold leading-none text-[#fcee0a]">
-                                                {formatCurrency(total)}
+                                                {formatClp(total)}
                                             </span>
                                         </div>
 

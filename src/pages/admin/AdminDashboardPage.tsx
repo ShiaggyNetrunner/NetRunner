@@ -14,6 +14,8 @@ import {
 import { Link } from "react-router-dom";
 
 import { useAdminDashboard } from "../../hooks/admin/dashboard/useAdminDashboard";
+import { formatClp } from "../../utils/format";
+import { getOrderStatusLabel, getOrderStatusBadgeClass } from "../../constants/orderStatus";
 
 export const AdminDashboardPage = () => {
     const { data, isLoading, isError } = useAdminDashboard();
@@ -22,13 +24,6 @@ export const AdminDashboardPage = () => {
     // FORMATOS
     // ==========================================
 
-    const formatMoney = (value: number) => {
-        return new Intl.NumberFormat("es-CL", {
-            style: "currency",
-            currency: "CLP",
-            maximumFractionDigits: 0,
-        }).format(value);
-    };
 
     const formatDate = (value: string | null) => {
         if (!value) {
@@ -39,53 +34,6 @@ export const AdminDashboardPage = () => {
             dateStyle: "short",
             timeStyle: "short",
         });
-    };
-
-    const getStatusLabel = (status: string) => {
-        switch (status) {
-            case "pending":
-                return "Pendiente";
-            case "pending_payment":
-                return "Esperando pago";
-            case "confirmed":
-                return "Confirmado";
-            case "processing":
-                return "Preparando";
-            case "shipped":
-                return "Enviado";
-            case "delivered":
-                return "Entregado";
-            case "cancelled":
-                return "Cancelado";
-            default:
-                return status;
-        }
-    };
-
-    const getStatusClass = (status: string) => {
-        switch (status) {
-            case "confirmed":
-                return "bg-[#00f0ff]/10 text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.5)]";
-
-            case "processing":
-                return "bg-[#fcee0a]/10 text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]";
-
-            case "shipped":
-                return "bg-[#4d7cff]/10 text-[#7fa0ff] shadow-[inset_0_0_0_1px_rgba(77,124,255,0.5)]";
-
-            case "delivered":
-                return "bg-[#39ff88]/10 text-[#39ff88] shadow-[inset_0_0_0_1px_rgba(57,255,136,0.5)]";
-
-            case "cancelled":
-                return "bg-[#ff2a6d]/10 text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)]";
-
-            case "pending":
-            case "pending_payment":
-                return "bg-[#ff9a1f]/10 text-[#ff9a1f] shadow-[inset_0_0_0_1px_rgba(255,154,31,0.5)]";
-
-            default:
-                return "bg-white/5 text-gray-400 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.15)]";
-        }
     };
 
     // ==========================================
@@ -319,7 +267,7 @@ export const AdminDashboardPage = () => {
                         </p>
 
                         <p className="mt-1 text-4xl font-bold text-[#fcee0a]">
-                            {formatMoney(paidSales)}
+                            {formatClp(paidSales)}
                         </p>
 
                         <p className="er-mono mt-2 text-[11px] text-gray-500">
@@ -650,11 +598,11 @@ export const AdminDashboardPage = () => {
 
                                             <td className="px-5 py-4">
                                                 <span
-                                                    className={`er-cut-sm er-mono inline-flex px-3 py-1 text-[10px] uppercase tracking-widest ${getStatusClass(
+                                                    className={`er-cut-sm er-mono inline-flex px-3 py-1 text-[10px] uppercase tracking-widest ${getOrderStatusBadgeClass(
                                                         order.status
                                                     )}`}
                                                 >
-                                                    {getStatusLabel(
+                                                    {getOrderStatusLabel(
                                                         order.status
                                                     )}
                                                 </span>
@@ -665,7 +613,7 @@ export const AdminDashboardPage = () => {
                                             </td>
 
                                             <td className="px-5 py-4 text-right text-xl font-bold text-white">
-                                                {formatMoney(
+                                                {formatClp(
                                                     Number(order.total_amount)
                                                 )}
                                             </td>

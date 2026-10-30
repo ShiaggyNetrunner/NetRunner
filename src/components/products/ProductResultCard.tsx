@@ -7,13 +7,8 @@ import { useCartStore } from "../../store/cart.store";
 import type { SearchResult } from "../../hooks/products/useCatalogSearch";
 
 import { FavoriteButton } from "./FavoriteButton";
+import { formatClp } from "../../utils/format";
 
-const formatPrice = (price: number) =>
-    price.toLocaleString("es-CL", {
-        style: "currency",
-        currency: "CLP",
-        maximumFractionDigits: 0,
-    });
 
 // ==========================================
 // TARJETA DE PRODUCTO (búsqueda y favoritos)
@@ -143,7 +138,7 @@ export const ProductResultCard = ({ result }: { result: SearchResult }) => {
                         {/* Precio + carrito */}
                         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
                             <p className="text-2xl font-bold leading-none text-[#fcee0a]">
-                                {formatPrice(result.price)}
+                                {formatClp(result.price)}
                             </p>
 
                             <div className="flex shrink-0 gap-2">

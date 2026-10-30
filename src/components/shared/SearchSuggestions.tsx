@@ -6,6 +6,7 @@ import {
     useCatalogSearch,
     type SearchResult,
 } from "../../hooks/products/useCatalogSearch";
+import { formatClp } from "../../utils/format";
 
 // ==========================================
 // SUGERENCIAS DEL BUSCADOR (NAVBAR)
@@ -21,12 +22,6 @@ interface SearchSuggestionsProps {
     onSelect: () => void;
 }
 
-const formatPrice = (price: number) =>
-    price.toLocaleString("es-CL", {
-        style: "currency",
-        currency: "CLP",
-        maximumFractionDigits: 0,
-    });
 
 const SuggestionRow = ({
     result,
@@ -82,7 +77,7 @@ const SuggestionRow = ({
 
                 <div className="flex shrink-0 flex-col items-end gap-1">
                     <span className="text-base font-bold leading-none text-[#fcee0a]">
-                        {formatPrice(result.price)}
+                        {formatClp(result.price)}
                     </span>
 
                     {result.stock > 0 ? (

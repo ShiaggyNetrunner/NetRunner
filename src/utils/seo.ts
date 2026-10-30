@@ -14,13 +14,6 @@ export const DEFAULT_DESCRIPTION =
 
 export const DEFAULT_IMAGE = "/img/og-banner.jpg";
 
-export const formatClp = (price: number) =>
-    price.toLocaleString("es-CL", {
-        style: "currency",
-        currency: "CLP",
-        maximumFractionDigits: 0,
-    });
-
 export interface SeoOptions {
     // Sin el sufijo " · NetRunner"; se agrega solo
     title?: string;

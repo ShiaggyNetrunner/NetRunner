@@ -3,46 +3,12 @@ import { supabase } from "../../utils/client";
 import type {
     ProfileFormData,
 } from "../../schemas/profile.schema";
+import { formatRutForDb, formatPhoneForDb } from "../../utils/rut";
 
 interface UpdateCustomerParams {
     customerId: string;
     data: ProfileFormData;
 }
-
-// =====================================================
-// NORMALIZAR TELÉFONO
-// =====================================================
-
-const normalizePhone = (
-    phone: string
-) => {
-    const digits =
-        phone.replace(/\D/g, "");
-
-    return `+56${digits}`;
-};
-
-// =====================================================
-// NORMALIZAR RUT
-// =====================================================
-
-const normalizeRut = (
-    rut: string
-) => {
-    const cleanRut = rut
-        .replace(/\./g, "")
-        .replace(/-/g, "")
-        .replace(/\s/g, "")
-        .toUpperCase();
-
-    const body =
-        cleanRut.slice(0, -1);
-
-    const verifier =
-        cleanRut.slice(-1);
-
-    return `${body}-${verifier}`;
-};
 
 // =====================================================
 // ACTUALIZAR CUSTOMER
@@ -62,12 +28,12 @@ export const updateCustomer = async ({
                 data.fullName.trim(),
 
             rut:
-                normalizeRut(
+                formatRutForDb(
                     data.rut
                 ),
 
             phone:
-                normalizePhone(
+                formatPhoneForDb(
                     data.phone
                 ),
         })

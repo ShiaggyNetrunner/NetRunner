@@ -3,46 +3,12 @@ import { supabase } from "../../utils/client";
 import type {
     AddressFormData,
 } from "../../schemas/address.schema";
+import { formatRutForDb, formatPhoneForDb } from "../../utils/rut";
 
 interface UpdateAddressParams {
     addressId: string;
     data: AddressFormData;
 }
-
-// =====================================================
-// NORMALIZAR TELÉFONO
-// =====================================================
-
-const normalizePhone = (
-    phone: string
-) => {
-    const digits =
-        phone.replace(/\D/g, "");
-
-    return `+56${digits}`;
-};
-
-// =====================================================
-// NORMALIZAR RUT
-// =====================================================
-
-const normalizeRut = (
-    rut: string
-) => {
-    const cleanRut = rut
-        .replace(/\./g, "")
-        .replace(/-/g, "")
-        .replace(/\s/g, "")
-        .toUpperCase();
-
-    const body =
-        cleanRut.slice(0, -1);
-
-    const verifier =
-        cleanRut.slice(-1);
-
-    return `${body}-${verifier}`;
-};
 
 // =====================================================
 // ACTUALIZAR DIRECCIÓN
@@ -66,12 +32,12 @@ export const updateAddress = async ({
                 data.recipientName.trim(),
 
             recipient_rut:
-                normalizeRut(
+                formatRutForDb(
                     data.recipientRut
                 ),
 
             recipient_phone:
-                normalizePhone(
+                formatPhoneForDb(
                     data.recipientPhone
                 ),
 

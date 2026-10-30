@@ -5,6 +5,8 @@ import { ClipboardList, Search, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { useAdminOrders } from "../../hooks/admin/orders/useAdminOrders";
+import { formatClp } from "../../utils/format";
+import { getOrderStatusLabel, getOrderStatusBadgeClass } from "../../constants/orderStatus";
 
 export const AdminOrdersPage = () => {
     // =====================================================
@@ -22,18 +24,6 @@ export const AdminOrdersPage = () => {
     const [statusFilter, setStatusFilter] = useState("all");
 
     // =====================================================
-    // MONEDA
-    // =====================================================
-
-    const formatCurrency = (value: number | string | null | undefined) => {
-        return Number(value ?? 0).toLocaleString("es-CL", {
-            style: "currency",
-            currency: "CLP",
-            maximumFractionDigits: 0,
-        });
-    };
-
-    // =====================================================
     // FECHA
     // =====================================================
 
@@ -45,57 +35,6 @@ export const AdminOrdersPage = () => {
             hour: "2-digit",
             minute: "2-digit",
         });
-    };
-
-    // =====================================================
-    // ESTADO
-    // =====================================================
-
-    const getStatusLabel = (status: string) => {
-        switch (status.toLowerCase()) {
-            case "pending":
-                return "Pendiente";
-            case "pending_payment":
-                return "Pendiente de pago";
-            case "confirmed":
-                return "Confirmado";
-            case "processing":
-                return "En preparación";
-            case "shipped":
-                return "Enviado";
-            case "delivered":
-                return "Entregado";
-            case "cancelled":
-                return "Cancelado";
-            default:
-                return status;
-        }
-    };
-
-    const getStatusClasses = (status: string) => {
-        switch (status.toLowerCase()) {
-            case "confirmed":
-                return "bg-[#00f0ff]/10 text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.5)]";
-
-            case "processing":
-                return "bg-[#fcee0a]/10 text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]";
-
-            case "shipped":
-                return "bg-[#4d7cff]/10 text-[#7fa0ff] shadow-[inset_0_0_0_1px_rgba(77,124,255,0.5)]";
-
-            case "delivered":
-                return "bg-[#39ff88]/10 text-[#39ff88] shadow-[inset_0_0_0_1px_rgba(57,255,136,0.5)]";
-
-            case "cancelled":
-                return "bg-[#ff2a6d]/10 text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)]";
-
-            case "pending":
-            case "pending_payment":
-                return "bg-[#ff9a1f]/10 text-[#ff9a1f] shadow-[inset_0_0_0_1px_rgba(255,154,31,0.5)]";
-
-            default:
-                return "bg-white/5 text-gray-400 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.15)]";
-        }
     };
 
     // =====================================================
@@ -463,11 +402,11 @@ export const AdminOrdersPage = () => {
 
                                         <td className="px-5 py-5">
                                             <span
-                                                className={`er-cut-sm er-mono inline-flex px-3 py-1 text-[10px] uppercase tracking-widest ${getStatusClasses(
+                                                className={`er-cut-sm er-mono inline-flex px-3 py-1 text-[10px] uppercase tracking-widest ${getOrderStatusBadgeClass(
                                                     order.status
                                                 )}`}
                                             >
-                                                {getStatusLabel(order.status)}
+                                                {getOrderStatusLabel(order.status)}
                                             </span>
                                         </td>
 
@@ -475,7 +414,7 @@ export const AdminOrdersPage = () => {
 
                                         <td className="px-5 py-5 text-right">
                                             <p className="text-xl font-bold text-white">
-                                                {formatCurrency(
+                                                {formatClp(
                                                     order.total_amount
                                                 )}
                                             </p>

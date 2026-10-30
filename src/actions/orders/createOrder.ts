@@ -52,6 +52,19 @@ export const createOrder = async ({
         );
 
     if (error) {
+        // Usamos el mensaje que devuelve la Edge Function
+        // (límites de compra, stock, envío) en vez del genérico.
+        const body =
+            error.context instanceof Response
+                ? await error.context
+                      .json()
+                      .catch(() => null)
+                : null;
+
+        if (typeof body?.error === "string") {
+            throw new Error(body.error);
+        }
+
         throw error;
     }
 

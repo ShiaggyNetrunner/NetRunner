@@ -5,6 +5,50 @@ const corsHeaders = {
 };
 
 // =====================================================
+// CACHÉ POR REGIÓN
+// Las comunas casi no cambian. También se cachean las
+// respuestas fallidas (por menos tiempo) para que probar
+// códigos inválidos no gaste la cuota de RapidAPI.
+// =====================================================
+
+const CACHE_TTL_MS =
+    12 * 60 * 60 * 1000;
+
+const ERROR_CACHE_TTL_MS =
+    60 * 60 * 1000;
+
+const districtsCache =
+    new Map<
+        string,
+        {
+            status: number;
+            body: string;
+            expiresAt: number;
+        }
+    >();
+
+const cachedResponse = (
+    status: number,
+    body: string
+) =>
+    new Response(
+        body,
+        {
+            status,
+
+            headers: {
+                ...corsHeaders,
+                "Content-Type":
+                    "application/json",
+                "Cache-Control":
+                    status === 200
+                        ? "private, max-age=3600"
+                        : "no-store",
+            },
+        }
+    );
+
+// =====================================================
 // CHILENVÍOS - COMUNAS / LOCALIDADES
 // =====================================================
 
@@ -85,6 +129,22 @@ Deno.serve(async (req) => {
             );
         }
 
+        const cached =
+            districtsCache.get(
+                cleanCodeRegion
+            );
+
+        if (
+            cached &&
+            cached.expiresAt >
+                Date.now()
+        ) {
+            return cachedResponse(
+                cached.status,
+                cached.body
+            );
+        }
+
         const response =
             await fetch(
                 `https://multicourier.p.rapidapi.com/location/district/${cleanCodeRegion}`,
@@ -110,37 +170,55 @@ Deno.serve(async (req) => {
                 data
             );
 
-            return new Response(
+            const errorBody =
                 JSON.stringify({
                     error:
                         "No se pudieron obtener las comunas.",
-                }),
-                {
-                    status:
-                        response.status,
+                });
 
-                    headers: {
-                        ...corsHeaders,
-                        "Content-Type":
-                            "application/json",
-                    },
-                }
+            // Los 5xx pueden ser pasajeros: solo cacheamos 4xx.
+            if (
+                response.status < 500
+            ) {
+                districtsCache.set(
+                    cleanCodeRegion,
+                    {
+                        status:
+                            response.status,
+                        body:
+                            errorBody,
+                        expiresAt:
+                            Date.now() +
+                            ERROR_CACHE_TTL_MS,
+                    }
+                );
+            }
+
+            return cachedResponse(
+                response.status,
+                errorBody
             );
         }
 
-        return new Response(
+        const okBody =
             JSON.stringify(
                 data
-            ),
+            );
+
+        districtsCache.set(
+            cleanCodeRegion,
             {
                 status: 200,
-
-                headers: {
-                    ...corsHeaders,
-                    "Content-Type":
-                        "application/json",
-                },
+                body: okBody,
+                expiresAt:
+                    Date.now() +
+                    CACHE_TTL_MS,
             }
+        );
+
+        return cachedResponse(
+            200,
+            okBody
         );
     } catch (error) {
         console.error(
@@ -151,9 +229,7 @@ Deno.serve(async (req) => {
         return new Response(
             JSON.stringify({
                 error:
-                    error instanceof Error
-                        ? error.message
-                        : "Error inesperado.",
+                    "No se pudieron obtener las comunas.",
             }),
             {
                 status: 500,

@@ -41,6 +41,59 @@ interface TransbankStatusResponse {
 }
 
 // =====================================================
+// COMPARACIÓN EN TIEMPO CONSTANTE
+// Compara los hashes para no filtrar el secreto por tiempo.
+// =====================================================
+
+const secretsMatch = async (
+    received: string,
+    expected: string
+) => {
+    const encoder =
+        new TextEncoder();
+
+    const [
+        receivedHash,
+        expectedHash,
+    ] = await Promise.all([
+        crypto.subtle.digest(
+            "SHA-256",
+            encoder.encode(
+                received
+            )
+        ),
+        crypto.subtle.digest(
+            "SHA-256",
+            encoder.encode(
+                expected
+            )
+        ),
+    ]);
+
+    const a =
+        new Uint8Array(
+            receivedHash
+        );
+
+    const b =
+        new Uint8Array(
+            expectedHash
+        );
+
+    let diff = 0;
+
+    for (
+        let i = 0;
+        i < a.length;
+        i++
+    ) {
+        diff |= a[i] ^ b[i];
+    }
+
+    return diff === 0;
+};
+
+// =====================================================
 // EDGE FUNCTION
 // =====================================================
 
@@ -119,8 +172,10 @@ Deno.serve(async (req) => {
 
         if (
             !receivedSecret ||
-            receivedSecret !==
+            !(await secretsMatch(
+                receivedSecret,
                 reconcileSecret
+            ))
         ) {
             return Response.json(
                 {

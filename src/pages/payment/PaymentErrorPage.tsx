@@ -27,6 +27,12 @@ const getErrorMessage = (
         case "missing-token":
             return "No recibimos la información necesaria para validar el pago.";
 
+        case "expired":
+            return "El tiempo para pagar este pedido expiró y no se realizó ningún cobro. Puedes volver a armar tu carrito.";
+
+        case "needs-review":
+            return "Recibimos tu pago, pero no pudimos confirmar el pedido automáticamente. Lo revisaremos y te contactaremos.";
+
         case "server-error":
             return "Ocurrió un problema interno mientras verificábamos la transacción.";
 
@@ -59,7 +65,9 @@ export const PaymentErrorPage = () => {
         reason ===
         "commit-error" ||
         reason ===
-        "verification";
+        "verification" ||
+        reason ===
+        "needs-review";
 
     return (
         <section className="nr-root min-h-screen bg-[#07070d] py-16 text-white">

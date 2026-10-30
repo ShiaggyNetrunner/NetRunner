@@ -19,6 +19,15 @@ interface RequestBody {
     items: CartItem[];
 }
 
+// =====================================================
+// LÍMITES ANTI-ACAPARAMIENTO
+// El stock se reserva al crear el pedido, antes de pagar.
+// =====================================================
+
+const MAX_QUANTITY_PER_PRODUCT = 10;
+
+const MAX_PENDING_ORDERS = 2;
+
 interface Product {
     id: string;
     weight_grams: number | null;
@@ -290,6 +299,95 @@ Deno.serve(async (req) => {
                         "Cliente no encontrado.",
                 },
                 404
+            );
+        }
+
+        // =================================================
+        // LÍMITES
+        // =================================================
+
+        const quantityByProduct =
+            new Map<
+                string,
+                number
+            >();
+
+        for (
+            const item of items
+        ) {
+            quantityByProduct.set(
+                item.product_id,
+                (quantityByProduct.get(
+                    item.product_id
+                ) ?? 0) +
+                    item.quantity
+            );
+        }
+
+        for (
+            const quantity of quantityByProduct.values()
+        ) {
+            if (
+                quantity >
+                MAX_QUANTITY_PER_PRODUCT
+            ) {
+                return jsonResponse(
+                    {
+                        error:
+                            `Puedes comprar como máximo ${MAX_QUANTITY_PER_PRODUCT} unidades de cada producto.`,
+                    },
+                    400
+                );
+            }
+        }
+
+        const {
+            count:
+                pendingOrders,
+            error:
+                pendingOrdersError,
+        } =
+            await supabase
+                .from(
+                    "orders"
+                )
+                .select(
+                    "id",
+                    {
+                        count:
+                            "exact",
+                        head:
+                            true,
+                    }
+                )
+                .eq(
+                    "customer_id",
+                    customer.id
+                )
+                .in(
+                    "status",
+                    [
+                        "pending",
+                        "pending_payment",
+                    ]
+                );
+
+        if (
+            pendingOrdersError
+        ) {
+            throw pendingOrdersError;
+        }
+
+        if (
+            (pendingOrders ?? 0) >=
+            MAX_PENDING_ORDERS
+        ) {
+            return jsonResponse(
+                {
+                    error:
+                        "Tienes pedidos pendientes de pago. Págalos o espera a que expiren antes de crear otro.",
+                },
+                429
             );
         }
 

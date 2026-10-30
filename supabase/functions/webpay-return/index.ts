@@ -286,6 +286,12 @@ Deno.serve(async (req) => {
                         "token",
                         tbkToken
                     );
+            } else {
+                // Sin el par completo ni el token no se puede
+                // identificar el pago: no tocamos nada.
+                return redirectResponse(
+                    `${frontendUrl}/pago/cancelado`
+                );
             }
 
             const {
@@ -325,6 +331,30 @@ Deno.serve(async (req) => {
                 }
 
                 // =====================================================
+                // SOLO SE CANCELAN PAGOS QUE NO LLEGARON AL COMMIT
+                // =====================================================
+
+                /*
+                 * En commit_error, verification_failed o
+                 * needs_review Transbank pudo haber cobrado:
+                 * no devolvemos stock aquí, lo resuelve
+                 * webpay-reconcile o una revisión manual.
+                 */
+
+                if (
+                    payment.status !==
+                        "initializing" &&
+                    payment.status !==
+                        "initialized"
+                ) {
+                    return redirectResponse(
+                        `${frontendUrl}/pago/cancelado?orderId=${encodeURIComponent(
+                            payment.order_id
+                        )}`
+                    );
+                }
+
+                // =====================================================
                 // MARCAR PAGO CANCELADO
                 // =====================================================
 
@@ -346,6 +376,10 @@ Deno.serve(async (req) => {
                         .eq(
                             "id",
                             payment.id
+                        )
+                        .eq(
+                            "status",
+                            payment.status
                         );
 
                 if (
@@ -492,16 +526,91 @@ Deno.serve(async (req) => {
             );
         }
 
+        /*
+         * Solo se hace commit de pagos recién iniciados.
+         * expired, cancelled, rejected, failed, commit_error,
+         * verification_failed y needs_review no se cobran:
+         * si no hacemos commit, Transbank no captura el pago.
+         */
+
         if (
-            payment.status ===
-                "cancelled" ||
-            payment.status ===
-                "rejected" ||
-            payment.status ===
-                "failed"
+            payment.status !==
+            "initialized"
         ) {
             return redirectResponse(
                 `${frontendUrl}/pago/error?orderId=${encodeURIComponent(
+                    payment.order_id
+                )}`
+            );
+        }
+
+        // =====================================================
+        // EL PEDIDO DEBE SEGUIR ESPERANDO EL PAGO
+        // =====================================================
+
+        /*
+         * webpay-reconcile pudo haber cancelado el pedido
+         * (y devuelto su stock) mientras el comprador
+         * estaba en el formulario de Webpay.
+         */
+
+        const {
+            data:
+                orderData,
+
+            error:
+                orderError,
+        } =
+            await supabaseAdmin
+                .from(
+                    "orders"
+                )
+                .select(
+                    "status"
+                )
+                .eq(
+                    "id",
+                    payment.order_id
+                )
+                .maybeSingle();
+
+        if (
+            orderError
+        ) {
+            throw orderError;
+        }
+
+        if (
+            !orderData ||
+            (
+                orderData.status !==
+                    "pending" &&
+                orderData.status !==
+                    "pending_payment"
+            )
+        ) {
+            await supabaseAdmin
+                .from(
+                    "payments"
+                )
+                .update({
+                    status:
+                        "expired",
+
+                    updated_at:
+                        new Date().toISOString(),
+                })
+                .eq(
+                    "id",
+                    payment.id
+                )
+                .eq(
+                    "status",
+                    "initialized"
+                );
+
+            return redirectResponse(
+                `${frontendUrl}/pago/error?reason=expired&orderId=${encodeURIComponent(
                     payment.order_id
                 )}`
             );
@@ -604,6 +713,12 @@ Deno.serve(async (req) => {
                 .eq(
                     "id",
                     payment.id
+                )
+                // Un retorno duplicado no debe pisar un pago
+                // que otra petición ya dejó autorizado.
+                .eq(
+                    "status",
+                    "initialized"
                 );
 
             return redirectResponse(
@@ -800,7 +915,47 @@ Deno.serve(async (req) => {
             if (
                 confirmOrderError
             ) {
-                throw confirmOrderError;
+                /*
+                 * Transbank ya cobró pero el pedido no se pudo
+                 * confirmar: lo dejamos marcado para revisión
+                 * manual (confirmar o reembolsar).
+                 */
+
+                console.error(
+                    "Payment captured but order not confirmed:",
+                    {
+                        paymentId:
+                            payment.id,
+
+                        orderId:
+                            payment.order_id,
+
+                        error:
+                            confirmOrderError,
+                    }
+                );
+
+                await supabaseAdmin
+                    .from(
+                        "payments"
+                    )
+                    .update({
+                        status:
+                            "needs_review",
+
+                        updated_at:
+                            new Date().toISOString(),
+                    })
+                    .eq(
+                        "id",
+                        payment.id
+                    );
+
+                return redirectResponse(
+                    `${frontendUrl}/pago/error?reason=needs-review&orderId=${encodeURIComponent(
+                        payment.order_id
+                    )}`
+                );
             }
 
             // =====================================================

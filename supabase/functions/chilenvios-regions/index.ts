@@ -5,6 +5,40 @@ const corsHeaders = {
 };
 
 // =====================================================
+// CACHÉ
+// Las regiones casi no cambian. Cachearlas evita gastar
+// la cuota de RapidAPI en cada llamada.
+// =====================================================
+
+const CACHE_TTL_MS =
+    12 * 60 * 60 * 1000;
+
+let cachedRegions:
+    | {
+          body: string;
+          expiresAt: number;
+      }
+    | null = null;
+
+const regionsResponse = (
+    body: string
+) =>
+    new Response(
+        body,
+        {
+            status: 200,
+
+            headers: {
+                ...corsHeaders,
+                "Content-Type":
+                    "application/json",
+                "Cache-Control":
+                    "private, max-age=3600",
+            },
+        }
+    );
+
+// =====================================================
 // CHILENVÍOS - REGIONES
 // =====================================================
 
@@ -15,6 +49,16 @@ Deno.serve(async (req) => {
             {
                 headers: corsHeaders,
             }
+        );
+    }
+
+    if (
+        cachedRegions &&
+        cachedRegions.expiresAt >
+            Date.now()
+    ) {
+        return regionsResponse(
+            cachedRegions.body
         );
     }
 
@@ -73,19 +117,19 @@ Deno.serve(async (req) => {
             );
         }
 
-        return new Response(
-            JSON.stringify(
-                data
-            ),
-            {
-                status: 200,
+        cachedRegions = {
+            body:
+                JSON.stringify(
+                    data
+                ),
 
-                headers: {
-                    ...corsHeaders,
-                    "Content-Type":
-                        "application/json",
-                },
-            }
+            expiresAt:
+                Date.now() +
+                CACHE_TTL_MS,
+        };
+
+        return regionsResponse(
+            cachedRegions.body
         );
     } catch (error) {
         console.error(
@@ -96,9 +140,7 @@ Deno.serve(async (req) => {
         return new Response(
             JSON.stringify({
                 error:
-                    error instanceof Error
-                        ? error.message
-                        : "Error inesperado.",
+                    "No se pudieron obtener las regiones.",
             }),
             {
                 status: 500,

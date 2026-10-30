@@ -303,6 +303,16 @@ export const CheckoutPage = () => {
 
             const normalizedMessage = message.toLowerCase();
 
+            // Límites de compra de create-order (ya vienen en español).
+            if (
+                normalizedMessage.includes("como máximo") ||
+                normalizedMessage.includes("pendientes de pago")
+            ) {
+                toast.error(message);
+
+                return;
+            }
+
             if (normalizedMessage.includes("insufficient stock")) {
                 toast.error(
                     "Uno de los productos ya no tiene stock suficiente."

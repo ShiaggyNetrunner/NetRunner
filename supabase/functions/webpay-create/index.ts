@@ -222,7 +222,8 @@ Deno.serve(async (req) => {
                     id,
                     customer_id,
                     total_amount,
-                    status
+                    status,
+                    payment_expires_at
                     `
                 )
                 .eq(
@@ -255,12 +256,22 @@ Deno.serve(async (req) => {
             );
         }
 
-        // Solo pedidos que todavía esperan pago.
+        // Solo pedidos que todavía esperan pago y no vencieron
+        // (webpay-reconcile cancela los vencidos y devuelve su stock).
+        const isExpired =
+            order.payment_expires_at !== null &&
+            new Date(
+                order.payment_expires_at
+            ).getTime() <= Date.now();
+
         if (
-            order.status !==
-                "pending" &&
-            order.status !==
-                "pending_payment"
+            (
+                order.status !==
+                    "pending" &&
+                order.status !==
+                    "pending_payment"
+            ) ||
+            isExpired
         ) {
             return new Response(
                 JSON.stringify({

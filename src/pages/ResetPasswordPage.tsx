@@ -165,7 +165,19 @@ export const ResetPasswordPage = () => {
         } catch (error) {
             console.error("Error actualizando contraseña:", error);
 
-            toast.error("No se pudo actualizar la contraseña.");
+            // Con "Secure password change" activo en Supabase, una
+            // sesión antigua no puede cambiar la contraseña sin
+            // volver a autenticarse: se usa el enlace del correo.
+            const code =
+                error && typeof error === "object" && "code" in error
+                    ? error.code
+                    : null;
+
+            toast.error(
+                code === "reauthentication_needed"
+                    ? "Por seguridad, pide un nuevo enlace de recuperación desde \"¿Olvidaste tu contraseña?\"."
+                    : "No se pudo actualizar la contraseña."
+            );
         }
     };
 

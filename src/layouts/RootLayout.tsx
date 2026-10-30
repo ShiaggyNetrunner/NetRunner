@@ -9,12 +9,19 @@ import { Footer } from "../components/shared/Footer";
 
 import { supabase } from "../utils/client";
 import { useAuthStore } from "../store/auth.store";
+import { useCartStore } from "../store/cart.store";
 
 export const RootLayout = () => {
     const setSession =
         useAuthStore(
             (state) =>
                 state.setSession
+        );
+
+    const clearCart =
+        useCartStore(
+            (state) =>
+                state.clearCart
         );
 
     useEffect(() => {
@@ -47,19 +54,28 @@ export const RootLayout = () => {
         } =
             supabase.auth.onAuthStateChange(
                 (
-                    _event,
+                    event,
                     session
                 ) => {
                     setSession(
                         session
                     );
+
+                    // En un computador compartido, el siguiente
+                    // usuario no debe ver el carrito anterior.
+                    if (
+                        event ===
+                        "SIGNED_OUT"
+                    ) {
+                        clearCart();
+                    }
                 }
             );
 
         return () => {
             subscription.unsubscribe();
         };
-    }, [setSession]);
+    }, [setSession, clearCart]);
 
     return (
         <div className="flex min-h-screen flex-col bg-[#07070d]">

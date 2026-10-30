@@ -44,13 +44,9 @@ export const Newsletter = () => {
         }
 
         try {
-            const isNew = await subscribe.mutateAsync(email);
+            await subscribe.mutateAsync(email);
 
-            toast.success(
-                isNew
-                    ? "¡Listo! Ya estás suscrito."
-                    : "Este correo ya estaba suscrito."
-            );
+            toast.success("¡Listo! Ya estás suscrito.");
 
             setEmail("");
 

@@ -24,19 +24,14 @@ export const sendContactMessage = async (data: ContactFormData) => {
     }
 };
 
-// Devuelve false si el correo ya estaba suscrito
+// Un correo ya suscrito responde igual que uno nuevo, para no
+// revelar a terceros quién está en la lista.
 export const subscribeNewsletter = async (email: string) => {
     const { error } = await supabase.from("newsletter_subscribers").insert({
         email: email.trim().toLowerCase(),
     });
 
-    if (error?.code === UNIQUE_VIOLATION) {
-        return false;
-    }
-
-    if (error) {
+    if (error && error.code !== UNIQUE_VIOLATION) {
         throw error;
     }
-
-    return true;
 };

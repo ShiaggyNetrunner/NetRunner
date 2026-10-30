@@ -53,24 +53,19 @@ export const AboutPage = () => {
             {/* PRESENTACIÓN */}
             {/* ================================= */}
 
-            <section className="relative overflow-hidden border-b border-[#fcee0a]/40 py-16 sm:py-20 lg:py-24">
+            <section className="relative isolate overflow-hidden border-b border-[#fcee0a]/40 py-16 sm:py-20 lg:py-24">
+                {/* Imagen de fondo */}
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-cover bg-[position:75%_center] opacity-60"
+                    style={{ backgroundImage: "url(/img/newsletter.webp)" }}
+                />
+
+                {/* Degradado para mejorar la legibilidad */}
+                <div className="absolute inset-0 bg-gradient-to-r from-[#07070d] via-[#07070d]/85 to-[#07070d]/30" />
+
                 {/* Tinte cian a la derecha */}
                 <div className="absolute inset-0 bg-gradient-to-l from-[#00f0ff]/10 via-transparent to-transparent" />
-
-                {/* Franjas diagonales */}
-                <div
-                    aria-hidden="true"
-                    className="absolute inset-y-0 right-[12%] hidden w-24 md:block"
-                >
-                    <div className="nr-slash h-full w-full border-l border-[#fcee0a]/50 bg-gradient-to-b from-[#fcee0a]/15 to-transparent" />
-                </div>
-
-                <div
-                    aria-hidden="true"
-                    className="absolute inset-y-0 right-[6%] hidden w-8 md:block"
-                >
-                    <div className="nr-slash h-full w-full border-l border-[#00f0ff]/50 bg-gradient-to-b from-[#00f0ff]/15 to-transparent" />
-                </div>
 
                 {/* Líneas de escaneo */}
                 <div
@@ -78,7 +73,7 @@ export const AboutPage = () => {
                     className="nr-scan pointer-events-none absolute inset-0"
                 />
 
-                <div className="relative mx-auto w-full max-w-[1600px] px-5 lg:px-12">
+                <div className="relative mx-auto flex min-h-[340px] w-full max-w-[1600px] items-center px-5 lg:min-h-[440px] lg:px-12">
                     <div className="max-w-4xl">
                         <div className="mb-4 flex items-center gap-3">
                             <div
@@ -158,7 +153,7 @@ export const AboutPage = () => {
                     <div className="er-ab-frame is-cyan nr-cut">
                         <div className="er-ab-inner nr-cut min-h-[400px] overflow-hidden">
                             <img
-                                src="/img/nosotros.jpg"
+                                src="/img/nosotros.webp"
                                 alt="Comunidad de Trading Card Games"
                                 className="absolute inset-0 h-full w-full object-cover opacity-50"
                             />

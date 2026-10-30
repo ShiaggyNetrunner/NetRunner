@@ -1,5 +1,17 @@
 import { supabase } from "../../../utils/client";
 
+// Datos del producto comercial (lo que se vende en la tienda)
+export interface SealedCommercialData {
+    sku: string;
+    language: string;
+    price: number;
+    weightGrams: number;
+    lengthCm: number;
+    widthCm: number;
+    heightCm: number;
+    active: boolean;
+}
+
 interface CreateAdminSealedProductParams {
     setId: string;
     name: string;
@@ -7,7 +19,75 @@ interface CreateAdminSealedProductParams {
     imageUrl?: string | null;
     description?: string | null;
     galleryImages?: string[];
+    commercial: SealedCommercialData;
 }
+
+// El SKU es único: se revisa antes de crear nada,
+// para no dejar un sellado sin producto si está repetido.
+const assertSkuAvailable =
+    async (sku: string) => {
+        const {
+            data,
+            error,
+        } = await supabase
+            .from("products")
+            .select("id")
+            .eq("sku", sku)
+            .maybeSingle();
+
+        if (error) {
+            throw error;
+        }
+
+        if (data) {
+            throw new Error(`El SKU "${sku}" ya está en uso.`);
+        }
+    };
+
+// Crea el producto comercial (stock inicial 0) de un sellado
+export const createSealedCommercialProduct =
+    async ({
+        sealedProductId,
+        commercial,
+    }: {
+        sealedProductId: string;
+        commercial: SealedCommercialData;
+    }) => {
+        const sku =
+            commercial.sku.trim();
+
+        await assertSkuAvailable(sku);
+
+        const {
+            data,
+            error,
+        } = await supabase
+            .from("products")
+            .insert({
+                sku,
+                type: "sealed",
+                sealed_product_id: sealedProductId,
+                language: commercial.language.trim().toUpperCase(),
+                price: commercial.price,
+
+                // El stock siempre empieza en cero; se carga en Inventario.
+                stock: 0,
+
+                active: commercial.active,
+                weight_grams: commercial.weightGrams,
+                length_cm: commercial.lengthCm,
+                width_cm: commercial.widthCm,
+                height_cm: commercial.heightCm,
+            })
+            .select("id")
+            .single();
+
+        if (error) {
+            throw error;
+        }
+
+        return data;
+    };
 
 const saveSealedProductImages =
     async (
@@ -89,9 +169,14 @@ export const createAdminSealedProduct =
         imageUrl,
         description,
         galleryImages = [],
+        commercial,
     }: CreateAdminSealedProductParams) => {
         const normalizedName =
             name.trim();
+
+        await assertSkuAvailable(
+            commercial.sku.trim()
+        );
 
         const normalizedCover =
             imageUrl?.trim() ||
@@ -139,6 +224,15 @@ export const createAdminSealedProduct =
             normalizedCover,
             galleryImages
         );
+
+        // ==========================================
+        // PRODUCTO COMERCIAL
+        // ==========================================
+
+        await createSealedCommercialProduct({
+            sealedProductId: data.id,
+            commercial,
+        });
 
         return data;
     };

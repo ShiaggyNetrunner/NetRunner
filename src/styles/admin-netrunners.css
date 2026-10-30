@@ -599,6 +599,415 @@
 
 
 /* =========================================================
+   MASCOTA (AdminMascot)
+   Capas: .er-mascot (paseo) > .er-mascot-body (salto)
+   > .er-mascot-bob (pasos) > sprite (dirección)
+   ========================================================= */
+
+.er-mascot {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 40;
+    width: 4.5rem;
+    pointer-events: none;
+    transition-property: transform;
+    transition-timing-function: linear;
+}
+
+@media (min-width: 1024px) {
+    .er-mascot {
+        width: 6rem;
+    }
+}
+
+/* Mientras su cara está en pantalla, el cuerpo desaparece */
+.er-mascot.is-away {
+    visibility: hidden;
+}
+
+.er-mascot-body {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    rotate: var(--er-lean, 0deg);
+    transform-origin: 50% 20%;
+    transition: rotate 0.4s ease-out;
+    cursor: grab;
+    touch-action: none;
+}
+
+/* Arrastre: cuelga balanceándose; al soltarla cae con gravedad */
+.er-mascot.is-dragging .er-mascot-body {
+    cursor: grabbing;
+}
+
+.er-mascot.is-dragging .er-mascot-bob {
+    animation: er-mascot-dangle 0.6s ease-in-out infinite;
+}
+
+@keyframes er-mascot-dangle {
+    0%,
+    100% {
+        transform: rotate(-9deg);
+    }
+
+    50% {
+        transform: rotate(9deg);
+    }
+}
+
+.er-mascot.is-falling {
+    transition-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+.er-mascot-body:focus-visible {
+    outline: 2px solid var(--er-cyan);
+    outline-offset: 2px;
+}
+
+/* Levita y se balancea como colgando de la cabeza */
+.er-mascot-bob {
+    display: block;
+    transform-origin: 50% 15%;
+    animation: er-mascot-float 3.2s ease-in-out infinite;
+    transition: filter 0.4s;
+}
+
+@keyframes er-mascot-float {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-1.5deg);
+    }
+
+    50% {
+        transform: translateY(-8px) rotate(1.5deg);
+    }
+}
+
+.er-mascot-flip {
+    position: relative;
+    display: block;
+    transition: scale 0.25s;
+}
+
+.er-mascot-flip.is-flipped {
+    scale: -1 1;
+}
+
+.er-mascot-sprite {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    filter: drop-shadow(0 0 10px rgba(255, 42, 109, 0.35));
+}
+
+/* Copia teñida que aparece en franjas de vez en cuando */
+.er-mascot-ghost {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    user-select: none;
+    pointer-events: none;
+    filter: hue-rotate(150deg) saturate(2) drop-shadow(2px 0 0 var(--er-cyan));
+    animation: er-mascot-slice 7s steps(1) infinite;
+}
+
+@keyframes er-mascot-slice {
+    0%,
+    100% {
+        opacity: 0;
+    }
+
+    61% {
+        opacity: 1;
+        clip-path: inset(18% 0 70% 0);
+        translate: -6px 0;
+    }
+
+    62% {
+        clip-path: inset(48% 0 38% 0);
+        translate: 5px 0;
+    }
+
+    63% {
+        clip-path: inset(30% 0 60% 0);
+        translate: -3px 0;
+    }
+
+    64% {
+        opacity: 0;
+    }
+
+    88% {
+        opacity: 1;
+        clip-path: inset(70% 0 15% 0);
+        translate: 4px 0;
+    }
+
+    89% {
+        opacity: 0;
+    }
+}
+
+.er-mascot-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 3 / 4;
+    border: 1px dashed var(--er-cyan);
+    background: rgba(0, 240, 255, 0.06);
+    color: var(--er-cyan);
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.2em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+/* Al desplazarse flota más rápido */
+.er-mascot-walk {
+    animation-duration: 1.4s;
+}
+
+.er-mascot-jump {
+    animation: er-mascot-jump 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes er-mascot-jump {
+    40% {
+        transform: translateY(-36px);
+    }
+}
+
+.er-mascot-sleep {
+    filter: grayscale(0.7) brightness(0.6);
+}
+
+/* Solo opacidad y filtro: el transform ya lo usa el paseo */
+.er-mascot-glitch {
+    animation: er-mascot-glitch 0.45s steps(3) 1;
+}
+
+@keyframes er-mascot-glitch {
+    0% {
+        opacity: 0.2;
+        filter: drop-shadow(-6px 0 0 var(--er-pink)) drop-shadow(6px 0 0 var(--er-cyan));
+    }
+
+    50% {
+        opacity: 1;
+        filter: drop-shadow(4px 0 0 var(--er-pink)) drop-shadow(-4px 0 0 var(--er-yellow));
+    }
+
+    100% {
+        opacity: 1;
+        filter: none;
+    }
+}
+
+.er-mascot-bubble {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    width: max-content;
+    max-width: min(260px, calc(100vw - 32px));
+    pointer-events: auto;
+}
+
+.er-mascot-bubble.is-left {
+    left: 0;
+}
+
+.er-mascot-bubble.is-right {
+    right: 0;
+}
+
+.er-mascot-bubble.is-below {
+    top: calc(100% + 6px);
+    bottom: auto;
+}
+
+.er-mascot-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--er-pink);
+    background: var(--er-bg);
+    color: var(--er-pink);
+    opacity: 0;
+    pointer-events: auto;
+    transition: opacity 0.15s;
+}
+
+.er-mascot:hover .er-mascot-close,
+.er-mascot:focus-within .er-mascot-close {
+    opacity: 1;
+}
+
+.er-mascot-summon {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--er-yellow);
+    color: #000;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    box-shadow: 0 0 16px rgba(252, 238, 10, 0.35);
+}
+
+.er-mascot-summon:hover {
+    background: var(--er-cyan);
+}
+
+/* Acercamiento de la cara (dura lo mismo que CLOSEUP_MS) */
+.er-mascot-closeup {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(7, 7, 13, 0.3) 0%,
+        rgba(7, 7, 13, 0.92) 70%
+    );
+    animation: er-closeup-fade 2.8s ease forwards;
+}
+
+.er-mascot-closeup::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.25) 0px,
+        rgba(0, 0, 0, 0.25) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+}
+
+@keyframes er-closeup-fade {
+    0% {
+        opacity: 0;
+    }
+
+    8%,
+    85% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+/* La cara queda al centro y el zoom crece desde ella */
+.er-mascot-closeup-face {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    height: 80vh;
+    aspect-ratio: 209 / 420;
+    translate: calc(-1 * var(--er-face-x)) calc(-1 * var(--er-face-y));
+    transform-origin: var(--er-face-x) var(--er-face-y);
+    animation: er-closeup-zoom 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.er-mascot-closeup-face > img {
+    width: 100%;
+    height: 100%;
+}
+
+.er-mascot-closeup-face > img.is-flipped {
+    scale: -1 1;
+}
+
+@keyframes er-closeup-zoom {
+    0% {
+        opacity: 0;
+        transform: scale(0.4);
+        filter: drop-shadow(-12px 0 0 var(--er-pink)) drop-shadow(12px 0 0 var(--er-cyan));
+    }
+
+    10% {
+        opacity: 1;
+        transform: scale(2.4);
+    }
+
+    13% {
+        transform: scale(2.2) translateX(-8px);
+        filter: drop-shadow(8px 0 0 var(--er-pink)) drop-shadow(-8px 0 0 var(--er-cyan));
+    }
+
+    16% {
+        transform: scale(2.3);
+        filter: drop-shadow(0 0 24px rgba(255, 42, 109, 0.5));
+    }
+
+    80% {
+        opacity: 1;
+        transform: scale(2.7);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(3.6);
+    }
+}
+
+.er-mascot-closeup-text {
+    position: absolute;
+    left: 50%;
+    bottom: 12vh;
+    z-index: 1;
+    max-width: 90vw;
+    padding: 8px 18px;
+    translate: -50% 0;
+    background: var(--er-yellow);
+    color: #000;
+    font-size: clamp(14px, 2.4vw, 22px);
+    letter-spacing: 0.25em;
+    text-align: center;
+    text-transform: uppercase;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    animation: er-closeup-text 2.8s steps(1) forwards;
+}
+
+@keyframes er-closeup-text {
+    0% {
+        opacity: 0;
+    }
+
+    14%,
+    84% {
+        opacity: 1;
+    }
+
+    88%,
+    100% {
+        opacity: 0;
+    }
+}
+
+
+/* =========================================================
    ACCESSIBILITY
    ========================================================= */
 
@@ -617,5 +1026,19 @@
     .er-btn-ghost > span {
         transition:
             none;
+    }
+
+    .er-mascot,
+    .er-mascot-body,
+    .er-mascot-flip {
+        transition: none;
+    }
+
+    .er-mascot-bob,
+    .er-mascot.is-dragging .er-mascot-bob,
+    .er-mascot-ghost,
+    .er-mascot-jump,
+    .er-mascot-glitch {
+        animation: none;
     }
 }

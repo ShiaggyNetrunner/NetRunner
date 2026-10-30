@@ -7,6 +7,8 @@ import {
     type LucideIcon,
 } from "lucide-react";
 
+import { useRef } from "react";
+
 import { Link } from "react-router-dom";
 
 import { useForm } from "react-hook-form";
@@ -18,6 +20,8 @@ import toast from "react-hot-toast";
 import { HelpShell } from "../components/help/HelpShell";
 
 import { contactInfo } from "../constants/contact";
+
+import { useSendContactMessage } from "../hooks/contact/useContact";
 import { socialLinks } from "../constants/links";
 
 import {
@@ -58,6 +62,7 @@ export const ContactPage = () => {
     const {
         register,
         handleSubmit,
+        reset,
         formState: { errors, isSubmitting },
     } = useForm<ContactFormData>({
         resolver: zodResolver(contactSchema),
@@ -71,14 +76,35 @@ export const ContactPage = () => {
 
     // =====================================================
     // ENVIAR
-    // El formulario todavía no está conectado al backend:
-    // solo valida y avisa por dónde escribirnos.
+    // Se guarda en contact_messages y se lee en
+    // /admin/mensajes. El campo "website" está oculto:
+    // si viene lleno es un bot y no se guarda nada.
     // =====================================================
 
-    const onSubmit = () => {
-        toast(
-            "El formulario aún no envía mensajes. Escríbenos por nuestros canales de contacto o redes sociales."
-        );
+    const sendMessage = useSendContactMessage();
+
+    const honeypotRef = useRef<HTMLInputElement>(null);
+
+    const onSubmit = async (data: ContactFormData) => {
+        if (honeypotRef.current?.value) {
+            reset();
+
+            return;
+        }
+
+        try {
+            await sendMessage.mutateAsync(data);
+
+            toast.success("Mensaje enviado. Te responderemos a tu correo.");
+
+            reset();
+        } catch (error) {
+            console.error(error);
+
+            toast.error(
+                "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por correo."
+            );
+        }
     };
 
     const labelClass =
@@ -119,6 +145,17 @@ export const ContactPage = () => {
                             noValidate
                             className="grid gap-5 sm:grid-cols-2"
                         >
+                            {/* Trampa para bots: invisible para personas */}
+                            <input
+                                ref={honeypotRef}
+                                type="text"
+                                name="website"
+                                tabIndex={-1}
+                                autoComplete="off"
+                                aria-hidden="true"
+                                className="absolute -left-[9999px] h-px w-px opacity-0"
+                            />
+
                             {/* Nombre */}
                             <div>
                                 <label htmlFor="contact-name" className={labelClass}>
@@ -270,7 +307,9 @@ export const ContactPage = () => {
                                     className="nr-btn nr-cut-sm flex w-full items-center justify-center gap-2 px-5 py-4 text-xl font-bold uppercase tracking-widest sm:w-auto"
                                 >
                                     <Send size={18} />
-                                    Enviar mensaje
+                                    {isSubmitting
+                                        ? "Enviando..."
+                                        : "Enviar mensaje"}
                                 </button>
                             </div>
                         </form>

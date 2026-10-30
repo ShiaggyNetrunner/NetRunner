@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import {
     ArrowLeft,
     Box,
+    ExternalLink,
     ImageIcon,
     Pencil,
     Plus,
@@ -17,6 +18,9 @@ import toast from "react-hot-toast";
 
 import { AdminImagePickerButton } from "../../components/admin/storage/AdminImagePickerButton";
 import { AdminGalleryEditor } from "../../components/admin/AdminGalleryEditor";
+import { AdminFormSection } from "../../components/admin/AdminFormSection";
+
+import type { SealedCommercialData } from "../../actions/admin/catalog/createAdminSealedProduct";
 
 import { useAdminGames } from "../../hooks/admin/catalog/useAdminGames";
 
@@ -26,8 +30,27 @@ import { useAdminSealedProducts } from "../../hooks/admin/catalog/useAdminSealed
 
 import {
     useCreateAdminSealedProduct,
+    useCreateSealedCommercialProduct,
     useUpdateAdminSealedProduct,
 } from "../../hooks/admin/catalog/useAdminSealedProductMutations";
+
+// Los errores de Supabase no siempre son instancias de Error
+const getErrorMessage = (error: unknown, fallback: string) => {
+    if (error instanceof Error) {
+        return error.message;
+    }
+
+    if (
+        typeof error === "object" &&
+        error !== null &&
+        "message" in error &&
+        typeof error.message === "string"
+    ) {
+        return error.message;
+    }
+
+    return fallback;
+};
 
 export const AdminSealedProductsPage = () => {
     const { data: games = [], isLoading: isGamesLoading } = useAdminGames();
@@ -43,6 +66,8 @@ export const AdminSealedProductsPage = () => {
     const createSealed = useCreateAdminSealedProduct();
 
     const updateSealed = useUpdateAdminSealedProduct();
+
+    const createCommercial = useCreateSealedCommercialProduct();
 
     const [search, setSearch] = useState("");
 
@@ -67,6 +92,34 @@ export const AdminSealedProductsPage = () => {
     const [galleryImages, setGalleryImages] = useState<string[]>([]);
 
     const [description, setDescription] = useState("");
+
+    // ==========================================
+    // PRODUCTO COMERCIAL
+    // ==========================================
+
+    const [sku, setSku] = useState("");
+
+    const [language, setLanguage] = useState("ES");
+
+    const [price, setPrice] = useState("");
+
+    const [weightGrams, setWeightGrams] = useState("");
+
+    const [lengthCm, setLengthCm] = useState("");
+
+    const [widthCm, setWidthCm] = useState("");
+
+    const [heightCm, setHeightCm] = useState("");
+
+    const [active, setActive] = useState(true);
+
+    // Producto en tienda del sellado que se está editando (si ya tiene)
+    const editingStoreProduct = editingId
+        ? (sealedProducts.find((product) => product.id === editingId)
+              ?.products?.[0] ?? null)
+        : null;
+
+    const needsCommercial = !editingId || !editingStoreProduct;
 
     const availableSets = useMemo(() => {
         if (!gameId) {
@@ -93,9 +146,73 @@ export const AdminSealedProductsPage = () => {
         setGalleryImages([]);
         setDescription("");
 
+        setSku("");
+        setLanguage("ES");
+        setPrice("");
+        setWeightGrams("");
+        setLengthCm("");
+        setWidthCm("");
+        setHeightCm("");
+        setActive(true);
+
         setEditingId(null);
 
         setIsCreating(false);
+    };
+
+    // Mismas reglas que en Cartas; devuelve null si algo falta
+    const validateCommercial = (): SealedCommercialData | null => {
+        if (!sku.trim()) {
+            toast.error("Ingresa el SKU del producto.");
+            return null;
+        }
+
+        if (!language) {
+            toast.error("Selecciona el idioma.");
+            return null;
+        }
+
+        const normalizedPrice = Number(price);
+        const normalizedWeight = Number(weightGrams);
+        const normalizedLength = Number(lengthCm);
+        const normalizedWidth = Number(widthCm);
+        const normalizedHeight = Number(heightCm);
+
+        if (!Number.isFinite(normalizedPrice) || normalizedPrice <= 0) {
+            toast.error("El precio debe ser mayor a 0.");
+            return null;
+        }
+
+        if (!Number.isInteger(normalizedWeight) || normalizedWeight <= 0) {
+            toast.error("El peso debe ser un número entero mayor a 0.");
+            return null;
+        }
+
+        if (!Number.isFinite(normalizedLength) || normalizedLength <= 0) {
+            toast.error("El largo debe ser mayor a 0.");
+            return null;
+        }
+
+        if (!Number.isFinite(normalizedWidth) || normalizedWidth <= 0) {
+            toast.error("El ancho debe ser mayor a 0.");
+            return null;
+        }
+
+        if (!Number.isFinite(normalizedHeight) || normalizedHeight <= 0) {
+            toast.error("El alto debe ser mayor a 0.");
+            return null;
+        }
+
+        return {
+            sku: sku.trim(),
+            language,
+            price: normalizedPrice,
+            weightGrams: normalizedWeight,
+            lengthCm: normalizedLength,
+            widthCm: normalizedWidth,
+            heightCm: normalizedHeight,
+            active,
+        };
     };
 
     const handleCreate = async () => {
@@ -119,6 +236,12 @@ export const AdminSealedProductsPage = () => {
             return;
         }
 
+        const commercial = validateCommercial();
+
+        if (!commercial) {
+            return;
+        }
+
         try {
             await createSealed.mutateAsync({
                 setId,
@@ -127,15 +250,18 @@ export const AdminSealedProductsPage = () => {
                 imageUrl: imageUrl.trim() || null,
                 description: description.trim() || null,
                 galleryImages,
+                commercial,
             });
 
-            toast.success("Producto sellado creado correctamente.");
+            toast.success("Sellado y producto creados correctamente.");
 
             resetForm();
         } catch (error) {
             console.error(error);
 
-            toast.error("No se pudo crear el producto sellado.");
+            toast.error(
+                getErrorMessage(error, "No se pudo crear el producto sellado.")
+            );
         }
     };
 
@@ -183,6 +309,13 @@ export const AdminSealedProductsPage = () => {
             return;
         }
 
+        // Si aún no tiene producto en la tienda, se crea al guardar
+        const commercial = needsCommercial ? validateCommercial() : null;
+
+        if (needsCommercial && !commercial) {
+            return;
+        }
+
         try {
             await updateSealed.mutateAsync({
                 id: editingId,
@@ -194,13 +327,29 @@ export const AdminSealedProductsPage = () => {
                 galleryImages,
             });
 
-            toast.success("Producto sellado actualizado correctamente.");
+            if (commercial) {
+                await createCommercial.mutateAsync({
+                    sealedProductId: editingId,
+                    commercial,
+                });
+            }
+
+            toast.success(
+                commercial
+                    ? "Sellado actualizado y producto creado correctamente."
+                    : "Producto sellado actualizado correctamente."
+            );
 
             resetForm();
         } catch (error) {
             console.error(error);
 
-            toast.error("No se pudo actualizar el producto sellado.");
+            toast.error(
+                getErrorMessage(
+                    error,
+                    "No se pudo actualizar el producto sellado."
+                )
+            );
         }
     };
 
@@ -460,6 +609,9 @@ export const AdminSealedProductsPage = () => {
                                     <option value="Booster Box">
                                         Booster Box
                                     </option>
+                                    <option value="Booster Pack">
+                                        Booster Pack
+                                    </option>
                                     <option value="Booster Bundle">
                                         Booster Bundle
                                     </option>
@@ -516,17 +668,234 @@ export const AdminSealedProductsPage = () => {
                             onChange={setGalleryImages}
                         />
 
+                        {/* ================================= */}
+                        {/* PRODUCTO EN TIENDA */}
+                        {/* ================================= */}
+
+                        {editingStoreProduct ? (
+                            <AdminFormSection
+                                title="Producto en tienda"
+                                description="Este sellado ya tiene su producto comercial. Precio, stock y estado se editan en Productos."
+                                code="COM.03"
+                            >
+                                <div className="er-cut-sm mt-5 flex flex-col gap-4 bg-[#00f0ff]/[0.04] p-4 shadow-[inset_0_0_0_1px_rgba(0,240,255,0.3)] sm:flex-row sm:items-center sm:justify-between">
+                                    <p className="er-mono text-xs uppercase tracking-widest text-gray-300">
+                                        SKU {editingStoreProduct.sku} · $
+                                        {Number(
+                                            editingStoreProduct.price
+                                        ).toLocaleString("es-CL")}{" "}
+                                        · Stock {editingStoreProduct.stock} ·{" "}
+                                        {editingStoreProduct.active
+                                            ? "Activo"
+                                            : "Inactivo"}
+                                    </p>
+
+                                    <Link
+                                        to={`/admin/productos/${editingStoreProduct.id}/editar`}
+                                        className="er-cut-sm er-mono inline-flex items-center justify-center gap-2 bg-[#00f0ff] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black transition hover:bg-[#fcee0a]"
+                                    >
+                                        <ExternalLink size={13} />
+                                        Editar producto
+                                    </Link>
+                                </div>
+                            </AdminFormSection>
+                        ) : (
+                            <>
+                                <AdminFormSection
+                                    title="Datos comerciales"
+                                    description={
+                                        editingId
+                                            ? "Este sellado aún no está en la tienda. Al guardar se creará su producto comercial."
+                                            : "Al crear el sellado también se creará automáticamente su producto comercial."
+                                    }
+                                    code="COM.03"
+                                >
+                                    {editingId && (
+                                        <p className="er-cut-sm er-mono mt-4 inline-flex bg-[#ff2a6d]/10 px-3 py-1 text-[10px] uppercase tracking-widest text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)]">
+                                            Sin producto en tienda
+                                        </p>
+                                    )}
+
+                                    <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                                        <label>
+                                            <span className={labelClass}>SKU</span>
+
+                                            <input
+                                                type="text"
+                                                value={sku}
+                                                onChange={(event) =>
+                                                    setSku(event.target.value)
+                                                }
+                                                placeholder="Ej: CP-WTNC-SD-01"
+                                                className={inputClass}
+                                            />
+                                        </label>
+
+                                        <label>
+                                            <span className={labelClass}>Idioma</span>
+
+                                            <select
+                                                value={language}
+                                                onChange={(event) =>
+                                                    setLanguage(event.target.value)
+                                                }
+                                                className={selectClass}
+                                            >
+                                                <option value="ES">Español</option>
+                                                <option value="EN">Inglés</option>
+                                                <option value="JP">Japonés</option>
+                                            </select>
+                                        </label>
+
+                                        <label>
+                                            <span className={labelClass}>Precio</span>
+
+                                            <input
+                                                type="number"
+                                                min="1"
+                                                step="1"
+                                                value={price}
+                                                onChange={(event) =>
+                                                    setPrice(event.target.value)
+                                                }
+                                                placeholder="Ej: 24990"
+                                                className={inputClass}
+                                            />
+                                        </label>
+                                    </div>
+                                </AdminFormSection>
+
+                                <AdminFormSection
+                                    title="Peso y dimensiones"
+                                    description="Estos datos son obligatorios para que Chilenvíos pueda cotizar el despacho."
+                                    code="DIM.04"
+                                >
+                                    <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                                        <label>
+                                            <span className={labelClass}>Peso (g)</span>
+
+                                            <input
+                                                type="number"
+                                                min="1"
+                                                step="1"
+                                                value={weightGrams}
+                                                onChange={(event) =>
+                                                    setWeightGrams(event.target.value)
+                                                }
+                                                placeholder="Ej: 450"
+                                                className={inputClass}
+                                            />
+                                        </label>
+
+                                        <label>
+                                            <span className={labelClass}>Largo (cm)</span>
+
+                                            <input
+                                                type="number"
+                                                min="0.01"
+                                                step="0.01"
+                                                value={lengthCm}
+                                                onChange={(event) =>
+                                                    setLengthCm(event.target.value)
+                                                }
+                                                placeholder="Ej: 15"
+                                                className={inputClass}
+                                            />
+                                        </label>
+
+                                        <label>
+                                            <span className={labelClass}>Ancho (cm)</span>
+
+                                            <input
+                                                type="number"
+                                                min="0.01"
+                                                step="0.01"
+                                                value={widthCm}
+                                                onChange={(event) =>
+                                                    setWidthCm(event.target.value)
+                                                }
+                                                placeholder="Ej: 10"
+                                                className={inputClass}
+                                            />
+                                        </label>
+
+                                        <label>
+                                            <span className={labelClass}>Alto (cm)</span>
+
+                                            <input
+                                                type="number"
+                                                min="0.01"
+                                                step="0.01"
+                                                value={heightCm}
+                                                onChange={(event) =>
+                                                    setHeightCm(event.target.value)
+                                                }
+                                                placeholder="Ej: 5"
+                                                className={inputClass}
+                                            />
+                                        </label>
+                                    </div>
+                                </AdminFormSection>
+
+                                <AdminFormSection title="Publicación" code="PUB.05">
+                                    <label className="er-cut-sm mt-5 flex max-w-md cursor-pointer items-center gap-4 bg-[#07070d] p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] transition hover:shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]">
+                                        <input
+                                            type="checkbox"
+                                            checked={active}
+                                            onChange={(event) =>
+                                                setActive(event.target.checked)
+                                            }
+                                            className="h-4 w-4 accent-[#fcee0a]"
+                                        />
+
+                                        <div>
+                                            <p className="text-base font-semibold uppercase tracking-wide text-gray-200">
+                                                Producto activo
+                                            </p>
+
+                                            <p className="er-mono mt-1 text-[10px] leading-4 text-gray-500">
+                                                El producto podrá mostrarse en
+                                                la tienda cuando tenga stock.
+                                            </p>
+                                        </div>
+                                    </label>
+
+                                    <div className="er-cut-sm mt-5 bg-[#fcee0a]/[0.04] p-4 shadow-[inset_0_0_0_1px_rgba(252,238,10,0.3)]">
+                                        <p className="er-mono text-[10px] uppercase tracking-widest text-[#fcee0a]">
+                                            Stock inicial: 0
+                                        </p>
+
+                                        <p className="er-mono mt-2 text-xs leading-5 text-gray-500">
+                                            &gt; Después de guardar, agrega
+                                            existencias desde Inventario para
+                                            que quede registrado el movimiento
+                                            inicial.
+                                        </p>
+                                    </div>
+                                </AdminFormSection>
+                            </>
+                        )}
+
                         <button
                             type="button"
                             onClick={editingId ? handleUpdate : handleCreate}
                             disabled={
-                                createSealed.isPending || updateSealed.isPending
+                                createSealed.isPending ||
+                                updateSealed.isPending ||
+                                createCommercial.isPending
                             }
-                            className="er-btn-primary er-cut-sm mt-6 inline-flex items-center gap-2 px-5 py-3 text-base font-bold uppercase tracking-widest"
+                            className="er-btn-primary er-cut-sm mt-7 inline-flex items-center gap-2 px-5 py-3 text-base font-bold uppercase tracking-widest"
                         >
                             <Save size={15} />
 
-                            {editingId ? "Guardar cambios" : "Crear sellado"}
+                            {editingId
+                                ? updateSealed.isPending ||
+                                  createCommercial.isPending
+                                    ? "Guardando..."
+                                    : "Guardar cambios"
+                                : createSealed.isPending
+                                  ? "Creando..."
+                                  : "Crear sellado y producto"}
                         </button>
                     </div>
                 </div>
@@ -609,6 +978,8 @@ export const AdminSealedProductsPage = () => {
 
                                 <th className={`${th} text-left`}>Tipo</th>
 
+                                <th className={`${th} text-left`}>Tienda</th>
+
                                 <th className={`${th} text-right`}>Acción</th>
                             </tr>
                         </thead>
@@ -672,6 +1043,37 @@ export const AdminSealedProductsPage = () => {
                                             </span>
                                         </td>
 
+                                        <td className="px-5 py-4">
+                                            {product.products?.[0] ? (
+                                                <div>
+                                                    <p className="text-base font-semibold text-[#fcee0a]">
+                                                        $
+                                                        {Number(
+                                                            product.products[0]
+                                                                .price
+                                                        ).toLocaleString(
+                                                            "es-CL"
+                                                        )}
+                                                    </p>
+
+                                                    <p className="er-mono mt-1 text-[10px] uppercase tracking-widest text-gray-500">
+                                                        Stock{" "}
+                                                        {
+                                                            product.products[0]
+                                                                .stock
+                                                        }
+                                                        {!product.products[0]
+                                                            .active &&
+                                                            " · Inactivo"}
+                                                    </p>
+                                                </div>
+                                            ) : (
+                                                <span className="er-cut-sm er-mono inline-flex bg-[#ff2a6d]/10 px-3 py-1 text-[10px] uppercase tracking-widest text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)]">
+                                                    Sin producto
+                                                </span>
+                                            )}
+                                        </td>
+
                                         <td className="px-5 py-4 text-right">
                                             <button
                                                 type="button"
@@ -689,7 +1091,7 @@ export const AdminSealedProductsPage = () => {
                             ) : (
                                 <tr>
                                     <td
-                                        colSpan={5}
+                                        colSpan={6}
                                         className="px-5 py-16 text-center"
                                     >
                                         <Box

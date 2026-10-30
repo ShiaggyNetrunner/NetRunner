@@ -3,6 +3,7 @@ import {
     ClipboardList,
     Images,
     LayoutDashboard,
+    Mail,
     Package,
     Tags,
     Users,
@@ -47,6 +48,11 @@ export const adminNavigation: AdminNavigationItem[] = [
         name: "Clientes",
         path: "/admin/clientes",
         icon: Users,
+    },
+    {
+        name: "Mensajes",
+        path: "/admin/mensajes",
+        icon: Mail,
     },
     {
         name: "Imágenes",

@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 
 import { useProducts } from "../hooks/products/useProducts";
 import { useCartStore } from "../store/cart.store";
+import { formatSealedType } from "../utils/sealedType";
 import { FavoriteButton } from "../components/products/FavoriteButton";
 
 const ITEMS_PER_PAGE = 28;
@@ -423,40 +424,48 @@ export const ProductPage = () => {
                                         <div className="er-pp-frame er-pp-cut">
                                             <div className="nr-inner er-pp-card-inner er-pp-cut">
                                                 {/* Imagen */}
-                                                <Link
-                                                    to={`/productos/${product.id}`}
-                                                    className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#07070d] p-5"
-                                                >
-                                                    {image ? (
-                                                        <img
-                                                            src={image}
-                                                            alt={name}
-                                                            loading="lazy"
-                                                            className="nr-img h-full w-full object-contain"
-                                                        />
-                                                    ) : (
-                                                        <span className="nr-mono text-sm text-gray-600">
-                                                            Sin imagen
-                                                        </span>
-                                                    )}
+                                                <div className="relative">
+                                                    <Link
+                                                        to={`/productos/${product.id}`}
+                                                        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#07070d] p-5"
+                                                    >
+                                                        {image ? (
+                                                            <img
+                                                                src={image}
+                                                                alt={name}
+                                                                loading="lazy"
+                                                                className="nr-img h-full w-full object-contain"
+                                                            />
+                                                        ) : (
+                                                            <span className="nr-mono text-sm text-gray-600">
+                                                                Sin imagen
+                                                            </span>
+                                                        )}
 
-                                                    {/* Tipo */}
-                                                    {productType && (
-                                                        <span className="nr-cut-sm nr-mono absolute left-3 top-3 bg-[#07070d]/90 px-2 py-1 text-[10px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]">
-                                                            {productType.replaceAll(
-                                                                "_",
-                                                                " "
-                                                            )}
-                                                        </span>
-                                                    )}
+                                                        {/* Tipo */}
+                                                        {productType && (
+                                                            <span className="nr-cut-sm nr-mono absolute left-3 top-3 bg-[#07070d]/90 px-2 py-1 text-[10px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]">
+                                                                {formatSealedType(productType)}
+                                                            </span>
+                                                        )}
 
-                                                    {/* Agotado */}
-                                                    {!isAvailable && (
-                                                        <span className="nr-cut-sm nr-mono absolute right-3 top-3 bg-[#ff2a6d]/15 px-2 py-1 text-[10px] uppercase tracking-widest text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.6)]">
-                                                            Agotado
-                                                        </span>
-                                                    )}
-                                                </Link>
+                                                        {/* Agotado */}
+                                                        {!isAvailable && (
+                                                            <span className="nr-soldout">
+                                                                <span className="nr-soldout-tag nr-cut-sm nr-mono">
+                                                                    Agotado
+                                                                </span>
+                                                            </span>
+                                                        )}
+                                                    </Link>
+
+                                                    <FavoriteButton
+                                                        productId={product.id}
+                                                        name={name}
+                                                        size="md"
+                                                        className="absolute right-3 top-3 z-20"
+                                                    />
+                                                </div>
 
                                                 {/* Información */}
                                                 <div className="flex flex-1 flex-col border-t border-white/5 p-5">
@@ -506,12 +515,6 @@ export const ProductPage = () => {
                                                         </p>
 
                                                         <div className="flex shrink-0 gap-2">
-                                                            <FavoriteButton
-                                                                productId={product.id}
-                                                                name={name}
-                                                                size="md"
-                                                            />
-
                                                             <button
                                                                 type="button"
                                                                 onClick={handleAddToCart}

@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Cuadro amarillo con esquina cortada (estilo NetRunner) -->
-  <path fill="#fcee0a" d="M0 0h50l14 14v50H0z"/>
-  <!-- Franja cian inferior -->
-  <path fill="#00f0ff" d="M0 56h64v8H0z"/>
-  <!-- N -->
-  <path fill="#07070d" d="M14 46V14h8l14 19V14h8v32h-8L22 27v19z"/>
-</svg>

@@ -235,7 +235,7 @@ export const CartPage = () => {
                                                             removeItem(item.id)
                                                         }
                                                         aria-label={`Eliminar ${item.name} del carrito`}
-                                                        className="er-ct-remove mt-6 shrink-0 sm:mt-0"
+                                                        className="er-ct-remove mt-6 shrink-0 sm:mt-4"
                                                     >
                                                         <Trash2 size={18} />
                                                     </button>

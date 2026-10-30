@@ -5,7 +5,16 @@ import {
 
 import {
     createAdminSealedProduct,
+    createSealedCommercialProduct,
 } from "../../../actions/admin/catalog/createAdminSealedProduct";
+
+// Listas que cambian cuando se crea un producto comercial
+const productQueryKeys = [
+    "admin-sealed-products",
+    "admin-product-catalog",
+    "admin-products",
+    "admin-dashboard",
+];
 
 import {
     updateAdminSealedProduct,
@@ -22,19 +31,36 @@ export const useCreateAdminSealedProduct =
 
             onSuccess:
                 async () => {
-                    await Promise.all([
-                        queryClient.invalidateQueries({
-                            queryKey: [
-                                "admin-sealed-products",
-                            ],
-                        }),
+                    await Promise.all(
+                        productQueryKeys.map((key) =>
+                            queryClient.invalidateQueries({
+                                queryKey: [key],
+                            })
+                        )
+                    );
+                },
+        });
+    };
 
-                        queryClient.invalidateQueries({
-                            queryKey: [
-                                "admin-product-catalog",
-                            ],
-                        }),
-                    ]);
+// Para sellados que ya existen sin producto en la tienda
+export const useCreateSealedCommercialProduct =
+    () => {
+        const queryClient =
+            useQueryClient();
+
+        return useMutation({
+            mutationFn:
+                createSealedCommercialProduct,
+
+            onSuccess:
+                async () => {
+                    await Promise.all(
+                        productQueryKeys.map((key) =>
+                            queryClient.invalidateQueries({
+                                queryKey: [key],
+                            })
+                        )
+                    );
                 },
         });
     };

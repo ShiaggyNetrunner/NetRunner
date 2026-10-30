@@ -1,11 +1,74 @@
+import { useRef, useState, type FormEvent } from "react";
+
+import toast from "react-hot-toast";
+
+import { z } from "zod";
+
+import { useSubscribeNewsletter } from "../../hooks/contact/useContact";
+
+// ==========================================
+// NEWSLETTER
+// Guarda el correo en newsletter_subscribers (se ve en
+// /admin/mensajes). El campo "website" es una trampa
+// para bots: si viene lleno no se guarda nada.
+// ==========================================
+
+const emailSchema = z.string().trim().email();
+
 export const Newsletter = () => {
+    const subscribe = useSubscribeNewsletter();
+
+    const [email, setEmail] = useState("");
+
+    const [hasError, setHasError] = useState(false);
+
+    const [isDone, setIsDone] = useState(false);
+
+    const honeypotRef = useRef<HTMLInputElement>(null);
+
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        if (!emailSchema.safeParse(email).success) {
+            setHasError(true);
+
+            return;
+        }
+
+        setHasError(false);
+
+        if (honeypotRef.current?.value) {
+            setIsDone(true);
+
+            return;
+        }
+
+        try {
+            const isNew = await subscribe.mutateAsync(email);
+
+            toast.success(
+                isNew
+                    ? "¡Listo! Ya estás suscrito."
+                    : "Este correo ya estaba suscrito."
+            );
+
+            setEmail("");
+
+            setIsDone(true);
+        } catch (error) {
+            console.error(error);
+
+            toast.error("No pudimos suscribirte. Intenta de nuevo.");
+        }
+    };
+
     return (
         <section className="nr-root relative isolate shrink-0 overflow-hidden border-y border-[#fcee0a]/60 bg-[#07070d] py-16 text-white sm:py-20">
             {/* Imagen de fondo */}
             <div
                 className="absolute inset-0 bg-cover bg-center opacity-20"
                 style={{
-                    backgroundImage: "url(/img/newsletter.jpg)",
+                    backgroundImage: "url(/img/newsletter.webp)",
                 }}
             />
 
@@ -72,9 +135,21 @@ export const Newsletter = () => {
                             </p>
 
                             <form
-                                className="flex flex-col gap-4"
-                                onSubmit={(event) => event.preventDefault()}
+                                className="relative flex flex-col gap-4"
+                                onSubmit={handleSubmit}
+                                noValidate
                             >
+                                {/* Trampa para bots: invisible para personas */}
+                                <input
+                                    ref={honeypotRef}
+                                    type="text"
+                                    name="website"
+                                    tabIndex={-1}
+                                    autoComplete="off"
+                                    aria-hidden="true"
+                                    className="absolute -left-[9999px] h-px w-px opacity-0"
+                                />
+
                                 <label
                                     htmlFor="newsletter-email"
                                     className="nr-mono text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
@@ -88,14 +163,41 @@ export const Newsletter = () => {
                                     required
                                     autoComplete="email"
                                     placeholder="tu@correo.com"
+                                    value={email}
+                                    onChange={(event) => {
+                                        setEmail(event.target.value);
+                                        setHasError(false);
+                                        setIsDone(false);
+                                    }}
+                                    aria-invalid={hasError}
+                                    aria-describedby="newsletter-status"
                                     className="er-news-input nr-mono nr-cut-sm w-full px-4 py-3.5 text-sm"
                                 />
 
+                                <p
+                                    id="newsletter-status"
+                                    aria-live="polite"
+                                    className={`nr-mono -mt-1 text-xs uppercase tracking-wider ${
+                                        hasError
+                                            ? "text-[#ff2a6d]"
+                                            : "text-[#00f0ff]"
+                                    }`}
+                                >
+                                    {hasError
+                                        ? "// Ingresa un correo válido"
+                                        : isDone
+                                          ? "// Suscripción confirmada"
+                                          : ""}
+                                </p>
+
                                 <button
                                     type="submit"
-                                    className="er-news-btn nr-cut-sm group flex w-full items-center justify-center gap-3 px-5 py-3.5 text-lg font-bold uppercase tracking-widest"
+                                    disabled={subscribe.isPending}
+                                    className="er-news-btn nr-cut-sm group flex w-full items-center justify-center gap-3 px-5 py-3.5 text-lg font-bold uppercase tracking-widest disabled:opacity-60"
                                 >
-                                    Suscribirme
+                                    {subscribe.isPending
+                                        ? "Enviando..."
+                                        : "Suscribirme"}
                                     <span className="transition-transform duration-200 group-hover:translate-x-1">
                                         →
                                     </span>

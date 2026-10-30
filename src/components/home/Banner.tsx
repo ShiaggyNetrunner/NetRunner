@@ -6,8 +6,8 @@ export const Banner = () => {
         <section className="nr-root relative isolate shrink-0 overflow-hidden bg-[#07070d] text-white">
             {/* Imagen de fondo */}
             <div
-                className="absolute inset-0 bg-cover bg-center opacity-40"
-                style={{ backgroundImage: "url(/img/banner.jpg)" }}
+                className="absolute inset-0 bg-cover bg-center opacity-60"
+                style={{ backgroundImage: "url(/img/banner.webp)" }}
             />
 
             {/* Degradado para mejorar la legibilidad */}
@@ -15,21 +15,6 @@ export const Banner = () => {
 
             {/* Tinte cian en el extremo derecho */}
             <div className="absolute inset-0 bg-gradient-to-l from-[#00f0ff]/10 via-transparent to-transparent" />
-
-            {/* Franjas diagonales */}
-            <div
-                aria-hidden="true"
-                className="absolute inset-y-0 right-[12%] hidden w-24 md:block"
-            >
-                <div className="nr-slash h-full w-full border-l border-[#fcee0a]/50 bg-gradient-to-b from-[#fcee0a]/15 to-transparent" />
-            </div>
-
-            <div
-                aria-hidden="true"
-                className="absolute inset-y-0 right-[6%] hidden w-8 md:block"
-            >
-                <div className="nr-slash h-full w-full border-l border-[#00f0ff]/50 bg-gradient-to-b from-[#00f0ff]/15 to-transparent" />
-            </div>
 
             {/* Líneas de escaneo */}
             <div

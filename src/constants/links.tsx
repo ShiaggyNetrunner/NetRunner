@@ -64,6 +64,11 @@ export const helpLinks = [
     },
     {
         id: 3,
+        name: 'Cambios y devoluciones',
+        href: '/cambios-y-devoluciones',
+    },
+    {
+        id: 4,
         name: 'Contacto',
         href: '/contacto',
     },

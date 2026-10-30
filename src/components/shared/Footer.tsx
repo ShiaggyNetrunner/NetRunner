@@ -20,6 +20,7 @@ const footerSections = [
         links: [
             { name: "Preguntas frecuentes", href: "/preguntas-frecuentes" },
             { name: "Envíos", href: "/envios" },
+            { name: "Cambios y devoluciones", href: "/cambios-y-devoluciones" },
             { name: "Contacto", href: "/contacto" },
         ],
     },

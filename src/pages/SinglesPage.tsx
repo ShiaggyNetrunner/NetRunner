@@ -420,30 +420,40 @@ export const SinglesPage = () => {
                                         <div className="er-sg-frame er-sg-cut">
                                             <div className="nr-inner er-sg-card-inner er-sg-cut">
                                                 {/* Imagen */}
-                                                <Link
-                                                    to={`/singles/${product.id}`}
-                                                    className="relative flex aspect-[3/4] items-center justify-center overflow-hidden bg-[#07070d] p-3 sm:p-4"
-                                                >
-                                                    {image ? (
-                                                        <img
-                                                            src={image}
-                                                            alt={name}
-                                                            loading="lazy"
-                                                            className="nr-img h-full w-full object-contain"
-                                                        />
-                                                    ) : (
-                                                        <span className="nr-mono text-xs text-gray-600">
-                                                            Sin imagen
-                                                        </span>
-                                                    )}
+                                                <div className="relative">
+                                                    <Link
+                                                        to={`/singles/${product.id}`}
+                                                        className="relative flex aspect-[3/4] items-center justify-center overflow-hidden bg-[#07070d] p-3 sm:p-4"
+                                                    >
+                                                        {image ? (
+                                                            <img
+                                                                src={image}
+                                                                alt={name}
+                                                                loading="lazy"
+                                                                className="nr-img h-full w-full object-contain"
+                                                            />
+                                                        ) : (
+                                                            <span className="nr-mono text-xs text-gray-600">
+                                                                Sin imagen
+                                                            </span>
+                                                        )}
 
-                                                    {/* Agotado */}
-                                                    {!isAvailable && (
-                                                        <span className="nr-cut-sm nr-mono absolute right-2 top-2 bg-[#ff2a6d]/15 px-2 py-1 text-[10px] uppercase tracking-widest text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.6)]">
-                                                            Agotado
-                                                        </span>
-                                                    )}
-                                                </Link>
+                                                        {/* Agotado */}
+                                                        {!isAvailable && (
+                                                            <span className="nr-soldout">
+                                                                <span className="nr-soldout-tag nr-cut-sm nr-mono">
+                                                                    Agotado
+                                                                </span>
+                                                            </span>
+                                                        )}
+                                                    </Link>
+
+                                                    <FavoriteButton
+                                                        productId={product.id}
+                                                        name={name}
+                                                        className="absolute right-3 top-3 z-20"
+                                                    />
+                                                </div>
 
                                                 {/* Información */}
                                                 <div className="flex flex-1 flex-col border-t border-white/5 p-4">
@@ -502,11 +512,6 @@ export const SinglesPage = () => {
                                                         </p>
 
                                                         <div className="flex shrink-0 gap-2">
-                                                            <FavoriteButton
-                                                                productId={product.id}
-                                                                name={name}
-                                                            />
-
                                                             <button
                                                                 type="button"
                                                                 onClick={handleAddToCart}

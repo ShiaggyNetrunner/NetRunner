@@ -7,9 +7,11 @@ interface LogoProps {
 export const Logo = ({ staticLogo = false }: LogoProps) => {
     const image = (
         <img
-            src="/img/logo.png"
+            src="/img/logo.webp"
             alt="NetRunner"
-            className="er-logo-img h-12 w-auto object-contain sm:h-16 lg:h-20"
+            width={2478}
+            height={455}
+            className="er-logo-img h-8 w-auto object-contain sm:h-12 lg:h-16 xl:h-20"
         />
     );
 

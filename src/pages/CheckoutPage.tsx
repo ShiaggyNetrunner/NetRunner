@@ -1036,6 +1036,27 @@ export const CheckoutPage = () => {
                                     </div>
 
                                     {/* ================================= */}
+                                    {/* AVISO: SIN DERECHO A RETRACTO */}
+                                    {/* (la ley exige informarlo antes de comprar) */}
+                                    {/* ================================= */}
+
+                                    <p className="nr-mono nr-cut-sm mt-6 bg-[#ff2a6d]/[0.06] p-3 text-[11px] leading-5 text-gray-400 shadow-[inset_0_0_0_1px_rgba(255,42,109,0.35)]">
+                                        <span className="text-[#ff2a6d]">
+                                            Sin derecho a retracto:
+                                        </span>{" "}
+                                        las compras en NetRunner no admiten
+                                        retracto. Los productos con falla
+                                        tienen garantía legal de 6 meses.{" "}
+                                        <Link
+                                            to="/cambios-y-devoluciones"
+                                            target="_blank"
+                                            className="er-help-link"
+                                        >
+                                            Ver política
+                                        </Link>
+                                    </p>
+
+                                    {/* ================================= */}
                                     {/* WEBPAY */}
                                     {/* ================================= */}
 
@@ -1048,7 +1069,7 @@ export const CheckoutPage = () => {
                                             isShippingLoading ||
                                             !selectedShippingOption
                                         }
-                                        className="nr-btn nr-cut-sm mt-6 flex w-full items-center justify-center gap-2 px-5 py-4 text-xl font-bold uppercase tracking-widest"
+                                        className="nr-btn nr-cut-sm mt-4 flex w-full items-center justify-center gap-2 px-5 py-4 text-xl font-bold uppercase tracking-widest"
                                     >
                                         <ShieldCheck size={17} />
 

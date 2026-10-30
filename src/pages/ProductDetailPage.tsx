@@ -13,6 +13,7 @@ import {
 
 import { useProduct } from "../hooks/products/useProduct";
 import { useCartStore } from "../store/cart.store";
+import { formatSealedType } from "../utils/sealedType";
 
 import { FavoriteButton } from "../components/products/FavoriteButton";
 
@@ -231,7 +232,7 @@ export const ProductDetailPage = () => {
                                 {/* Tipo producto */}
                                 {productType && (
                                     <span className="nr-cut-sm nr-mono absolute left-5 top-5 bg-[#07070d]/90 px-3 py-1.5 text-xs uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]">
-                                        {productType.replaceAll("_", " ")}
+                                        {formatSealedType(productType)}
                                     </span>
                                 )}
                             </div>

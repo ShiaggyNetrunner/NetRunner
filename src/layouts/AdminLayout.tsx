@@ -1,5 +1,6 @@
 import {
     Outlet,
+    ScrollRestoration,
 } from "react-router-dom";
 
 import {
@@ -10,12 +11,19 @@ import {
     AdminTopbar,
 } from "../components/admin/layout/AdminTopbar";
 
+import {
+    AdminMascot,
+} from "../components/admin/layout/AdminMascot";
+
 import "../styles/admin-netrunners.css";
 
 export const AdminLayout =
     () => {
         return (
             <div className="er-root er-scan min-h-screen bg-[#07070d] text-white">
+
+                {/* Vuelve arriba al cambiar de página */}
+                <ScrollRestoration />
 
                 <div className="flex min-h-screen">
 
@@ -42,6 +50,8 @@ export const AdminLayout =
                     </div>
 
                 </div>
+
+                <AdminMascot />
 
             </div>
         );

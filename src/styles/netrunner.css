@@ -175,6 +175,32 @@
     outline-offset: 2px;
 }
 
+/* Agotado: velo sobre la imagen con sello al centro */
+.nr-soldout {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(7, 7, 13, 0.55);
+    -webkit-backdrop-filter: grayscale(1);
+    backdrop-filter: grayscale(1);
+    pointer-events: none;
+}
+
+.nr-soldout-tag {
+    transform: rotate(-8deg);
+    padding: 0.5rem 1.25rem;
+    background: #ff2a6d;
+    color: #07070d;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    filter: drop-shadow(0 0 14px rgba(255, 42, 109, 0.6));
+}
+
 /* Título con glitch */
 .nr-glitch {
     position: relative;

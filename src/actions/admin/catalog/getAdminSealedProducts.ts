@@ -15,6 +15,14 @@ export const getAdminSealedProducts =
                 image_url,
                 description,
 
+                products:products!products_sealed_product_id_fkey (
+                    id,
+                    sku,
+                    price,
+                    stock,
+                    active
+                ),
+
                 images:sealed_product_images (
                     id,
                     image_url,

@@ -20,7 +20,7 @@ export const AdminSidebar =
                     <div className="border-b border-dashed border-[#00f0ff]/25 px-6 py-6">
 
                         <img
-                            src="/img/logo.png"
+                            src="/img/logo.webp"
                             alt="NetRunner"
                             className="h-12 w-auto object-contain"
                         />

@@ -35,8 +35,8 @@ Todo el sitio se está rediseñando con la estética de **Cyberpunk: Edgerunners
 
 ### Home (`HomePage`, `/`)
 Orden: `Banner` → `ProductGrid` (prop `title`, últimos 8 sellados) → `GameExpansions` Cyberpunk TCG → `GameExpansions` Pokémon (cada una: las 6 expansiones más nuevas del juego por `release_date`, con `useLatestSets`; props `gameName` (patrón ilike), `title`, `accent`, `description`, `localCovers`; portada: `sets.image_url` → sellado del set → imagen local → código) → `FeatureGrid` → `Newsletter`.
-Imágenes en `/img/` (`logo.png`, `banner.jpg`, `newsletter.jpg`, `nosotros.jpg`, `brands/`).
-El formulario del Newsletter aún no está conectado al backend (solo `preventDefault`).
+Imágenes en `/img/` (`logo.webp`, `banner.jpg`, `newsletter.jpg`, `nosotros.jpg`, `brands/`).
+El Newsletter guarda los correos en `newsletter_subscribers`.
 
 ### Páginas públicas
 | Ruta | Página |
@@ -57,6 +57,7 @@ El formulario del Newsletter aún no está conectado al backend (solo `preventDe
 | `/buscar?q=` | SearchPage (`useCatalogSearch`: filtra `useSingles` + `useProducts` en el cliente, sin tildes ni mayúsculas). El Navbar muestra sugerencias desde 2 letras (`SearchSuggestions`) |
 | `/preguntas-frecuentes` | FaqPage (`HelpShell`) |
 | `/envios` | ShippingPage (`HelpShell`) |
+| `/cambios-y-devoluciones` | ReturnsPage (`HelpShell`): sin derecho a retracto, garantía legal de 6 meses, reembolso en 15 días hábiles. El checkout muestra el aviso de "sin retracto" antes del botón de pago (la ley exige informarlo antes de comprar) |
 | `/contacto` | ContactPage (`HelpShell`, `contact.schema`) |
 | `/pago/exitoso`, `/pago/cancelado`, `/pago/error` | Páginas de resultado de Webpay |
 
@@ -86,7 +87,10 @@ El formulario del Newsletter aún no está conectado al backend (solo `preventDe
 | `/admin/inventario` | AdminInventoryPage |
 | `/admin/clientes` | AdminCustomersPage |
 | `/admin/clientes/:customerId` | AdminCustomerDetailPage |
+| `/admin/mensajes` | AdminMessagesPage (mensajes de Contacto: leído/no leído, responder por correo, borrar; suscriptores del Newsletter: copiar correos, borrar) |
 | `/admin/imagenes` | AdminImagesPage (`AdminStorageBrowser`: buckets, carpetas, subir, copiar URL, borrar) |
+
+Mascota del admin: `AdminMascot` (en `AdminLayout`), Capri. Sprite en `/img/admin-mascot.webp` (recorte de `/img/capri/capri.webp`; mira a la izquierda; sin él muestra un marcador). Levita y se pasea por la parte inferior, comenta cada sección con los datos de `useAdminDashboard` y `useAdminContactMessages`, salta al hacerle clic, se puede arrastrar (cuelga balanceándose y al soltarla cae al suelo), se teletransporta con 5 clics, duerme tras 90 s sin actividad y se puede ocultar (`localStorage`). Cada 3–6 min (o con doble clic) su cara se acerca a pantalla completa (`FACE_X`/`FACE_Y` = posición de la cara en %).
 
 ### Base de datos (Supabase)
 Tablas: `games`, `sets`, `cards`, `products`, `sealed_products`, `customers`, `addresses`, `orders`, `order_items`, `user_roles`, `favorites`. RLS activado.
@@ -96,6 +100,8 @@ Tablas: `games`, `sets`, `cards`, `products`, `sealed_products`, `customers`, `a
 `sets.image_url` (texto, opcional): portada del set, se carga en AdminSetsPage y se usa en `GameExpansions` del Home.
 
 Storage: la galería del admin (`useAdminStorage`) usa políticas RLS en `storage.buckets` y `storage.objects` con `public.is_admin()`. Las imágenes de la tienda van en buckets **públicos** (URL fija). El botón `AdminImagePickerButton` ("Galería") abre el explorador en un modal junto a los campos de URL de sets, cartas, sellados y `AdminGalleryEditor`.
+
+`contact_messages` (formulario de Contacto) y `newsletter_subscribers` (`email` único, en minúsculas): cualquiera (`anon`, `authenticated`) puede insertar; solo `is_admin()` puede leer, marcar como leído (columna `is_read`) y borrar. Los formularios tienen un campo oculto "website" contra bots.
 
 `favorites` (`customer_id`, `product_id`, único por par; `grant select, insert, delete` a `authenticated`, porque el proyecto no da permisos automáticos a tablas nuevas). RLS: cada cliente solo ve, agrega y quita los suyos. El corazón (`FavoriteButton`) está en las tarjetas y fichas; sin sesión lleva al login.
 
@@ -112,6 +118,3 @@ El Home se revisó en desktop y en móvil (390px): todas las secciones ocupan el
 ## Pendientes de contenido / backend
 
 - [ ] WhatsApp en `src/constants/contact.ts` (mientras sea `null`, Contacto muestra "Próximamente"). El correo ya está: netrunnerstcg@gmail.com.
-- [ ] Conectar el formulario de Contacto al backend (hoy solo valida con zod y muestra un toast).
-- [ ] Conectar el formulario del Newsletter al backend (solo `preventDefault`).
-- [ ] Política de cambios y devoluciones (no se incluyó en Preguntas frecuentes).

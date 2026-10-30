@@ -29,6 +29,7 @@ import { GameDetailPage } from "../pages/GameDetailPage";
 import { CartPage } from "../pages/CartPage";
 import { FaqPage } from "../pages/FaqPage";
 import { ShippingPage } from "../pages/ShippingPage";
+import { ReturnsPage } from "../pages/ReturnsPage";
 import { ContactPage } from "../pages/ContactPage";
 import { SearchPage } from "../pages/SearchPage";
 import { FavoritesPage } from "../pages/FavoritesPage";
@@ -65,6 +66,7 @@ import { AdminProductEditPage } from "../pages/admin/AdminProductEditPage";
 import { AdminInventoryPage } from "../pages/admin/AdminInventoryPage";
 import { AdminCustomersPage } from "../pages/admin/AdminCustomersPage";
 import { AdminImagesPage } from "../pages/admin/AdminImagesPage";
+import { AdminMessagesPage } from "../pages/admin/AdminMessagesPage";
 
 import {
     AdminCustomerDetailPage,
@@ -167,6 +169,10 @@ export const router = createBrowserRouter([
             {
                 path: "envios",
                 element: <ShippingPage />,
+            },
+            {
+                path: "cambios-y-devoluciones",
+                element: <ReturnsPage />,
             },
             {
                 path: "contacto",
@@ -351,6 +357,10 @@ export const router = createBrowserRouter([
             {
                 path: "imagenes",
                 element: <AdminImagesPage />,
+            },
+            {
+                path: "mensajes",
+                element: <AdminMessagesPage />,
             },
         ],
     },

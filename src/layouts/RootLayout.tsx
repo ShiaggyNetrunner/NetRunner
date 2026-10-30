@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { Outlet } from "react-router-dom";
+import { Outlet, ScrollRestoration } from "react-router-dom";
 
 import { Toaster } from "react-hot-toast";
 
@@ -63,6 +63,9 @@ export const RootLayout = () => {
 
     return (
         <div className="flex min-h-screen flex-col bg-[#07070d]">
+            {/* Vuelve arriba al cambiar de página (y recupera la posición con "Atrás") */}
+            <ScrollRestoration />
+
             <Navbar />
 
             <main className="flex w-full flex-1 flex-col">

@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronDown } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
 import { useGameCatalog } from "../hooks/products/useGameCatalog";
+import { useSeo } from "../hooks/useSeo";
 
 import type { SearchResult } from "../hooks/products/useCatalogSearch";
 
@@ -131,6 +132,23 @@ export const GameDetailPage = () => {
 
     const backLink =
         "nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
+
+    // =====================================================
+    // SEO (antes de los returns: es un hook)
+    // Un juego sin productos no se indexa hasta tener stock.
+    // =====================================================
+
+    useSeo(
+        isLoading
+            ? null
+            : error || !game
+              ? { title: "Juego no encontrado", noindex: true }
+              : {
+                    title: `${game.name}: cartas, singles y sellados`,
+                    description: `Compra cartas de ${game.name} en Chile: singles y productos sellados con envío a todo el país y pago con Webpay.`,
+                    noindex: products.length + singles.length === 0,
+                }
+    );
 
     // =====================================================
     // ESTADOS

@@ -43,10 +43,10 @@ export const Banner = () => {
 
                     {/* Título */}
                     <h1 className="mb-6 text-5xl font-bold uppercase leading-[0.95] tracking-wide sm:text-6xl lg:text-8xl">
-                        Tu próxima
+                        Tu próxima{" "}
                         <br />
-                        gran carta
-                        <span className="er-banner-glitch ml-3 text-[#fcee0a]" data-text="te espera.">
+                        gran carta{" "}
+                        <span className="er-banner-glitch text-[#fcee0a]" data-text="te espera.">
                             te espera.
                         </span>
                     </h1>

@@ -15,10 +15,14 @@ import {
     AdminMascot,
 } from "../components/admin/layout/AdminMascot";
 
+import { useRouteSeo } from "../hooks/useSeo";
+
 import "../styles/admin-netrunners.css";
 
 export const AdminLayout =
     () => {
+        useRouteSeo();
+
         return (
             <div className="er-root er-scan min-h-screen bg-[#07070d] text-white">
 

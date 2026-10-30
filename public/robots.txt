@@ -1,0 +1,17 @@
+# NetRunner — reglas para buscadores
+# Las páginas privadas y de compra no se rastrean. Además llevan
+# <meta name="robots" content="noindex"> y X-Robots-Tag (netlify.toml).
+
+User-agent: *
+Disallow: /admin
+Disallow: /mi-cuenta
+Disallow: /checkout
+Disallow: /carrito
+Disallow: /pago/
+Disallow: /buscar
+Disallow: /login
+Disallow: /registro
+Disallow: /recuperar-password
+Disallow: /restablecer-password
+
+Sitemap: https://netrunnerstcg.netlify.app/sitemap.xml

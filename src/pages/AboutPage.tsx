@@ -137,7 +137,7 @@ export const AboutPage = () => {
                                 Queremos reunir distintos universos TCG en un
                                 mismo lugar, permitiendo explorar cartas,
                                 expansiones y productos de juegos como Pokémon,
-                                Magic: The Gathering, Yu-Gi-Oh! y One Piece.
+                                One Piece y Cyberpunk TCG.
                             </p>
 
                             <p>

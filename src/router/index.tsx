@@ -99,6 +99,7 @@ export const router = createBrowserRouter([
             {
                 index: true,
                 element: <HomePage />,
+                handle: { seo: {} },
             },
 
             // =====================================================
@@ -108,10 +109,12 @@ export const router = createBrowserRouter([
             {
                 path: "juegos",
                 element: <GamesPage />,
+                handle: { seo: { title: "Juegos de cartas TCG", description: "Explora los juegos de cartas coleccionables que vendemos en Chile: Pokémon, One Piece, Cyberpunk TCG y más." } },
             },
             {
                 path: "juegos/:gameSlug",
                 element: <GameDetailPage />,
+                handle: { seo: "page" },
             },
 
             // =====================================================
@@ -121,10 +124,12 @@ export const router = createBrowserRouter([
             {
                 path: "singles",
                 element: <SinglesPage />,
+                handle: { seo: { title: "Singles: cartas sueltas", description: "Compra cartas sueltas (singles) de tus juegos TCG favoritos con envío a todo Chile." } },
             },
             {
                 path: "singles/:singleId",
                 element: <SingleDetailPage />,
+                handle: { seo: "page" },
             },
 
             // =====================================================
@@ -134,10 +139,12 @@ export const router = createBrowserRouter([
             {
                 path: "productos",
                 element: <ProductPage />,
+                handle: { seo: { title: "Productos sellados", description: "Booster boxes, sobres y productos sellados de cartas TCG con envío a todo Chile y pago con Webpay." } },
             },
             {
                 path: "productos/:productId",
                 element: <ProductDetailPage />,
+                handle: { seo: "page" },
             },
 
             // =====================================================
@@ -147,6 +154,7 @@ export const router = createBrowserRouter([
             {
                 path: "nosotros",
                 element: <AboutPage />,
+                handle: { seo: { title: "Nosotros", description: "Conoce NetRunner, tienda online de cartas coleccionables TCG en Chile." } },
             },
 
             // =====================================================
@@ -156,6 +164,7 @@ export const router = createBrowserRouter([
             {
                 path: "buscar",
                 element: <SearchPage />,
+                handle: { seo: { title: "Buscar", noindex: true } },
             },
 
             // =====================================================
@@ -165,18 +174,22 @@ export const router = createBrowserRouter([
             {
                 path: "preguntas-frecuentes",
                 element: <FaqPage />,
+                handle: { seo: { title: "Preguntas frecuentes", description: "Respuestas sobre compras, pagos con Webpay, envíos y cambios en NetRunner." } },
             },
             {
                 path: "envios",
                 element: <ShippingPage />,
+                handle: { seo: { title: "Envíos", description: "Cómo funcionan los envíos de NetRunner a todo Chile con Chilenvíos." } },
             },
             {
                 path: "cambios-y-devoluciones",
                 element: <ReturnsPage />,
+                handle: { seo: { title: "Cambios y devoluciones", description: "Política de cambios, devoluciones y garantía legal de 6 meses de NetRunner." } },
             },
             {
                 path: "contacto",
                 element: <ContactPage />,
+                handle: { seo: { title: "Contacto", description: "Escríbenos por el formulario de contacto o a nuestro correo." } },
             },
 
             // =====================================================
@@ -186,6 +199,7 @@ export const router = createBrowserRouter([
             {
                 path: "carrito",
                 element: <CartPage />,
+                handle: { seo: { title: "Carrito", noindex: true } },
             },
 
             // =====================================================
@@ -195,18 +209,22 @@ export const router = createBrowserRouter([
             {
                 path: "login",
                 element: <LoginPage />,
+                handle: { seo: { title: "Iniciar sesión", noindex: true } },
             },
             {
                 path: "registro",
                 element: <RegisterPage />,
+                handle: { seo: { title: "Crear cuenta", noindex: true } },
             },
             {
                 path: "recuperar-password",
                 element: <ForgotPasswordPage />,
+                handle: { seo: { title: "Recuperar contraseña", noindex: true } },
             },
             {
                 path: "restablecer-password",
                 element: <ResetPasswordPage />,
+                handle: { seo: { title: "Restablecer contraseña", noindex: true } },
             },
 
             // =====================================================
@@ -215,6 +233,7 @@ export const router = createBrowserRouter([
 
             {
                 element: <ProtectedRoute />,
+                handle: { seo: { title: "Mi cuenta", noindex: true } },
                 children: [
                     // =====================================================
                     // MI CUENTA
@@ -280,6 +299,7 @@ export const router = createBrowserRouter([
             {
                 path: "*",
                 element: <NotFoundPage />,
+                handle: { seo: { title: "Página no encontrada", noindex: true } },
             },
         ],
     },
@@ -290,6 +310,7 @@ export const router = createBrowserRouter([
 
     {
         path: "/admin",
+        handle: { seo: { title: "Administración", noindex: true } },
 
         element: (
             <AdminRoute>

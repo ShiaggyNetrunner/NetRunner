@@ -30,7 +30,7 @@ const features = [
     },
     {
         id: 4,
-        title: "Una comunidad global",
+        title: "Nuevas expansiones",
         description: "Descubre nuevas expansiones y amplía tu colección.",
         icon: BiWorld,
         tone: "is-yellow",

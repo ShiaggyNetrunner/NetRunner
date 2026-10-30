@@ -10,8 +10,11 @@ import { Footer } from "../components/shared/Footer";
 import { supabase } from "../utils/client";
 import { useAuthStore } from "../store/auth.store";
 import { useCartStore } from "../store/cart.store";
+import { useRouteSeo } from "../hooks/useSeo";
 
 export const RootLayout = () => {
+    useRouteSeo();
+
     const setSession =
         useAuthStore(
             (state) =>

@@ -12,8 +12,10 @@ import {
 } from "lucide-react";
 
 import { useProduct } from "../hooks/products/useProduct";
+import { useSeo } from "../hooks/useSeo";
 import { useCartStore } from "../store/cart.store";
 import { formatSealedType } from "../utils/sealedType";
+import { formatClp } from "../utils/seo";
 
 import { FavoriteButton } from "../components/products/FavoriteButton";
 
@@ -45,6 +47,28 @@ export const ProductDetailPage = () => {
 
     const backLink =
         "nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
+
+    // =====================================================
+    // SEO (antes de los returns: es un hook)
+    // =====================================================
+
+    const seoProduct = product?.sealed_product;
+
+    const seoName = [seoProduct?.name, seoProduct?.set?.name]
+        .filter(Boolean)
+        .join(" ");
+
+    useSeo(
+        isLoading
+            ? null
+            : error || !product
+              ? { title: "Producto no encontrado", noindex: true }
+              : {
+                    title: `${seoName || "Producto TCG"} – ${seoProduct?.set?.game?.name ?? "Sellado TCG"}`,
+                    description: `Compra ${seoName || "este producto sellado"}${seoProduct?.set?.game?.name ? ` de ${seoProduct.set.game.name}` : ""} a ${formatClp(Number(product.price))} en NetRunner. ${product.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago con Webpay.`,
+                    image: seoProduct?.image_url,
+                }
+    );
 
     // =====================================================
     // CARGANDO

@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 
 import { useSingle } from "../hooks/products/useSingle";
+import { useSeo } from "../hooks/useSeo";
 import { useCartStore } from "../store/cart.store";
+import { formatClp } from "../utils/seo";
 
 import { FavoriteButton } from "../components/products/FavoriteButton";
 
@@ -44,6 +46,28 @@ export const SingleDetailPage = () => {
 
     const backLink =
         "nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
+
+    // =====================================================
+    // SEO (antes de los returns: es un hook)
+    // =====================================================
+
+    const seoCard = single?.card;
+
+    const seoName = [seoCard?.name, seoCard?.number]
+        .filter(Boolean)
+        .join(" ");
+
+    useSeo(
+        isLoading
+            ? null
+            : error || !single
+              ? { title: "Carta no encontrada", noindex: true }
+              : {
+                    title: `${seoName || "Carta TCG"} – ${seoCard?.set?.game?.name ?? "Single TCG"}`,
+                    description: `Compra ${seoName || "esta carta"}${seoCard?.set?.name ? ` de ${seoCard.set.name}` : ""} a ${formatClp(Number(single.price))} en NetRunner. ${single.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago con Webpay.`,
+                    image: seoCard?.image_url,
+                }
+    );
 
     // =====================================================
     // CARGANDO

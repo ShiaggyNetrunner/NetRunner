@@ -97,7 +97,7 @@ export const Newsletter = () => {
                         </p>
 
                         <h2 className="mb-5 text-4xl font-bold uppercase leading-[0.95] tracking-wide sm:text-5xl lg:text-6xl">
-                            No te pierdas la próxima
+                            No te pierdas la próxima{" "}
                             <span className="block text-[#fcee0a] [text-shadow:2px_0_#ff2a6d,-2px_0_#00f0ff]">
                                 gran jugada.
                             </span>

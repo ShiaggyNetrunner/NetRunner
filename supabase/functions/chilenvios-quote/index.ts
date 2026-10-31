@@ -2,6 +2,11 @@ import {
     createClient,
 } from "https://esm.sh/@supabase/supabase-js@2";
 
+import {
+    isAdminUser,
+    TEST_SHIPPING_OPTION,
+} from "../_shared/testShipping.ts";
+
 const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers":
@@ -694,6 +699,18 @@ Deno.serve(async (req) => {
 
                 estimatedDays,
             });
+        }
+
+        // Envío de prueba para admins (ver _shared/testShipping.ts).
+        if (
+            await isAdminUser(
+                supabase,
+                user.id
+            )
+        ) {
+            options.push(
+                TEST_SHIPPING_OPTION
+            );
         }
 
         if (

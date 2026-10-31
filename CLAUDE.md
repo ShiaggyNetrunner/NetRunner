@@ -9,7 +9,7 @@ Tienda web de cartas coleccionables (Pokémon, Magic, Yu-Gi-Oh!, One Piece, etc.
 - **react-query** para datos del servidor
 - **react-hook-form** + **zod** para formularios (`login.schema`, `register.schema`, etc.)
 - Stores globales: `cart.store` (removeItem, increaseQuantity, decreaseQuantity, clearCart) y `auth.store`
-- Pago con **Flow** (flow.cl): el checkout llama a `createFlowPayment` y redirige a la URL que devuelve. Edge Functions `flow-create`, `flow-confirm` (urlConfirmation), `flow-return` (urlReturn) y `flow-reconcile` (cron cada 5 min, pedidos vencidos); lógica común en `supabase/functions/_shared/flow.ts`. Secrets: `FLOW_API_KEY`, `FLOW_SECRET_KEY`, `FLOW_ENVIRONMENT` (`sandbox`/`production`), `FRONTEND_URL`. Las funciones `webpay-*` quedan desplegadas pero sin uso (por si se vuelve a Transbank)
+- Pago con **Flow** (flow.cl): el checkout llama a `createFlowPayment` y redirige a la URL que devuelve. Edge Functions `flow-create`, `flow-confirm` (urlConfirmation), `flow-return` (urlReturn) y `flow-reconcile` (cron cada 5 min, pedidos vencidos); lógica común en `supabase/functions/_shared/flow.ts`. Secrets: `FLOW_API_KEY`, `FLOW_SECRET_KEY`, `FLOW_ENVIRONMENT` (`sandbox`/`production`), `FRONTEND_URL`, `RECONCILE_SECRET` (el mismo valor que envía el cron).
 - Envíos con **Chilenvíos** (`useChilenviosRegions`, `useChilenviosDistricts`, `useChilenviosQuote`)
 - Iconos con `react-icons`
 
@@ -59,7 +59,7 @@ El Newsletter guarda los correos en `newsletter_subscribers`.
 | `/envios` | ShippingPage (`HelpShell`) |
 | `/cambios-y-devoluciones` | ReturnsPage (`HelpShell`): sin derecho a retracto, garantía legal de 6 meses, reembolso en 15 días hábiles. El checkout muestra el aviso de "sin retracto" antes del botón de pago (la ley exige informarlo antes de comprar) |
 | `/contacto` | ContactPage (`HelpShell`, `contact.schema`) |
-| `/pago/exitoso`, `/pago/cancelado`, `/pago/error` | Páginas de resultado de Webpay |
+| `/pago/exitoso`, `/pago/cancelado`, `/pago/error` | Páginas de resultado del pago (Flow) |
 
 ### Mi cuenta
 | Ruta | Página |
@@ -107,7 +107,7 @@ Storage: la galería del admin (`useAdminStorage`) usa políticas RLS en `storag
 
 ## Pendientes de rediseño
 
-- [x] Páginas de resultado del pago de Webpay
+- [x] Páginas de resultado del pago
 - [x] `HomePage` (el contenedor; ahora incluye `Banner` y `Newsletter`, que antes estaban en `RootLayout`)
 - [x] Páginas de ayuda (Preguntas frecuentes, Envíos, Contacto)
 - [x] `AdminGalleryEditor` (mismo diseño que la galería de `AdminCardsPage`)

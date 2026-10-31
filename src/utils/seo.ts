@@ -10,7 +10,7 @@ export const SITE_NAME = "NetRunner";
 export const DEFAULT_TITLE = "NetRunner · Tienda de cartas TCG en Chile";
 
 export const DEFAULT_DESCRIPTION =
-    "Singles y productos sellados de Pokémon, One Piece, Cyberpunk TCG y más. Compra con Webpay y recibe tu pedido en todo Chile.";
+    "Singles y productos sellados de Pokémon, One Piece, Cyberpunk TCG y más. Paga de forma segura y recibe tu pedido en todo Chile.";
 
 export const DEFAULT_IMAGE = "/img/og-banner.jpg";
 

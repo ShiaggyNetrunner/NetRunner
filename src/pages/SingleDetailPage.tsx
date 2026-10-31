@@ -65,7 +65,7 @@ export const SingleDetailPage = () => {
               ? { title: "Carta no encontrada", noindex: true }
               : {
                     title: `${seoName || "Carta TCG"} – ${seoCard?.set?.game?.name ?? "Single TCG"}`,
-                    description: `Compra ${seoName || "esta carta"}${seoCard?.set?.name ? ` de ${seoCard.set.name}` : ""} a ${formatClp(single.price)} en NetRunner. ${single.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago con Webpay.`,
+                    description: `Compra ${seoName || "esta carta"}${seoCard?.set?.name ? ` de ${seoCard.set.name}` : ""} a ${formatClp(single.price)} en NetRunner. ${single.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago seguro.`,
                     image: seoCard?.image_url,
                 }
     );

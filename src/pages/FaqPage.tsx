@@ -58,7 +58,7 @@ const faqCategories: FaqCategory[] = [
             },
             {
                 question: "¿Qué medios de pago aceptan?",
-                answer: "Pagas a través de Flow, con tarjetas de débito, crédito y prepago (Webpay) o transferencia bancaria. Al confirmar el pedido te llevamos a Flow y, al terminar, vuelves a NetRunner con el resultado del pago.",
+                answer: "Pagas a través de Flow, con tarjetas de débito, crédito y prepago o transferencia bancaria. Al confirmar el pedido te llevamos a Flow y, al terminar, vuelves a NetRunner con el resultado del pago.",
             },
             {
                 question: "¿Qué pasa si cancelo el pago?",

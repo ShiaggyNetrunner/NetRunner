@@ -597,10 +597,7 @@ export const OrderDetailPage = () => {
                                             <Label>Método</Label>
 
                                             <Value className="capitalize">
-                                                {payment.provider ===
-                                                "transbank"
-                                                    ? "Webpay Plus"
-                                                    : payment.provider}
+                                                {payment.provider}
                                             </Value>
                                         </div>
 

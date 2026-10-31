@@ -66,7 +66,7 @@ export const ProductDetailPage = () => {
               ? { title: "Producto no encontrado", noindex: true }
               : {
                     title: `${seoName || "Producto TCG"} – ${seoProduct?.set?.game?.name ?? "Sellado TCG"}`,
-                    description: `Compra ${seoName || "este producto sellado"}${seoProduct?.set?.game?.name ? ` de ${seoProduct.set.game.name}` : ""} a ${formatClp(product.price)} en NetRunner. ${product.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago con Webpay.`,
+                    description: `Compra ${seoName || "este producto sellado"}${seoProduct?.set?.game?.name ? ` de ${seoProduct.set.game.name}` : ""} a ${formatClp(product.price)} en NetRunner. ${product.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago seguro.`,
                     image: seoProduct?.image_url,
                 }
     );

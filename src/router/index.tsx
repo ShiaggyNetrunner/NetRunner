@@ -111,7 +111,7 @@ export const router = createBrowserRouter([
             {
                 path: "productos",
                 element: <ProductPage />,
-                handle: { seo: { title: "Productos sellados", description: "Booster boxes, sobres y productos sellados de cartas TCG con envío a todo Chile y pago con Webpay." } },
+                handle: { seo: { title: "Productos sellados", description: "Booster boxes, sobres y productos sellados de cartas TCG con envío a todo Chile y pago seguro." } },
             },
             {
                 path: "productos/:productId",
@@ -146,7 +146,7 @@ export const router = createBrowserRouter([
             {
                 path: "preguntas-frecuentes",
                 element: <FaqPage />,
-                handle: { seo: { title: "Preguntas frecuentes", description: "Respuestas sobre compras, pagos con Webpay, envíos y cambios en NetRunner." } },
+                handle: { seo: { title: "Preguntas frecuentes", description: "Respuestas sobre compras, pagos, envíos y cambios en NetRunner." } },
             },
             {
                 path: "envios",

@@ -85,9 +85,9 @@ Deno.serve(async (req) => {
             "SUPABASE_SERVICE_ROLE_KEY"
         );
 
-        // Mismo secreto que usaba webpay-reconcile (lo envía el cron).
+        // Secreto compartido con el cron (header x-reconcile-secret).
         const reconcileSecret = Deno.env.get(
-            "WEBPAY_RECONCILE_SECRET"
+            "RECONCILE_SECRET"
         );
 
         if (!supabaseUrl || !serviceRoleKey || !reconcileSecret) {
@@ -301,8 +301,8 @@ Deno.serve(async (req) => {
 
                 /*
                  * Sin token no hay transacción que consultar.
-                 * Los intentos antiguos de Webpay (ambiente de
-                 * pruebas, sin cobro real) también se vencen.
+                 * Los intentos de otros proveedores (pruebas
+                 * antiguas, sin cobro real) también se vencen.
                  */
                 if (
                     !payment.token ||

@@ -145,7 +145,7 @@ export const GameDetailPage = () => {
               ? { title: "Juego no encontrado", noindex: true }
               : {
                     title: `${game.name}: cartas, singles y sellados`,
-                    description: `Compra cartas de ${game.name} en Chile: singles y productos sellados con envío a todo el país y pago con Webpay.`,
+                    description: `Compra cartas de ${game.name} en Chile: singles y productos sellados con envío a todo el país y pago seguro.`,
                     noindex: products.length + singles.length === 0,
                 }
     );

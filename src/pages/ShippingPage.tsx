@@ -38,8 +38,8 @@ const shippingSteps: ShippingStep[] = [
         icon: Receipt,
     },
     {
-        title: "Paga con Webpay",
-        description: "Cuando Transbank aprueba el pago, tu pedido queda confirmado.",
+        title: "Paga con Flow",
+        description: "Cuando Flow aprueba el pago, tu pedido queda confirmado.",
         icon: CreditCard,
         status: "Confirmado",
     },

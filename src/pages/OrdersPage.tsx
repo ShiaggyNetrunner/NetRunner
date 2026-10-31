@@ -70,7 +70,7 @@ export const OrdersPage = () => {
                 return "Esperando iniciar el pago";
 
             case "pending_payment":
-                return "Esperando confirmación de Webpay";
+                return "Esperando confirmación del pago";
 
             case "confirmed":
                 return "Pago confirmado";

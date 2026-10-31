@@ -58,14 +58,14 @@ const faqCategories: FaqCategory[] = [
             },
             {
                 question: "¿Qué medios de pago aceptan?",
-                answer: "Pagas con Webpay de Transbank, que acepta tarjetas de débito, crédito y prepago. Al confirmar el pedido te llevamos a Webpay y, al terminar, vuelves a NetRunner con el resultado del pago.",
+                answer: "Pagas a través de Flow, con tarjetas de débito, crédito y prepago (Webpay) o transferencia bancaria. Al confirmar el pedido te llevamos a Flow y, al terminar, vuelves a NetRunner con el resultado del pago.",
             },
             {
-                question: "¿Qué pasa si cancelo el pago en Webpay?",
+                question: "¿Qué pasa si cancelo el pago?",
                 answer: "No se realiza ningún cobro. Tus productos siguen en el carrito, así que puedes intentar la compra de nuevo cuando quieras.",
             },
             {
-                question: "Webpay mostró un error, ¿puedo pagar otra vez?",
+                question: "El pago mostró un error, ¿puedo pagar otra vez?",
                 answer: (
                     <>
                         Antes de volver a pagar revisa el estado del pedido en{" "}

@@ -73,7 +73,7 @@ const policyQuestions = [
     },
     {
         question: "¿Cómo y cuándo recibo mi reembolso?",
-        answer: `Lo hacemos al mismo medio de pago que usaste en Webpay, dentro de ${REFUND_DAYS} días hábiles desde que recibimos y revisamos el producto. Después, tu banco puede tardar algunos días más en reflejarlo.`,
+        answer: `Lo hacemos al mismo medio de pago que usaste al comprar, dentro de ${REFUND_DAYS} días hábiles desde que recibimos y revisamos el producto. Después, tu banco puede tardar algunos días más en reflejarlo.`,
     },
 ];
 

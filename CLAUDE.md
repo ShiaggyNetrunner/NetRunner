@@ -9,7 +9,7 @@ Tienda web de cartas coleccionables (Pokémon, Magic, Yu-Gi-Oh!, One Piece, etc.
 - **react-query** para datos del servidor
 - **react-hook-form** + **zod** para formularios (`login.schema`, `register.schema`, etc.)
 - Stores globales: `cart.store` (removeItem, increaseQuantity, decreaseQuantity, clearCart) y `auth.store`
-- Pago con **Webpay** (`createWebpayPayment`, `redirectToWebpay`)
+- Pago con **Flow** (flow.cl): el checkout llama a `createFlowPayment` y redirige a la URL que devuelve. Edge Functions `flow-create`, `flow-confirm` (urlConfirmation), `flow-return` (urlReturn) y `flow-reconcile` (cron cada 5 min, pedidos vencidos); lógica común en `supabase/functions/_shared/flow.ts`. Secrets: `FLOW_API_KEY`, `FLOW_SECRET_KEY`, `FLOW_ENVIRONMENT` (`sandbox`/`production`), `FRONTEND_URL`. Las funciones `webpay-*` quedan desplegadas pero sin uso (por si se vuelve a Transbank)
 - Envíos con **Chilenvíos** (`useChilenviosRegions`, `useChilenviosDistricts`, `useChilenviosQuote`)
 - Iconos con `react-icons`
 

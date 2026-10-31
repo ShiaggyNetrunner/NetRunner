@@ -28,9 +28,8 @@ import { useAddresses } from "../hooks/addresses/useAddresses";
 import { useChilenviosQuote } from "../hooks/shipping/useChilenviosQuote";
 
 import { createOrder } from "../actions/orders/createOrder";
-import { createWebpayPayment } from "../actions/payments/createWebpayPayment";
+import { createFlowPayment } from "../actions/payments/createFlowPayment";
 
-import { redirectToWebpay } from "../utils/webpay";
 
 import {
     checkoutSchema,
@@ -250,7 +249,7 @@ export const CheckoutPage = () => {
     const total = subtotal + shippingAmount;
 
     // =====================================================
-    // CREAR PEDIDO + INICIAR WEBPAY
+    // CREAR PEDIDO + INICIAR PAGO EN FLOW
     // =====================================================
 
     const paymentMutation = useMutation({
@@ -272,29 +271,25 @@ export const CheckoutPage = () => {
             });
 
             // =====================================
-            // 2. CREAR TRANSACCIÓN WEBPAY
+            // 2. CREAR PAGO EN FLOW
             // =====================================
 
-            const webpay = await createWebpayPayment(orderId);
+            const flow = await createFlowPayment(orderId);
 
-            return webpay;
+            return flow;
         },
 
-        onSuccess: (webpay) => {
+        onSuccess: (flow) => {
             /*
              * El pedido ya existe,
              * pero todavía NO está pagado.
              *
              * No vaciamos el carrito aquí.
              *
-             * Redirigimos al usuario hacia Webpay.
+             * Redirigimos al usuario hacia Flow.
              */
 
-            redirectToWebpay({
-                url: webpay.url,
-
-                token: webpay.token,
-            });
+            window.location.assign(flow.url);
         },
 
         onError: (error) => {
@@ -333,8 +328,8 @@ export const CheckoutPage = () => {
                 return;
             }
 
-            if (normalizedMessage.includes("webpay")) {
-                toast.error("No se pudo iniciar el pago con Webpay.");
+            if (normalizedMessage.includes("flow")) {
+                toast.error("No se pudo iniciar el pago con Flow.");
 
                 return;
             }
@@ -1046,7 +1041,7 @@ export const CheckoutPage = () => {
                                     </p>
 
                                     {/* ================================= */}
-                                    {/* WEBPAY */}
+                                    {/* PAGO */}
                                     {/* ================================= */}
 
                                     <button
@@ -1064,15 +1059,15 @@ export const CheckoutPage = () => {
 
                                         {paymentMutation.isPending
                                             ? "Preparando pago..."
-                                            : "Ir a pagar con Webpay"}
+                                            : "Ir a pagar"}
                                     </button>
 
                                     <p className="nr-mono mt-4 text-center text-[10px] leading-5 text-gray-600">
                                         La tarifa de envío, los precios y el
                                         stock se validarán nuevamente antes de
                                         crear el pedido. Serás redirigido a
-                                        Webpay de Transbank para realizar el
-                                        pago.
+                                        Flow para pagar con tarjeta de débito,
+                                        crédito o transferencia.
                                     </p>
                                 </div>
                             </div>

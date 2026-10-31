@@ -446,3 +446,27 @@ entrypoint = "./functions/webpay-reconcile/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/webpay-reconcile/*.html" ]
+
+[functions.flow-create]
+enabled = true
+verify_jwt = false
+import_map = "./functions/flow-create/deno.json"
+entrypoint = "./functions/flow-create/index.ts"
+
+[functions.flow-confirm]
+enabled = true
+verify_jwt = false
+import_map = "./functions/flow-confirm/deno.json"
+entrypoint = "./functions/flow-confirm/index.ts"
+
+[functions.flow-return]
+enabled = true
+verify_jwt = false
+import_map = "./functions/flow-return/deno.json"
+entrypoint = "./functions/flow-return/index.ts"
+
+[functions.flow-reconcile]
+enabled = true
+verify_jwt = false
+import_map = "./functions/flow-reconcile/deno.json"
+entrypoint = "./functions/flow-reconcile/index.ts"

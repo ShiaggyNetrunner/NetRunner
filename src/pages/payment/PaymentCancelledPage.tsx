@@ -29,7 +29,7 @@ export const PaymentCancelledPage = () => {
                         </div>
 
                         <p className="nr-mono er-pay-accent mt-6 text-[11px] uppercase tracking-[0.35em]">
-                            Webpay
+                            Flow
                         </p>
 
                         <h1 className="mt-3 text-4xl font-bold uppercase leading-none tracking-wider sm:text-[42px]">

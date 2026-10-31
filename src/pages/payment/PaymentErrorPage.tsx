@@ -13,7 +13,7 @@ const getErrorMessage = (
 ) => {
     switch (reason) {
         case "rejected":
-            return "Transbank rechazó la transacción. Puedes intentar nuevamente con otro medio de pago.";
+            return "El pago fue rechazado. Puedes intentar nuevamente con otro medio de pago.";
 
         case "commit-error":
             return "No pudimos verificar inmediatamente el resultado del pago. Revisa tus pedidos antes de intentar pagar nuevamente.";
@@ -81,7 +81,7 @@ export const PaymentErrorPage = () => {
                         </div>
 
                         <p className="nr-mono er-pay-accent mt-6 text-[11px] uppercase tracking-[0.35em]">
-                            Webpay
+                            Flow
                         </p>
 
                         <h1 className="mt-3 text-4xl font-bold uppercase leading-none tracking-wider sm:text-[42px]">

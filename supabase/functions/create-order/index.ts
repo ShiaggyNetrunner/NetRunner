@@ -2,11 +2,6 @@ import {
     createClient,
 } from "https://esm.sh/@supabase/supabase-js@2";
 
-import {
-    isAdminUser,
-    TEST_SHIPPING_OPTION,
-} from "../_shared/testShipping.ts";
-
 const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers":
@@ -632,6 +627,104 @@ Deno.serve(async (req) => {
                 0.1
             );
 
+        // =================================================
+        // VOLVER A COTIZAR CHILENVÍOS
+        // =================================================
+
+        const quoteResponse =
+            await fetch(
+                "https://multicourier.p.rapidapi.com/pricing",
+                {
+                    method:
+                        "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json",
+
+                        "x-rapidapi-host":
+                            "multicourier.p.rapidapi.com",
+
+                        "x-rapidapi-key":
+                            chilenviosApiKey,
+                    },
+
+                    body:
+                        JSON.stringify({
+                            from: {
+                                state:
+                                    "BI",
+                                district:
+                                    23,
+                            },
+
+                            to: {
+                                state:
+                                    address
+                                        .shipping_region_code,
+
+                                district:
+                                    address
+                                        .shipping_district_code,
+                            },
+
+                            datosProducto: {
+                                largo:
+                                    packageLength.toString(),
+
+                                ancho:
+                                    packageWidth.toString(),
+
+                                alto:
+                                    packageHeight.toString(),
+
+                                pesoFisico:
+                                    totalWeightKg.toFixed(
+                                        2
+                                    ),
+                            },
+                        }),
+                }
+            );
+
+        const rawQuote =
+            await quoteResponse.json();
+
+        if (
+            !quoteResponse.ok
+        ) {
+            console.error(
+                "Error cotizando Chilenvíos:",
+                rawQuote
+            );
+
+            return jsonResponse(
+                {
+                    error:
+                        "No se pudo validar el envío.",
+                },
+                502
+            );
+        }
+
+        if (
+            !Array.isArray(
+                rawQuote
+            )
+        ) {
+            return jsonResponse(
+                {
+                    error:
+                        "Chilenvíos entregó una respuesta inválida.",
+                },
+                502
+            );
+        }
+
+        // =================================================
+        // BUSCAR LA OPCIÓN ELEGIDA
+        // =================================================
+
         let selectedOption:
             | {
                   provider: string;
@@ -643,196 +736,72 @@ Deno.serve(async (req) => {
             | null =
             null;
 
-        // =================================================
-        // ENVÍO DE PRUEBA (SOLO ADMIN)
-        // =================================================
-
-        if (
-            shippingOptionId ===
-            TEST_SHIPPING_OPTION.id
+        for (
+            const result of rawQuote
         ) {
-            if (
-                await isAdminUser(
-                    supabase,
-                    userData.user.id
-                )
-            ) {
-                selectedOption = {
-                    provider:
-                        TEST_SHIPPING_OPTION.provider,
-                    service:
-                        TEST_SHIPPING_OPTION.service,
-                    amount:
-                        TEST_SHIPPING_OPTION.price,
-                    estimatedDays: null,
-                };
-            }
-        } else {
-            // =================================================
-            // VOLVER A COTIZAR CHILENVÍOS
-            // =================================================
-
-            const quoteResponse =
-                await fetch(
-                    "https://multicourier.p.rapidapi.com/pricing",
-                    {
-                        method:
-                            "POST",
-
-                        headers: {
-                            "Content-Type":
-                                "application/json",
-
-                            "x-rapidapi-host":
-                                "multicourier.p.rapidapi.com",
-
-                            "x-rapidapi-key":
-                                chilenviosApiKey,
-                        },
-
-                        body:
-                            JSON.stringify({
-                                from: {
-                                    state:
-                                        "BI",
-                                    district:
-                                        23,
-                                },
-
-                                to: {
-                                    state:
-                                        address
-                                            .shipping_region_code,
-
-                                    district:
-                                        address
-                                            .shipping_district_code,
-                                },
-
-                                datosProducto: {
-                                    largo:
-                                        packageLength.toString(),
-
-                                    ancho:
-                                        packageWidth.toString(),
-
-                                    alto:
-                                        packageHeight.toString(),
-
-                                    pesoFisico:
-                                        totalWeightKg.toFixed(
-                                            2
-                                        ),
-                                },
-                            }),
-                    }
-                );
-
-            const rawQuote =
-                await quoteResponse.json();
+            const quote =
+                result?.data;
 
             if (
-                !quoteResponse.ok
+                !quote ||
+                quote.error
             ) {
-                console.error(
-                    "Error cotizando Chilenvíos:",
-                    rawQuote
-                );
-
-                return jsonResponse(
-                    {
-                        error:
-                            "No se pudo validar el envío.",
-                    },
-                    502
-                );
+                continue;
             }
+
+            const provider =
+                String(
+                    quote.nameService ??
+                        ""
+                ).trim();
+
+            const amount =
+                Number(
+                    quote.total
+                );
 
             if (
-                !Array.isArray(
-                    rawQuote
-                )
+                !provider ||
+                !Number.isFinite(
+                    amount
+                ) ||
+                amount <= 0
             ) {
-                return jsonResponse(
-                    {
-                        error:
-                            "Chilenvíos entregó una respuesta inválida.",
-                    },
-                    502
-                );
+                continue;
             }
 
-            // =================================================
-            // BUSCAR LA OPCIÓN ELEGIDA
-            // =================================================
+            const service =
+                String(
+                    quote.serviceDescription ??
+                        quote.promiseDay ??
+                        "Envío"
+                ).trim();
 
-            for (
-                const result of rawQuote
-            ) {
-                const quote =
-                    result?.data;
-
-                if (
-                    !quote ||
-                    quote.error
-                ) {
-                    continue;
-                }
-
-                const provider =
-                    String(
-                        quote.nameService ??
-                            ""
-                    ).trim();
-
-                const amount =
-                    Number(
-                        quote.total
-                    );
-
-                if (
-                    !provider ||
-                    !Number.isFinite(
-                        amount
-                    ) ||
-                    amount <= 0
-                ) {
-                    continue;
-                }
-
-                const service =
-                    String(
-                        quote.serviceDescription ??
-                            quote.promiseDay ??
-                            "Envío"
-                    ).trim();
-
-                const optionId =
-                    createOptionId(
-                        provider,
-                        service
-                    );
-
-                if (
-                    optionId !==
-                    shippingOptionId
-                ) {
-                    continue;
-                }
-
-                selectedOption = {
+            const optionId =
+                createOptionId(
                     provider,
-                    service,
-                    amount,
+                    service
+                );
 
-                    estimatedDays:
-                        parseEstimatedDays(
-                            quote.promiseDay
-                        ),
-                };
-
-                break;
+            if (
+                optionId !==
+                shippingOptionId
+            ) {
+                continue;
             }
+
+            selectedOption = {
+                provider,
+                service,
+                amount,
+
+                estimatedDays:
+                    parseEstimatedDays(
+                        quote.promiseDay
+                    ),
+            };
+
+            break;
         }
 
         if (

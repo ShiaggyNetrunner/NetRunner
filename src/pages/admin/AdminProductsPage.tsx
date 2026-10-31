@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
 
-import { Boxes, Package, Pencil, Search } from "lucide-react";
+import { Boxes, Package, Pencil, RotateCcw, Search, Trash2 } from "lucide-react";
+
+import toast from "react-hot-toast";
 
 import { Link } from "react-router-dom";
 
 import { useAdminProducts } from "../../hooks/admin/products/useAdminProducts";
+import { useSetAdminProductActive } from "../../hooks/admin/products/useSetAdminProductActive";
 import { formatClp } from "../../utils/format";
 
 export const AdminProductsPage = () => {
@@ -13,6 +16,32 @@ export const AdminProductsPage = () => {
     // =====================================================
 
     const { data: products = [], isLoading, isError } = useAdminProducts();
+
+    // =====================================================
+    // QUITAR / REACTIVAR
+    // No se borran (tienen historial de inventario y pedidos):
+    // se desactivan y dejan de aparecer en la tienda.
+    // =====================================================
+
+    const setActive = useSetAdminProductActive();
+
+    const [confirmId, setConfirmId] = useState<string | null>(null);
+
+    const handleSetActive = async (id: string, active: boolean) => {
+        try {
+            await setActive.mutateAsync({ id, active });
+
+            toast.success(
+                active
+                    ? "Producto de vuelta a la venta."
+                    : "Producto quitado de la venta."
+            );
+        } catch {
+            toast.error("No se pudo actualizar el producto.");
+        } finally {
+            setConfirmId(null);
+        }
+    };
 
     // =====================================================
     // FILTROS
@@ -547,14 +576,82 @@ export const AdminProductsPage = () => {
                                             {/* ACCIÓN */}
 
                                             <td className="px-5 py-4 text-right">
-                                                <Link
-                                                    to={`/admin/productos/${product.id}/editar`}
-                                                    className="er-cut-sm er-mono inline-flex items-center gap-2 bg-[#fcee0a] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black transition hover:bg-[#00f0ff]"
-                                                >
-                                                    <Pencil size={13} />
+                                                <div className="flex items-center justify-end gap-2">
+                                                    {confirmId === product.id ? (
+                                                        <span className="flex items-center gap-2">
+                                                            <span className="er-mono whitespace-nowrap text-[10px] uppercase tracking-widest text-[#ff2a6d]">
+                                                                ¿Quitar de la venta?
+                                                            </span>
 
-                                                    Editar
-                                                </Link>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    handleSetActive(
+                                                                        product.id,
+                                                                        false
+                                                                    )
+                                                                }
+                                                                disabled={
+                                                                    setActive.isPending
+                                                                }
+                                                                className="er-cut-sm er-mono bg-[#ff2a6d] px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black disabled:opacity-50"
+                                                            >
+                                                                Sí
+                                                            </button>
+
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setConfirmId(
+                                                                        null
+                                                                    )
+                                                                }
+                                                                className="er-mono px-1.5 py-1.5 text-[10px] uppercase tracking-widest text-gray-500 hover:text-white"
+                                                            >
+                                                                No
+                                                            </button>
+                                                        </span>
+                                                    ) : product.active ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setConfirmId(
+                                                                    product.id
+                                                                )
+                                                            }
+                                                            className="er-mono inline-flex items-center gap-2 whitespace-nowrap px-2 py-1.5 text-[10px] uppercase tracking-widest text-[#ff2a6d] transition-colors hover:text-white"
+                                                        >
+                                                            <Trash2 size={13} />
+                                                            Quitar
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                handleSetActive(
+                                                                    product.id,
+                                                                    true
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                setActive.isPending
+                                                            }
+                                                            className="er-mono inline-flex items-center gap-2 whitespace-nowrap px-2 py-1.5 text-[10px] uppercase tracking-widest text-[#39ff88] transition-colors hover:text-white disabled:opacity-50"
+                                                        >
+                                                            <RotateCcw size={13} />
+                                                            Reactivar
+                                                        </button>
+                                                    )}
+
+                                                    <Link
+                                                        to={`/admin/productos/${product.id}/editar`}
+                                                        className="er-cut-sm er-mono inline-flex items-center gap-2 bg-[#fcee0a] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black transition hover:bg-[#00f0ff]"
+                                                    >
+                                                        <Pencil size={13} />
+
+                                                        Editar
+                                                    </Link>
+                                                </div>
                                             </td>
                                         </tr>
                                     );

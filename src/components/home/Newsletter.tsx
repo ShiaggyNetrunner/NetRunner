@@ -2,6 +2,8 @@ import { useRef, useState, type FormEvent } from "react";
 
 import toast from "react-hot-toast";
 
+import { Link } from "react-router-dom";
+
 import { z } from "zod";
 
 import { useSubscribeNewsletter } from "../../hooks/contact/useContact";
@@ -202,7 +204,21 @@ export const Newsletter = () => {
 
                             <p className="nr-mono mt-4 text-xs leading-5 text-gray-500">
                                 Sin spam. Solo novedades y contenido que vale
-                                la pena.
+                                la pena. Puedes{" "}
+                                <Link
+                                    to="/newsletter/baja"
+                                    className="er-help-link"
+                                >
+                                    darte de baja
+                                </Link>{" "}
+                                cuando quieras. Al suscribirte aceptas nuestra{" "}
+                                <Link
+                                    to="/politica-de-privacidad"
+                                    className="er-help-link"
+                                >
+                                    Política de privacidad
+                                </Link>
+                                .
                             </p>
                         </div>
                     </div>

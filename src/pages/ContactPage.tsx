@@ -311,6 +311,18 @@ export const ContactPage = () => {
                                         ? "Enviando..."
                                         : "Enviar mensaje"}
                                 </button>
+
+                                <p className="nr-mono mt-3 text-[11px] leading-5 text-gray-500">
+                                    Usamos tus datos solo para responderte.
+                                    Más en la{" "}
+                                    <Link
+                                        to="/politica-de-privacidad"
+                                        className="er-help-link"
+                                    >
+                                        Política de privacidad
+                                    </Link>
+                                    .
+                                </p>
                             </div>
                         </form>
                     </div>

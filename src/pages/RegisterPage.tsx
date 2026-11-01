@@ -362,6 +362,26 @@ export const RegisterPage = () => {
                                         ? "Creando cuenta..."
                                         : "Crear cuenta"}
                                 </button>
+
+                                <p className="nr-mono text-center text-[11px] leading-5 text-gray-500">
+                                    Al crear tu cuenta aceptas los{" "}
+                                    <Link
+                                        to="/terminos-y-condiciones"
+                                        target="_blank"
+                                        className="er-help-link"
+                                    >
+                                        Términos y condiciones
+                                    </Link>{" "}
+                                    y la{" "}
+                                    <Link
+                                        to="/politica-de-privacidad"
+                                        target="_blank"
+                                        className="er-help-link"
+                                    >
+                                        Política de privacidad
+                                    </Link>
+                                    .
+                                </p>
                             </form>
 
                             {/* Login */}

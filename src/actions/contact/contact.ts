@@ -35,3 +35,23 @@ export const subscribeNewsletter = async (email: string) => {
         throw error;
     }
 };
+
+// Baja del newsletter (RPC unsubscribe_newsletter, security definer):
+// con el token del enlace personal o con el correo. Responde igual
+// exista o no el correo, por la misma razón que arriba.
+export const unsubscribeNewsletter = async ({
+    token,
+    email,
+}: {
+    token?: string | null;
+    email?: string | null;
+}) => {
+    const { error } = await supabase.rpc("unsubscribe_newsletter", {
+        p_token: token ?? undefined,
+        p_email: email ? email.trim().toLowerCase() : undefined,
+    });
+
+    if (error) {
+        throw error;
+    }
+};

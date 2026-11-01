@@ -35,6 +35,8 @@
   X-Robots-Tag: noindex, nofollow
 /buscar
   X-Robots-Tag: noindex, nofollow
+/newsletter/*
+  X-Robots-Tag: noindex, nofollow
 /login
   X-Robots-Tag: noindex, nofollow
 /registro

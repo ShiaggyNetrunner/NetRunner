@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 
+import { sendOrderConfirmationOnce } from "./order-email.ts";
+
 // =====================================================
 // FLOW (flow.cl) — utilidades compartidas
 // Usado por flow-create, flow-confirm, flow-return y flow-reconcile.
@@ -268,7 +270,14 @@ export const applyFlowStatus = async (
             { p_order_id: payment.order_id }
         );
 
-        return error ? "review" : "paid";
+        if (error) {
+            return "review";
+        }
+
+        // Reintenta el correo si el primer envío falló.
+        await sendOrderConfirmationOnce(supabaseAdmin, payment.order_id);
+
+        return "paid";
     }
 
     // =====================================================
@@ -344,6 +353,9 @@ export const applyFlowStatus = async (
 
             return "review";
         }
+
+        // Correo de confirmación con el detalle (Ley 19.496 art. 12 A).
+        await sendOrderConfirmationOnce(supabaseAdmin, payment.order_id);
 
         return "paid";
     }

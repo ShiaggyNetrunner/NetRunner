@@ -32,6 +32,8 @@ const STATIC_ROUTES = [
     "/envios",
     "/cambios-y-devoluciones",
     "/contacto",
+    "/terminos-y-condiciones",
+    "/politica-de-privacidad",
 ];
 
 const escapeXml = (value) =>

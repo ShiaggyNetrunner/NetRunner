@@ -10,6 +10,7 @@ Tienda web de cartas coleccionables (Pokémon, Magic, Yu-Gi-Oh!, One Piece, etc.
 - **react-hook-form** + **zod** para formularios (`login.schema`, `register.schema`, etc.)
 - Stores globales: `cart.store` (removeItem, increaseQuantity, decreaseQuantity, clearCart) y `auth.store`
 - Pago con **Flow** (flow.cl): el checkout llama a `createFlowPayment` y redirige a la URL que devuelve. Edge Functions `flow-create`, `flow-confirm` (urlConfirmation), `flow-return` (urlReturn) y `flow-reconcile` (cron cada 5 min, pedidos vencidos); lógica común en `supabase/functions/_shared/flow.ts`. Secrets: `FLOW_API_KEY`, `FLOW_SECRET_KEY`, `FLOW_ENVIRONMENT` (`sandbox`/`production`), `FRONTEND_URL`, `RECONCILE_SECRET` (el mismo valor que envía el cron).
+- Correo de confirmación del pedido (Ley 19.496 art. 12 A): `_shared/order-email.ts` (plantilla + envío una sola vez por pedido, reclamando `orders.confirmation_email_sent_at`), llamado desde `applyFlowStatus` al quedar pagado; nunca rompe la confirmación del pago. `_shared/email.ts` envía por **Resend** si existe `RESEND_API_KEY` (requiere dominio propio), si no por **SMTP de Gmail** (puerto 465; Supabase bloquea 25 y 587). Secrets: `EMAIL_FROM`, `SMTP_USER`, `SMTP_PASSWORD` (contraseña de aplicación de Google), opcionales `SMTP_HOST`, `SMTP_PORT`, `EMAIL_REPLY_TO`, `RESEND_API_KEY`. Sin secrets, el correo se omite (log `Order email skipped`)
 - Envíos con **Chilenvíos** (`useChilenviosRegions`, `useChilenviosDistricts`, `useChilenviosQuote`)
 - Iconos con `react-icons`
 - Hosting en **Cloudflare Pages** (antes Netlify), proyecto `netrunnertcg` → **https://netrunnertcg.pages.dev**. Deploy automático con cada push a `main` (`npm run build` → `dist`). Variables de build: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `NODE_VERSION`. Headers (seguridad, caché, noindex) en `public/_headers`; el fallback del SPA lo hace Cloudflare solo (no hay `_redirects` ni `404.html`). El sitemap se genera en cada build (`scripts/generate-sitemap.mjs`, dominio por `SITE_URL`). Si cambia el dominio, actualizar también: `index.html` (canonical, Open Graph, JSON-LD), `public/robots.txt`, el secret `FRONTEND_URL`, la Site URL y Redirect URLs de Supabase Auth y Google Search Console
@@ -60,6 +61,9 @@ El Newsletter guarda los correos en `newsletter_subscribers`.
 | `/envios` | ShippingPage (`HelpShell`) |
 | `/cambios-y-devoluciones` | ReturnsPage (`HelpShell`): sin derecho a retracto, garantía legal de 6 meses, reembolso en 15 días hábiles. El checkout muestra el aviso de "sin retracto" antes del botón de pago (la ley exige informarlo antes de comprar) |
 | `/contacto` | ContactPage (`HelpShell`, `contact.schema`) |
+| `/terminos-y-condiciones` | TermsPage (`HelpShell` + `LegalSections`): Ley 19.496 y Reglamento de Comercio Electrónico. Enlazada desde footer, registro y checkout |
+| `/politica-de-privacidad` | PrivacyPage (`HelpShell` + `LegalSections`): Ley 21.719 (vigente desde el 1-dic-2026). Sin cookies de seguimiento, así que no hay banner; **si se agrega analítica o publicidad, hace falta banner de consentimiento** y actualizar la sección "Cookies". Enlazada desde footer, registro, newsletter, contacto y checkout. El footer muestra la identificación del vendedor (Concepción, Biobío + correo); no se publica persona natural/empresa ni RUT |
+| `/newsletter/baja` | NewsletterUnsubscribePage (pública, noindex): con `?token=` confirma con un botón (no al abrir, por los antivirus de correo); sin token, pide el correo. RPC `unsubscribe_newsletter(p_token, p_email)` (security definer, `anon`); no revela si el correo estaba suscrito. En `/admin/mensajes`, "Copiar enlace de baja" da el enlace genérico para pegar al final de cada newsletter enviado a mano (art. 28 B) |
 | `/pago/exitoso`, `/pago/cancelado`, `/pago/error` | Páginas de resultado del pago (Flow) |
 
 ### Mi cuenta
@@ -119,5 +123,7 @@ El Home se revisó en desktop y en móvil (390px): todas las secciones ocupan el
 ## Pendientes de contenido / backend
 
 - [ ] Dominio definitivo (idea: `netrunnertcg.cl` en NIC Chile, con DNS en Cloudflare) antes del lanzamiento; `pages.dev` es temporal
+- [ ] Desplegar `flow-confirm`, `flow-return`, `flow-reconcile` y `flow-create` (comparten `_shared/order-email.ts`) y cargar los secrets de correo
+- [ ] Al tener el `.cl`: verificar el dominio en Resend, agregar `RESEND_API_KEY` y cambiar `EMAIL_FROM` (no hay que tocar código)
 - [ ] Compra de prueba en `netrunnertcg.pages.dev` (que Flow devuelva a `pages.dev` y el pedido quede pagado)
 - [ ] WhatsApp en `src/constants/contact.ts` (mientras sea `null`, Contacto muestra "Próximamente"). El correo ya está: netrunnerstcg@gmail.com.

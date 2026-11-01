@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { contactInfo } from "../../constants/contact";
 import { socialLinks } from "../../constants/links";
 import { Logo } from "./Logo";
 
@@ -22,6 +23,8 @@ const footerSections = [
             { name: "Envíos", href: "/envios" },
             { name: "Cambios y devoluciones", href: "/cambios-y-devoluciones" },
             { name: "Contacto", href: "/contacto" },
+            { name: "Términos y condiciones", href: "/terminos-y-condiciones" },
+            { name: "Política de privacidad", href: "/politica-de-privacidad" },
         ],
     },
 ];
@@ -125,10 +128,28 @@ export const Footer = () => {
 
                     {/* Copyright */}
                     <div className="flex flex-col items-center justify-between gap-3 py-6 text-center sm:flex-row sm:text-left">
-                        <p className="nr-mono text-xs text-gray-500">
-                            © {new Date().getFullYear()} NetRunner. Todos los
-                            derechos reservados.
-                        </p>
+                        <div className="nr-mono flex flex-col gap-1 text-xs text-gray-500">
+                            <p>
+                                © {new Date().getFullYear()} NetRunner. Todos
+                                los derechos reservados.
+                            </p>
+
+                            {/* Identificación del vendedor (Reglamento de Comercio Electrónico) */}
+                            <p>
+                                Concepción, Región del Biobío, Chile
+                                {contactInfo.email && (
+                                    <>
+                                        {" · "}
+                                        <a
+                                            href={`mailto:${contactInfo.email}`}
+                                            className="transition-colors hover:text-[#fcee0a]"
+                                        >
+                                            {contactInfo.email}
+                                        </a>
+                                    </>
+                                )}
+                            </p>
+                        </div>
 
                         <div
                             aria-hidden="true"

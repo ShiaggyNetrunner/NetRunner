@@ -1040,6 +1040,26 @@ export const CheckoutPage = () => {
                                         </Link>
                                     </p>
 
+                                    <p className="nr-mono mt-3 text-[11px] leading-5 text-gray-500">
+                                        Al pagar aceptas los{" "}
+                                        <Link
+                                            to="/terminos-y-condiciones"
+                                            target="_blank"
+                                            className="er-help-link"
+                                        >
+                                            Términos y condiciones
+                                        </Link>{" "}
+                                        y la{" "}
+                                        <Link
+                                            to="/politica-de-privacidad"
+                                            target="_blank"
+                                            className="er-help-link"
+                                        >
+                                            Política de privacidad
+                                        </Link>
+                                        .
+                                    </p>
+
                                     {/* ================================= */}
                                     {/* PAGO */}
                                     {/* ================================= */}

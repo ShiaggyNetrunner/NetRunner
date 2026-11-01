@@ -169,6 +169,20 @@ export const AdminMessagesPage = () => {
         }
     };
 
+    // Enlace genérico para pegar al final de cada newsletter
+    // enviado a mano (Ley 19.496 art. 28 B: opción de baja).
+    const copyUnsubscribeLink = async () => {
+        try {
+            await navigator.clipboard.writeText(
+                `${window.location.origin}/newsletter/baja`
+            );
+
+            toast.success("Enlace de baja copiado. Pégalo al final del correo.");
+        } catch {
+            toast.error("No se pudo copiar el enlace.");
+        }
+    };
+
     // =====================================================
     // CLASES REUTILIZABLES
     // =====================================================
@@ -299,15 +313,27 @@ export const AdminMessagesPage = () => {
                             </button>
                         </div>
                     ) : (
-                        <button
-                            type="button"
-                            onClick={copyEmails}
-                            disabled={filteredSubscribers.length === 0}
-                            className="er-btn-ghost er-cut-sm er-mono inline-flex items-center justify-center gap-2 px-4 py-3 text-[10px] uppercase tracking-widest disabled:opacity-40"
-                        >
-                            <Copy size={14} />
-                            Copiar correos
-                        </button>
+                        <div className="flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                onClick={copyEmails}
+                                disabled={filteredSubscribers.length === 0}
+                                className="er-btn-ghost er-cut-sm er-mono inline-flex items-center justify-center gap-2 px-4 py-3 text-[10px] uppercase tracking-widest disabled:opacity-40"
+                            >
+                                <Copy size={14} />
+                                Copiar correos
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={copyUnsubscribeLink}
+                                title="Pégalo al final de cada newsletter: es obligatorio dar la opción de baja"
+                                className="er-btn-ghost er-cut-sm er-mono inline-flex items-center justify-center gap-2 px-4 py-3 text-[10px] uppercase tracking-widest"
+                            >
+                                <Copy size={14} />
+                                Copiar enlace de baja
+                            </button>
+                        </div>
                     )}
                 </div>
             </div>

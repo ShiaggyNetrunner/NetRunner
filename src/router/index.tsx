@@ -24,6 +24,8 @@ import { CartPage } from "../pages/CartPage";
 import { FaqPage } from "../pages/FaqPage";
 import { ShippingPage } from "../pages/ShippingPage";
 import { ReturnsPage } from "../pages/ReturnsPage";
+import { TermsPage } from "../pages/TermsPage";
+import { PrivacyPage } from "../pages/PrivacyPage";
 import { ContactPage } from "../pages/ContactPage";
 import { SearchPage } from "../pages/SearchPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
@@ -162,6 +164,21 @@ export const router = createBrowserRouter([
                 path: "contacto",
                 element: <ContactPage />,
                 handle: { seo: { title: "Contacto", description: "Escríbenos por el formulario de contacto o a nuestro correo." } },
+            },
+            {
+                path: "terminos-y-condiciones",
+                element: <TermsPage />,
+                handle: { seo: { title: "Términos y condiciones", description: "Condiciones de compra en NetRunner: precios, pagos con Flow, envíos, retracto y garantía." } },
+            },
+            {
+                path: "politica-de-privacidad",
+                element: <PrivacyPage />,
+                handle: { seo: { title: "Política de privacidad", description: "Qué datos personales guarda NetRunner, para qué y cómo ejercer tus derechos." } },
+            },
+            {
+                path: "newsletter/baja",
+                lazy: lazyPage(() => import("../pages/NewsletterUnsubscribePage"), "NewsletterUnsubscribePage"),
+                handle: { seo: { title: "Darse de baja del newsletter", noindex: true } },
             },
 
             // =====================================================

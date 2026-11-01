@@ -5,6 +5,8 @@
 // robots y Open Graph al montarse.
 // =====================================================
 
+import { HANDLING_DAYS, TRANSIT_DAYS } from "../constants/shipping";
+
 export const SITE_NAME = "NetRunner";
 
 export const DEFAULT_TITLE = "NetRunner · Tienda de cartas TCG en Chile";
@@ -51,6 +53,50 @@ const toSchemaCondition = (condition: string) => {
         : "https://schema.org/UsedCondition";
 };
 
+// Envío a todo Chile en días hábiles (lun-vie). Sin
+// shippingRate: Chilenvíos cotiza según la comuna.
+const buildShippingDetails = () => {
+    const days = (range: { min: number; max: number }) => ({
+        "@type": "QuantitativeValue",
+        minValue: range.min,
+        maxValue: range.max,
+        unitCode: "DAY",
+    });
+
+    return {
+        "@type": "OfferShippingDetails",
+        shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "CL",
+        },
+        deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            businessDays: {
+                "@type": "OpeningHoursSpecification",
+                dayOfWeek: [
+                    "https://schema.org/Monday",
+                    "https://schema.org/Tuesday",
+                    "https://schema.org/Wednesday",
+                    "https://schema.org/Thursday",
+                    "https://schema.org/Friday",
+                ],
+            },
+            handlingTime: days(HANDLING_DAYS),
+            transitTime: days(TRANSIT_DAYS),
+        },
+    };
+};
+
+// Sin derecho a retracto (Ley 19.496 art. 3 bis b): no se
+// aceptan devoluciones por arrepentimiento. La garantía
+// legal por fallas se explica en /cambios-y-devoluciones.
+const buildReturnPolicy = (origin: string) => ({
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "CL",
+    returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+    merchantReturnLink: `${origin}/cambios-y-devoluciones`,
+});
+
 export const buildProductJsonLd = ({
     name,
     description,
@@ -90,7 +136,14 @@ export const buildProductJsonLd = ({
                     ...(condition
                         ? { itemCondition: toSchemaCondition(condition) }
                         : {}),
-                    seller: { "@type": "Organization", name: SITE_NAME },
+                    // Misma tienda que el grafo de index.html (@id)
+                    seller: {
+                        "@type": "OnlineStore",
+                        "@id": `${origin}/#store`,
+                        name: SITE_NAME,
+                    },
+                    shippingDetails: buildShippingDetails(),
+                    hasMerchantReturnPolicy: buildReturnPolicy(origin),
                 },
             },
             {

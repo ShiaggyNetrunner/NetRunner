@@ -135,7 +135,9 @@ Auditoría SEO: **65/100** (antes 33/100 el 30-oct). Informe, plan y detalle en 
 
 - [x] Soft-404 en `/juegos/<slug>`, `/singles/:id` y `/productos/:id` inexistentes: las acciones lanzan `NotFoundError` (`src/utils/errors.ts`; un ID que no es UUID ni se consulta), los hooks no lo reintentan (`retryUnlessNotFound`) y la página muestra `NotFoundPage`. Mientras carga, `useSeo(null)` pone `noindex` con el canonical de la ruta. El HTTP sigue siendo 200 (Cloudflare Pages no da 404 real en un SPA sin prerender ni Functions)
 
-Después, por impacto (ver `ACTION-PLAN.md`): `shippingDetails` y `hasMerchantReturnPolicy` en el JSON-LD de las Offer, `address` (Concepción, Biobío) en el schema `OnlineStore`, fechas "Actualizado" en FAQ/Envíos/Cambios, prerender de rutas públicas (no agregar `404.html`: rompe el fallback del SPA), `manualChunks`, áreas táctiles ≥44 px. Lo que más frena es el catálogo (6 productos, todos agotados).
+- [x] JSON-LD de las Offer: `shippingDetails` (CL, días hábiles; preparación y tránsito en `src/constants/shipping.ts`, los mismos que muestra `/envios`; sin `shippingRate` porque Chilenvíos cotiza por comuna), `hasMerchantReturnPolicy` (`MerchantReturnNotPermitted`: sin retracto) y `seller` con el `@id` de la tienda. `address` (Concepción, Biobío) en el `OnlineStore` de `index.html`
+
+Después, por impacto (ver `ACTION-PLAN.md`): fechas "Actualizado" en FAQ/Envíos/Cambios, prerender de rutas públicas (no agregar `404.html`: rompe el fallback del SPA), `manualChunks`, áreas táctiles ≥44 px. Lo que más frena es el catálogo (6 productos, todos agotados).
 
 ## Pendientes de contenido / backend
 

@@ -14,6 +14,8 @@ import { Link } from "react-router-dom";
 
 import { HelpShell } from "../components/help/HelpShell";
 
+import { HANDLING_DAYS, TRANSIT_DAYS } from "../constants/shipping";
+
 // ==========================================
 // CONTENIDO
 // ==========================================
@@ -45,7 +47,7 @@ const shippingSteps: ShippingStep[] = [
     },
     {
         title: "Preparamos tu pedido",
-        description: "Revisamos y embalamos tus cartas y productos para que lleguen protegidos.",
+        description: `Revisamos y embalamos tus cartas y productos para que lleguen protegidos. Tarda de ${HANDLING_DAYS.min} a ${HANDLING_DAYS.max} días hábiles.`,
         icon: PackageOpen,
         status: "Preparando",
     },
@@ -74,7 +76,7 @@ const shippingFacts = [
     },
     {
         title: "Plazos",
-        description: "El plazo estimado se muestra en días hábiles y depende del courier y de tu comuna.",
+        description: `Preparamos tu pedido en ${HANDLING_DAYS.min} a ${HANDLING_DAYS.max} días hábiles y Chilenvíos lo entrega en ${TRANSIT_DAYS.min} a ${TRANSIT_DAYS.max} días hábiles más, según tu comuna. El plazo de cada opción se muestra en el checkout.`,
         icon: CalendarClock,
         frame: "is-yellow",
         color: "text-[#fcee0a]",

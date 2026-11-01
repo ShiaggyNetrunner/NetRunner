@@ -141,7 +141,9 @@ Auditoría SEO: **65/100** (antes 33/100 el 30-oct). Informe, plan y detalle en 
 
 - [x] Móvil: iconos del navbar con área táctil de 44x45 (`gap-[23px]` + `::before` de `.er-nav-icon`); zona táctil invisible en enlaces del footer, redes, índice legal y "Volver a…" (`.nr-hit`, `.er-footer-link::before`, `.er-footer-social::before`). Etiquetas de 9–10 px subidas a 12 px en el sitio público (decisión del dueño; el admin no se tocó). Quedan textos de 11 px
 
-Después, por impacto (ver `ACTION-PLAN.md`): fechas "Actualizado" en FAQ/Envíos/Cambios (el prerender quedó para el lanzamiento, ver abajo). Lo que más frena es el catálogo (6 productos, todos agotados).
+- [x] Fecha "Última actualización" en Preguntas frecuentes, Envíos y Cambios (prop `updatedAt` de `HelpShell`, constante `UPDATED_AT` en cada página; Términos y Privacidad la tienen en `LegalSections`). **Al editar el contenido de una de esas 5 páginas, actualizar su `UPDATED_AT`:** una fecha vieja da peor impresión que ninguna
+
+El prerender quedó para el lanzamiento (ver abajo). Lo que más frena es el catálogo (6 productos, todos agotados).
 
 ## Pendientes de contenido / backend
 

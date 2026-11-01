@@ -15,6 +15,9 @@ interface HelpShellProps {
     title: string;
     highlight: string;
     description: string;
+    // Fecha visible de la última revisión del contenido
+    // (ej: "1 de noviembre de 2026"). Cambiarla al editar.
+    updatedAt?: string;
     children: ReactNode;
 }
 
@@ -23,6 +26,7 @@ export const HelpShell = ({
     title,
     highlight,
     description,
+    updatedAt,
     children,
 }: HelpShellProps) => {
     return (
@@ -69,6 +73,13 @@ export const HelpShell = ({
                         &gt; {description}
                         <span className="nr-blink text-[#fcee0a]">_</span>
                     </p>
+
+                    {/* Mismo estilo que en LegalSections */}
+                    {updatedAt && (
+                        <p className="nr-mono mt-2 text-[11px] uppercase tracking-[0.3em] text-gray-500">
+                            // Última actualización: {updatedAt}
+                        </p>
+                    )}
 
                     {/* Pestañas */}
                     <nav

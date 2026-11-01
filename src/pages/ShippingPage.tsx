@@ -96,6 +96,10 @@ const shippingFacts = [
 // PÁGINA
 // ==========================================
 
+// Fecha visible de la última revisión: cambiarla al editar
+// el contenido de esta página.
+const UPDATED_AT = "1 de noviembre de 2026";
+
 export const ShippingPage = () => {
     return (
         <HelpShell
@@ -103,6 +107,7 @@ export const ShippingPage = () => {
             title="Envíos y"
             highlight="despachos"
             description="Cómo cotizamos, preparamos y enviamos tu pedido con Chilenvíos"
+            updatedAt={UPDATED_AT}
         >
             {/* ================================= */}
             {/* DATOS CLAVE */}

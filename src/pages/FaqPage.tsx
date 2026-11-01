@@ -222,6 +222,10 @@ const faqCategories: FaqCategory[] = [
 // PÁGINA
 // ==========================================
 
+// Fecha visible de la última revisión: cambiarla al editar
+// el contenido de esta página.
+const UPDATED_AT = "1 de noviembre de 2026";
+
 export const FaqPage = () => {
     return (
         <HelpShell
@@ -229,6 +233,7 @@ export const FaqPage = () => {
             title="Preguntas"
             highlight="frecuentes"
             description="Respuestas rápidas sobre compras, pagos, envíos y tu cuenta"
+            updatedAt={UPDATED_AT}
         >
             <div className="grid gap-10 lg:grid-cols-[240px_1fr]">
                 {/* ================================= */}

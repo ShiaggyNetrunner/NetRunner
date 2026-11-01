@@ -110,6 +110,10 @@ const returnSteps: ReturnStep[] = [
 // PÁGINA
 // ==========================================
 
+// Fecha visible de la última revisión: cambiarla al editar
+// el contenido de esta página.
+const UPDATED_AT = "1 de noviembre de 2026";
+
 export const ReturnsPage = () => {
     return (
         <HelpShell
@@ -117,6 +121,7 @@ export const ReturnsPage = () => {
             title="Cambios y"
             highlight="devoluciones"
             description="Qué pasa si tu pedido llega con una falla, dañado o equivocado"
+            updatedAt={UPDATED_AT}
         >
             {/* ================================= */}
             {/* DATOS CLAVE */}

@@ -125,7 +125,8 @@ El Home se revisó en desktop y en móvil (390px): todas las secciones ocupan el
 ## Pendientes de contenido / backend
 
 - [ ] Dominio definitivo (idea: `netrunnertcg.cl` en NIC Chile, con DNS en Cloudflare) antes del lanzamiento; `pages.dev` es temporal
-- [ ] Desplegar `flow-confirm`, `flow-return`, `flow-reconcile` y `flow-create` (comparten `_shared/order-email.ts`) y cargar los secrets de correo
+- [ ] ⚠️ **ANTES DEL LANZAMIENTO: Flow está en SANDBOX (a propósito, para seguir probando; nov-2026).** Ningún pago es real mientras siga así. Para lanzar, en Supabase → Edge Functions → Secrets: `FLOW_ENVIRONMENT` = `production`, y `FLOW_API_KEY` / `FLOW_SECRET_KEY` = las llaves de la cuenta **real** de Flow (las de sandbox son de otra cuenta). Después: una compra real de bajo monto para confirmar, y cancelar/limpiar los pedidos de prueba de sandbox (descuentan stock real)
 - [ ] Al tener el `.cl`: verificar el dominio en Resend, agregar `RESEND_API_KEY` y cambiar `EMAIL_FROM` (no hay que tocar código)
-- [ ] Compra de prueba en `netrunnertcg.pages.dev` (que Flow devuelva a `pages.dev` y el pedido quede pagado)
+- [x] Funciones de Flow desplegadas con el correo de pedido; secrets de correo (Gmail) cargados
+- [x] Compra de prueba en sandbox (1-nov-2026): pedido pagado y correo de confirmación recibido
 - [ ] WhatsApp en `src/constants/contact.ts` (mientras sea `null`, Contacto muestra "Próximamente"). El correo ya está: netrunnerstcg@gmail.com.

@@ -122,6 +122,17 @@ Storage: la galería del admin (`useAdminStorage`) usa políticas RLS en `storag
 
 El Home se revisó en desktop y en móvil (390px): todas las secciones ocupan el ancho completo.
 
+## Próxima sesión: arreglos rápidos de SEO (auditoría del 1-nov-2026)
+
+Auditoría SEO: **65/100** (antes 33/100 el 30-oct). Informe, plan y detalle en `C:\Users\Kevin\seo-audits\netrunnertcg.pages.dev-audit\` (`FULL-AUDIT-REPORT.md`, `ACTION-PLAN.md`, `findings/*.md`, HTML `Google-SEO-Report-netrunnertcg.pages.dev-full.html`). El dueño va a revisar esa auditoría al empezar la sesión; **después** hacer estos arreglos (no son "solo visual": la regla de rediseño no aplica):
+
+- [ ] Quitar `<link rel="canonical">` y `og:url` fijos de `index.html` (ya los pone `src/utils/seo.ts` por ruta; los fijos hacen que los bots sin JS vean todas las rutas como la home)
+- [ ] `Strict-Transport-Security: max-age=31536000; includeSubDomains` en `public/_headers` (regresión de la migración: Netlify lo ponía solo)
+- [ ] Contradicción en `TermsPage.tsx` ("Productos y stock"): dice que vale el estado de la ficha, pero los singles no muestran estado (NM/LP/MP) ni `itemCondition`. Preguntar al dueño si muestra el estado en los singles o si se cambia la frase
+- [ ] Datos: Magneton dice "Surging Sparks" y "SV Promo" a la vez (corregir en el admin/BD); la descripción del Booster Pack Cyberpunk habla de la edición beta de Kickstarter; el lema del footer está en inglés ("Built for the TCG community"; preguntar si se traduce, es de diseño)
+
+Después, por impacto (ver `ACTION-PLAN.md`): soft-404 en `/juegos/<slug>` y fichas inexistentes (200 + "Cargando…"), `shippingDetails` y `hasMerchantReturnPolicy` en el JSON-LD de las Offer, `address` (Concepción, Biobío) en el schema `OnlineStore`, fechas "Actualizado" en FAQ/Envíos/Cambios, prerender de rutas públicas (no agregar `404.html`: rompe el fallback del SPA), `manualChunks`, áreas táctiles ≥44 px. Lo que más frena es el catálogo (6 productos, todos agotados).
+
 ## Pendientes de contenido / backend
 
 - [ ] Dominio definitivo (idea: `netrunnertcg.cl` en NIC Chile, con DNS en Cloudflare) antes del lanzamiento; `pages.dev` es temporal

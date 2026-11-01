@@ -489,9 +489,11 @@ export const OrderDetailPage = () => {
                                                     {name ?? "Producto"}
                                                 </h3>
 
-                                                {product?.language && (
+                                                {(product?.language || product?.condition) && (
                                                     <p className="nr-mono mt-2 text-xs uppercase text-gray-500">
-                                                        {product.language}
+                                                        {[product.language, product.condition]
+                                                            .filter(Boolean)
+                                                            .join(" · ")}
                                                     </p>
                                                 )}
 

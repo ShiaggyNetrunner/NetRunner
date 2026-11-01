@@ -95,6 +95,7 @@ export const GameDetailPage = () => {
                     price: Number(product.price),
                     stock: product.stock,
                     language: product.language,
+                    condition: product.condition,
                 })),
         [singles, setIdFilter, game?.name]
     );

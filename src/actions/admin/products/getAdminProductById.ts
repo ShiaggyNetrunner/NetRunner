@@ -14,6 +14,7 @@ export const getAdminProductById =
                 sku,
                 type,
                 language,
+                condition,
                 price,
                 stock,
                 active,

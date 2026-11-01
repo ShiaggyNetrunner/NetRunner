@@ -23,6 +23,8 @@ export interface SearchResult {
     price: number;
     stock: number;
     language: string | null;
+    // Solo singles
+    condition?: string | null;
 }
 
 export const useCatalogSearch = (query: string) => {
@@ -69,6 +71,7 @@ export const useCatalogSearch = (query: string) => {
                 price: Number(product.price),
                 stock: product.stock,
                 language: product.language,
+                condition: product.condition,
             }));
     }, [singles, term]);
 

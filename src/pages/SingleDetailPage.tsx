@@ -16,6 +16,10 @@ import { useJsonLd, useSeo } from "../hooks/useSeo";
 import { useCartStore } from "../store/cart.store";
 import { buildProductJsonLd } from "../utils/seo";
 import { formatClp } from "../utils/format";
+import {
+    CARD_CONDITION_INFO,
+    isCardCondition,
+} from "../constants/conditions";
 
 import { FavoriteButton } from "../components/products/FavoriteButton";
 
@@ -83,7 +87,7 @@ export const SingleDetailPage = () => {
                   price: Number(single.price),
                   inStock: single.stock > 0,
                   brand: seoCard.set?.game?.name,
-                  isNew: false,
+                  condition: single.condition,
                   listing: { name: "Singles", path: "/singles" },
               })
             : null
@@ -179,6 +183,10 @@ export const SingleDetailPage = () => {
 
     const isAvailable = single.stock > 0;
 
+    const conditionInfo = isCardCondition(single.condition)
+        ? CARD_CONDITION_INFO[single.condition]
+        : null;
+
     // =====================================================
     // CANTIDAD
     // =====================================================
@@ -213,6 +221,7 @@ export const SingleDetailPage = () => {
                 stock: single.stock,
                 type: "single",
                 language: single.language,
+                condition: single.condition,
             },
             quantity
         );
@@ -387,18 +396,45 @@ export const SingleDetailPage = () => {
                         )}
 
                         {/* ================================= */}
-                        {/* IDIOMA */}
+                        {/* IDIOMA Y ESTADO */}
                         {/* ================================= */}
 
-                        {single.language && (
-                            <div className="mt-8">
-                                <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
-                                    Idioma
-                                </p>
+                        {(single.language || conditionInfo) && (
+                            <div className="mt-8 flex flex-wrap gap-x-10 gap-y-6">
+                                {single.language && (
+                                    <div>
+                                        <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                                            Idioma
+                                        </p>
 
-                                <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-3 py-2 text-xs uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.45)]">
-                                    {single.language}
-                                </span>
+                                        <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-3 py-2 text-xs uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.45)]">
+                                            {single.language}
+                                        </span>
+                                    </div>
+                                )}
+
+                                {conditionInfo && (
+                                    <div className="max-w-sm">
+                                        <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                                            Estado
+                                        </p>
+
+                                        <span className="nr-cut-sm nr-mono inline-flex bg-[#fcee0a]/10 px-3 py-2 text-xs uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.45)]">
+                                            {single.condition} ·{" "}
+                                            {conditionInfo.name}
+                                        </span>
+
+                                        <p className="nr-mono mt-2 text-xs leading-5 text-gray-500">
+                                            {conditionInfo.description}{" "}
+                                            <Link
+                                                to="/terminos-y-condiciones#productos"
+                                                className="text-gray-400 underline decoration-dotted underline-offset-2 transition-colors hover:text-[#fcee0a]"
+                                            >
+                                                Ver escala
+                                            </Link>
+                                        </p>
+                                    </div>
+                                )}
                             </div>
                         )}
 

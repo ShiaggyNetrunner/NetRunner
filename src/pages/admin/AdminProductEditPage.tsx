@@ -19,6 +19,12 @@ import { useAdminProduct } from "../../hooks/admin/products/useAdminProduct";
 
 import { useUpdateAdminProduct } from "../../hooks/admin/products/useUpdateAdminProduct";
 
+import {
+    CARD_CONDITIONS,
+    CARD_CONDITION_INFO,
+    DEFAULT_CARD_CONDITION,
+} from "../../constants/conditions";
+
 // ==========================================
 // COMPONENTES DE APOYO
 // ==========================================
@@ -131,6 +137,10 @@ export const AdminProductEditPage = () => {
 
     const [language, setLanguage] = useState("");
 
+    const [condition, setCondition] = useState<string>(
+        DEFAULT_CARD_CONDITION
+    );
+
     const [price, setPrice] = useState("");
 
     const [weightGrams, setWeightGrams] = useState("");
@@ -155,6 +165,8 @@ export const AdminProductEditPage = () => {
         setSku(product.sku ?? "");
 
         setLanguage(product.language ?? "");
+
+        setCondition(product.condition ?? DEFAULT_CARD_CONDITION);
 
         setPrice(String(product.price ?? ""));
 
@@ -279,6 +291,7 @@ export const AdminProductEditPage = () => {
                 id: productId,
                 sku: sku.trim(),
                 language: language.trim(),
+                ...(product?.type === "single" ? { condition } : {}),
                 price: normalizedPrice,
                 active,
                 weightGrams: normalizedWeight,
@@ -519,6 +532,28 @@ export const AdminProductEditPage = () => {
                                     <option value="JP">Japonés</option>
                                 </select>
                             </label>
+
+                            {/* ESTADO: SOLO SINGLES */}
+                            {product.type === "single" && (
+                                <label>
+                                    <span className={labelClass}>Estado</span>
+
+                                    <select
+                                        value={condition}
+                                        onChange={(event) =>
+                                            setCondition(event.target.value)
+                                        }
+                                        className={`${inputClass} uppercase tracking-wider`}
+                                    >
+                                        {CARD_CONDITIONS.map((code) => (
+                                            <option key={code} value={code}>
+                                                {code} ·{" "}
+                                                {CARD_CONDITION_INFO[code].name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                            )}
 
                             <label>
                                 <span className={labelClass}>Precio</span>

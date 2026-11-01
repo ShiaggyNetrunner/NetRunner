@@ -412,6 +412,7 @@ export const SinglesPage = () => {
                                             stock: product.stock,
                                             type: "single",
                                             language: product.language,
+                                            condition: product.condition,
                                         },
                                         1
                                     );
@@ -494,11 +495,17 @@ export const SinglesPage = () => {
                                                         )}
                                                     </div>
 
-                                                    {/* Idioma */}
+                                                    {/* Idioma y estado */}
                                                     <div className="mt-4 flex flex-wrap gap-2">
                                                         {product.language && (
                                                             <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-1 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
                                                                 {product.language}
+                                                            </span>
+                                                        )}
+
+                                                        {product.condition && (
+                                                            <span className="nr-cut-sm nr-mono inline-flex bg-[#fcee0a]/10 px-2 py-1 text-[10px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.4)]">
+                                                                {product.condition}
                                                             </span>
                                                         )}
                                                     </div>

@@ -207,12 +207,20 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                                 </button>
                                             </div>
 
-                                            {/* Idioma */}
-                                            {item.language && (
-                                                <div className="mt-2">
-                                                    <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-0.5 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
-                                                        {item.language}
-                                                    </span>
+                                            {/* Idioma y estado */}
+                                            {(item.language || item.condition) && (
+                                                <div className="mt-2 flex flex-wrap gap-2">
+                                                    {item.language && (
+                                                        <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-0.5 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
+                                                            {item.language}
+                                                        </span>
+                                                    )}
+
+                                                    {item.condition && (
+                                                        <span className="nr-cut-sm nr-mono inline-flex bg-[#fcee0a]/10 px-2 py-0.5 text-[10px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.4)]">
+                                                            {item.condition}
+                                                        </span>
+                                                    )}
                                                 </div>
                                             )}
 

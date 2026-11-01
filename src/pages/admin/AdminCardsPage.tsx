@@ -18,6 +18,11 @@ import toast from "react-hot-toast";
 
 import { AdminImagePickerButton } from "../../components/admin/storage/AdminImagePickerButton";
 import { AdminFormSection as FormSection } from "../../components/admin/AdminFormSection";
+import {
+    CARD_CONDITIONS,
+    CARD_CONDITION_INFO,
+    DEFAULT_CARD_CONDITION,
+} from "../../constants/conditions";
 
 import { useAdminGames } from "../../hooks/admin/catalog/useAdminGames";
 
@@ -87,6 +92,10 @@ export const AdminCardsPage = () => {
 
     const [language, setLanguage] = useState("ES");
 
+    const [condition, setCondition] = useState<string>(
+        DEFAULT_CARD_CONDITION
+    );
+
     const [price, setPrice] = useState("");
 
     const [weightGrams, setWeightGrams] = useState("");
@@ -138,6 +147,8 @@ export const AdminCardsPage = () => {
         setSku("");
 
         setLanguage("ES");
+
+        setCondition(DEFAULT_CARD_CONDITION);
 
         setPrice("");
 
@@ -261,6 +272,7 @@ export const AdminCardsPage = () => {
                 galleryImages,
                 sku: sku.trim(),
                 language,
+                condition,
                 price: normalizedPrice,
                 weightGrams: normalizedWeight,
                 lengthCm: normalizedLength,
@@ -823,7 +835,7 @@ export const AdminCardsPage = () => {
                                     description="Al crear la carta también se creará automáticamente su producto comercial."
                                     code="COM.03"
                                 >
-                                    <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                                    <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
                                         <label>
                                             <span className={labelClass}>
                                                 SKU
@@ -865,6 +877,38 @@ export const AdminCardsPage = () => {
                                                 <option value="JP">
                                                     Japonés
                                                 </option>
+                                            </select>
+                                        </label>
+
+                                        <label>
+                                            <span className={labelClass}>
+                                                Estado
+                                            </span>
+
+                                            <select
+                                                value={condition}
+                                                onChange={(event) =>
+                                                    setCondition(
+                                                        event.target.value
+                                                    )
+                                                }
+                                                className={selectClass}
+                                            >
+                                                {CARD_CONDITIONS.map(
+                                                    (code) => (
+                                                        <option
+                                                            key={code}
+                                                            value={code}
+                                                        >
+                                                            {code} ·{" "}
+                                                            {
+                                                                CARD_CONDITION_INFO[
+                                                                    code
+                                                                ].name
+                                                            }
+                                                        </option>
+                                                    )
+                                                )}
                                             </select>
                                         </label>
 

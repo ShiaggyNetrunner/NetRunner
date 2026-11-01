@@ -82,6 +82,7 @@ export const getAdminOrderById = async (
                 sku,
                 type,
                 language,
+                condition,
 
                 card:cards!products_card_id_fkey (
                     id,

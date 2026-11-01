@@ -102,6 +102,8 @@ Tablas: `games`, `sets`, `cards`, `products`, `sealed_products`, `customers`, `a
 
 **Permisos:** el proyecto no da grants automáticos, **ni siquiera a `service_role`** (las Edge Functions). Si una función nueva lee o escribe una tabla, revisa sus grants (`information_schema.role_table_grants`) y otorga solo lo necesario con una migración; si no, falla con `permission denied for table ...`.
 
+`products.condition` (NM, LP, MP, HP, DMG): estado del single; obligatorio en singles y NULL en sellados (constraints `products_condition_check` y `products_condition_by_type_check`). La escala y sus textos están en `src/constants/conditions.ts` (los usan la ficha, las tarjetas, el carrito, el admin y los Términos). La RPC `admin_create_single_product` recibe `p_condition` (por defecto `NM`). En el JSON-LD, los singles van como `UsedCondition` (DMG: `DamagedCondition`) y los sellados como `NewCondition`.
+
 `games.image_url` (texto, opcional): portada del juego en `/juegos`, se carga en AdminGamesPage.
 
 `sets.image_url` (texto, opcional): portada del set, se carga en AdminSetsPage y se usa en `GameExpansions` del Home.
@@ -128,7 +130,7 @@ Auditoría SEO: **65/100** (antes 33/100 el 30-oct). Informe, plan y detalle en 
 
 - [x] Quitar `<link rel="canonical">` y `og:url` fijos de `index.html` (ya los pone `src/utils/seo.ts` por ruta; los fijos hacen que los bots sin JS vean todas las rutas como la home)
 - [x] `Strict-Transport-Security: max-age=31536000; includeSubDomains` en `public/_headers` (regresión de la migración: Netlify lo ponía solo)
-- [ ] Contradicción en `TermsPage.tsx` ("Productos y stock"): dice que vale el estado de la ficha, pero los singles no muestran estado (NM/LP/MP) ni `itemCondition`. Preguntar al dueño si muestra el estado en los singles o si se cambia la frase
+- [x] Contradicción en `TermsPage.tsx` ("Productos y stock"): se resolvió agregando el estado a los singles (`products.condition`) y la escala en los Términos
 - [ ] Datos: Magneton dice "Surging Sparks" y "SV Promo" a la vez (corregir en el admin/BD); la descripción del Booster Pack Cyberpunk habla de la edición beta de Kickstarter; el lema del footer está en inglés ("Built for the TCG community"; preguntar si se traduce, es de diseño)
 
 Después, por impacto (ver `ACTION-PLAN.md`): soft-404 en `/juegos/<slug>` y fichas inexistentes (200 + "Cargando…"), `shippingDetails` y `hasMerchantReturnPolicy` en el JSON-LD de las Offer, `address` (Concepción, Biobío) en el schema `OnlineStore`, fechas "Actualizado" en FAQ/Envíos/Cambios, prerender de rutas públicas (no agregar `404.html`: rompe el fallback del SPA), `manualChunks`, áreas táctiles ≥44 px. Lo que más frena es el catálogo (6 productos, todos agotados).

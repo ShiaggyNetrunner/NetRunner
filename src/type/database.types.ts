@@ -585,6 +585,7 @@ export type Database = {
         Row: {
           active: boolean
           card_id: string | null
+          condition: string | null
           created_at: string
           height_cm: number | null
           id: string
@@ -601,6 +602,7 @@ export type Database = {
         Insert: {
           active?: boolean
           card_id?: string | null
+          condition?: string | null
           created_at?: string
           height_cm?: number | null
           id?: string
@@ -617,6 +619,7 @@ export type Database = {
         Update: {
           active?: boolean
           card_id?: string | null
+          condition?: string | null
           created_at?: string
           height_cm?: number | null
           id?: string
@@ -787,6 +790,7 @@ export type Database = {
       admin_create_single_product: {
         Args: {
           p_active?: boolean
+          p_condition?: string
           p_description: string
           p_gallery_images: Json
           p_height_cm: number

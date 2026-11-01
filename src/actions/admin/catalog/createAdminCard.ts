@@ -11,6 +11,7 @@ export interface CreateAdminCardParams {
 
     sku: string;
     language: string;
+    condition: string;
     price: number;
 
     weightGrams: number;
@@ -33,6 +34,7 @@ export const createAdminCard =
 
         sku,
         language,
+        condition,
         price,
 
         weightGrams,
@@ -134,6 +136,9 @@ export const createAdminCard =
 
                 p_active:
                     active,
+
+                p_condition:
+                    condition,
             }
         );
 

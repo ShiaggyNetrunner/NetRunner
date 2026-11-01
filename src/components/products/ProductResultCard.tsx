@@ -36,6 +36,7 @@ export const ProductResultCard = ({ result }: { result: SearchResult }) => {
                 stock: result.stock,
                 type: result.kind,
                 language: result.language,
+                condition: result.condition ?? null,
             },
             1
         );
@@ -127,11 +128,19 @@ export const ProductResultCard = ({ result }: { result: SearchResult }) => {
                             </p>
                         )}
 
-                        {result.language && (
-                            <div className="mt-4">
-                                <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-1 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
-                                    {result.language}
-                                </span>
+                        {(result.language || result.condition) && (
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                {result.language && (
+                                    <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-1 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
+                                        {result.language}
+                                    </span>
+                                )}
+
+                                {result.condition && (
+                                    <span className="nr-cut-sm nr-mono inline-flex bg-[#fcee0a]/10 px-2 py-1 text-[10px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.4)]">
+                                        {result.condition}
+                                    </span>
+                                )}
                             </div>
                         )}
 

@@ -8,6 +8,7 @@ export const getSingleById = async (singleId: string) => {
             sku,
             type,
             language,
+            condition,
             price,
             stock,
             active,

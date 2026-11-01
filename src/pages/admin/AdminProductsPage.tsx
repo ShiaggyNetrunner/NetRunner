@@ -417,6 +417,8 @@ export const AdminProductsPage = () => {
 
                                 <th className={`${th} text-left`}>Idioma</th>
 
+                                <th className={`${th} text-left`}>Condición</th>
+
                                 <th className={`${th} text-right`}>Precio</th>
 
                                 <th className={`${th} text-right`}>Stock</th>
@@ -528,6 +530,14 @@ export const AdminProductsPage = () => {
                                             <td className="px-5 py-4">
                                                 <p className="er-mono text-xs uppercase text-gray-400">
                                                     {product.language ?? "—"}
+                                                </p>
+                                            </td>
+
+                                            {/* CONDICIÓN (solo singles) */}
+
+                                            <td className="px-5 py-4">
+                                                <p className="er-mono text-xs uppercase text-gray-400">
+                                                    {product.condition ?? "—"}
                                                 </p>
                                             </td>
 
@@ -659,7 +669,7 @@ export const AdminProductsPage = () => {
                             ) : (
                                 <tr>
                                     <td
-                                        colSpan={10}
+                                        colSpan={11}
                                         className="px-5 py-16 text-center"
                                     >
                                         <Package

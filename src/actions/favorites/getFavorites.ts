@@ -19,6 +19,7 @@ export const getFavorites = async (
                 sku,
                 type,
                 language,
+                condition,
                 price,
                 stock,
                 active,

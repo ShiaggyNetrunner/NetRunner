@@ -4,6 +4,8 @@ export interface UpdateAdminProductParams {
     id: string;
     sku: string;
     language: string;
+    // Solo singles; en sellados no se envía (queda NULL)
+    condition?: string;
     price: number;
     active: boolean;
     weightGrams: number | null;
@@ -17,6 +19,7 @@ export const updateAdminProduct =
         id,
         sku,
         language,
+        condition,
         price,
         active,
         weightGrams,
@@ -35,6 +38,10 @@ export const updateAdminProduct =
 
                 language:
                     language.trim(),
+
+                ...(condition
+                    ? { condition }
+                    : {}),
 
                 price,
 
@@ -60,6 +67,7 @@ export const updateAdminProduct =
                 id,
                 sku,
                 language,
+                condition,
                 price,
                 stock,
                 active,

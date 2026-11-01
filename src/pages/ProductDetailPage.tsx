@@ -84,7 +84,7 @@ export const ProductDetailPage = () => {
                   price: Number(product.price),
                   inStock: product.stock > 0,
                   brand: seoProduct.set?.game?.name,
-                  isNew: true,
+                  condition: "new",
                   listing: { name: "Productos", path: "/productos" },
               })
             : null

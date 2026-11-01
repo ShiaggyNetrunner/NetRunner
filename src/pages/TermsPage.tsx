@@ -7,6 +7,10 @@ import {
 } from "../components/help/LegalSections";
 
 import { contactInfo } from "../constants/contact";
+import {
+    CARD_CONDITIONS,
+    CARD_CONDITION_INFO,
+} from "../constants/conditions";
 
 // ==========================================
 // TÉRMINOS Y CONDICIONES
@@ -20,6 +24,8 @@ import { contactInfo } from "../constants/contact";
 const UPDATED_AT = "1 de noviembre de 2026";
 
 const email = contactInfo.email ?? "nuestro formulario de contacto";
+
+const listClass = "flex list-disc flex-col gap-1.5 pl-5 marker:text-[#00f0ff]";
 
 const sections: LegalSection[] = [
     {
@@ -74,8 +80,18 @@ const sections: LegalSection[] = [
                     Las fichas indican el estado y las características de cada
                     producto. En las cartas sueltas (singles) las fotos pueden
                     ser referenciales; el estado indicado en la ficha es el
-                    que vale.
+                    que vale. Usamos esta escala:
                 </p>
+                <ul className={listClass}>
+                    {CARD_CONDITIONS.map((code) => (
+                        <li key={code}>
+                            <span className="text-white">
+                                {code} ({CARD_CONDITION_INFO[code].name}):
+                            </span>{" "}
+                            {CARD_CONDITION_INFO[code].description}
+                        </li>
+                    ))}
+                </ul>
                 <p>
                     Los productos sellados (sobres, cajas, mazos) tienen
                     contenido aleatorio: las cartas que salen no se pueden

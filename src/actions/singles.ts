@@ -8,6 +8,7 @@ export const getSingles = async () => {
             sku,
             type,
             language,
+            condition,
             price,
             stock,
             active,

@@ -35,11 +35,21 @@ interface ProductJsonLdInput {
     price: number;
     inStock: boolean;
     brand?: string | null;
-    // Los sellados son nuevos; los singles no tienen un
-    // estado registrado todavía, así que no se declara.
-    isNew: boolean;
+    // Sellados: "new". Singles: su estado (NM, LP...); salieron
+    // de un sobre, así que para Google son usados (o dañados).
+    condition: "new" | string | null;
     listing: { name: string; path: string };
 }
+
+const toSchemaCondition = (condition: string) => {
+    if (condition === "new") {
+        return "https://schema.org/NewCondition";
+    }
+
+    return condition === "DMG"
+        ? "https://schema.org/DamagedCondition"
+        : "https://schema.org/UsedCondition";
+};
 
 export const buildProductJsonLd = ({
     name,
@@ -49,7 +59,7 @@ export const buildProductJsonLd = ({
     price,
     inStock,
     brand,
-    isNew,
+    condition,
     listing,
 }: ProductJsonLdInput) => {
     const origin = window.location.origin;
@@ -77,8 +87,8 @@ export const buildProductJsonLd = ({
                     availability: inStock
                         ? "https://schema.org/InStock"
                         : "https://schema.org/OutOfStock",
-                    ...(isNew
-                        ? { itemCondition: "https://schema.org/NewCondition" }
+                    ...(condition
+                        ? { itemCondition: toSchemaCondition(condition) }
                         : {}),
                     seller: { "@type": "Organization", name: SITE_NAME },
                 },

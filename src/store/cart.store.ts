@@ -20,6 +20,8 @@ export interface CartItem {
     quantity: number;
     type: CartItemType;
     language?: string | null;
+    // Estado del single (NM, LP...); NULL en sellados
+    condition?: string | null;
 }
 
 interface CartState {

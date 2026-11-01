@@ -53,6 +53,7 @@ export const FavoritesPage = () => {
                 price: Number(product.price),
                 stock: product.active ? product.stock : 0,
                 language: product.language,
+                condition: product.condition,
             },
         ];
     });

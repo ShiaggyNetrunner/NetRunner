@@ -6,6 +6,7 @@ import { Toaster } from "react-hot-toast";
 
 import { Navbar } from "../components/shared/Navbar";
 import { Footer } from "../components/shared/Footer";
+import { DemoNotice } from "../components/shared/DemoNotice";
 
 import { supabase } from "../utils/client";
 import { useAuthStore } from "../store/auth.store";
@@ -92,6 +93,9 @@ export const RootLayout = () => {
             </main>
 
             <Footer />
+
+            {/* Aviso de sitio de prueba (quitar antes del lanzamiento) */}
+            <DemoNotice />
 
             <Toaster
                 position="bottom-left"

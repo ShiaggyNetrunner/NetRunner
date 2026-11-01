@@ -136,7 +136,7 @@ Después, por impacto (ver `ACTION-PLAN.md`): soft-404 en `/juegos/<slug>` y fic
 ## Pendientes de contenido / backend
 
 - [ ] Dominio definitivo (idea: `netrunnertcg.cl` en NIC Chile, con DNS en Cloudflare) antes del lanzamiento; `pages.dev` es temporal
-- [ ] ⚠️ **ANTES DEL LANZAMIENTO: Flow está en SANDBOX (a propósito, para seguir probando; nov-2026).** Ningún pago es real mientras siga así. Para lanzar, en Supabase → Edge Functions → Secrets: `FLOW_ENVIRONMENT` = `production`, y `FLOW_API_KEY` / `FLOW_SECRET_KEY` = las llaves de la cuenta **real** de Flow (las de sandbox son de otra cuenta). Después: una compra real de bajo monto para confirmar, y cancelar/limpiar los pedidos de prueba de sandbox (descuentan stock real)
+- [ ] ⚠️ **ANTES DEL LANZAMIENTO: Flow está en SANDBOX (a propósito, para seguir probando; nov-2026).** Ningún pago es real mientras siga así. Para lanzar, en Supabase → Edge Functions → Secrets: `FLOW_ENVIRONMENT` = `production`, y `FLOW_API_KEY` / `FLOW_SECRET_KEY` = las llaves de la cuenta **real** de Flow (las de sandbox son de otra cuenta). Después: una compra real de bajo monto para confirmar, y cancelar/limpiar los pedidos de prueba de sandbox (descuentan stock real). **Y quitar el aviso de sitio de prueba:** `SHOW_DEMO_NOTICE = false` en `src/components/shared/DemoNotice.tsx` (modal "Esta tienda no es real" que sale al entrar, una vez por pestaña con `sessionStorage`; está en `RootLayout`)
 - [ ] Al tener el `.cl`: verificar el dominio en Resend, agregar `RESEND_API_KEY` y cambiar `EMAIL_FROM` (no hay que tocar código)
 - [x] Funciones de Flow desplegadas con el correo de pedido; secrets de correo (Gmail) cargados
 - [x] Compra de prueba en sandbox (1-nov-2026): pedido pagado y correo de confirmación recibido

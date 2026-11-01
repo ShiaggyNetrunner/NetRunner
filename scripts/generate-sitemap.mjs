@@ -14,11 +14,12 @@ import { loadEnv } from "vite";
 
 const env = loadEnv("production", process.cwd(), "VITE_");
 
-// Netlify define URL con el dominio principal del sitio
+// SITE_URL permite cambiar el dominio sin tocar el código (variable de
+// build en Cloudflare). No se usa CF_PAGES_URL porque apunta a la URL
+// de cada deploy, no al dominio principal.
 const SITE_URL = (
     process.env.SITE_URL ||
-    process.env.URL ||
-    "https://netrunnerstcg.netlify.app"
+    "https://netrunnertcg.pages.dev"
 ).replace(/\/$/, "");
 
 const STATIC_ROUTES = [

@@ -2,7 +2,11 @@
 # El fallback del SPA (/* -> /index.html) no necesita _redirects:
 # Cloudflare lo hace solo cuando no existe un 404.html.
 
+# HSTS: el navegador recuerda por un año que debe entrar solo por https
+# (Netlify lo ponía solo; Cloudflare Pages no). Sin "preload" a propósito:
+# es difícil de deshacer y conviene esperar al dominio definitivo.
 /*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

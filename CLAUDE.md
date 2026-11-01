@@ -127,7 +127,7 @@ El Home se revisó en desktop y en móvil (390px): todas las secciones ocupan el
 Auditoría SEO: **65/100** (antes 33/100 el 30-oct). Informe, plan y detalle en `C:\Users\Kevin\seo-audits\netrunnertcg.pages.dev-audit\` (`FULL-AUDIT-REPORT.md`, `ACTION-PLAN.md`, `findings/*.md`, HTML `Google-SEO-Report-netrunnertcg.pages.dev-full.html`). El dueño va a revisar esa auditoría al empezar la sesión; **después** hacer estos arreglos (no son "solo visual": la regla de rediseño no aplica):
 
 - [x] Quitar `<link rel="canonical">` y `og:url` fijos de `index.html` (ya los pone `src/utils/seo.ts` por ruta; los fijos hacen que los bots sin JS vean todas las rutas como la home)
-- [ ] `Strict-Transport-Security: max-age=31536000; includeSubDomains` en `public/_headers` (regresión de la migración: Netlify lo ponía solo)
+- [x] `Strict-Transport-Security: max-age=31536000; includeSubDomains` en `public/_headers` (regresión de la migración: Netlify lo ponía solo)
 - [ ] Contradicción en `TermsPage.tsx` ("Productos y stock"): dice que vale el estado de la ficha, pero los singles no muestran estado (NM/LP/MP) ni `itemCondition`. Preguntar al dueño si muestra el estado en los singles o si se cambia la frase
 - [ ] Datos: Magneton dice "Surging Sparks" y "SV Promo" a la vez (corregir en el admin/BD); la descripción del Booster Pack Cyberpunk habla de la edición beta de Kickstarter; el lema del footer está en inglés ("Built for the TCG community"; preguntar si se traduce, es de diseño)
 

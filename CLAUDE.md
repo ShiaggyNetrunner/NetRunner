@@ -100,6 +100,8 @@ Mascota del admin: `AdminMascot` (en `AdminLayout`), Capri. Sprite en `/img/admi
 ### Base de datos (Supabase)
 Tablas: `games`, `sets`, `cards`, `products`, `sealed_products`, `customers`, `addresses`, `orders`, `order_items`, `user_roles`, `favorites`. RLS activado.
 
+**Permisos:** el proyecto no da grants automáticos, **ni siquiera a `service_role`** (las Edge Functions). Si una función nueva lee o escribe una tabla, revisa sus grants (`information_schema.role_table_grants`) y otorga solo lo necesario con una migración; si no, falla con `permission denied for table ...`.
+
 `games.image_url` (texto, opcional): portada del juego en `/juegos`, se carga en AdminGamesPage.
 
 `sets.image_url` (texto, opcional): portada del set, se carga en AdminSetsPage y se usa en `GameExpansions` del Home.

@@ -19,13 +19,14 @@ import { buildProductJsonLd } from "../utils/seo";
 import { formatClp } from "../utils/format";
 
 import { FavoriteButton } from "../components/products/FavoriteButton";
+import { NotFoundPage } from "./NotFoundPage";
 
 export const ProductDetailPage = () => {
     const { productId } = useParams<{
         productId: string;
     }>();
 
-    const { product, isLoading, error } = useProduct(productId);
+    const { product, isLoading, error, isNotFound } = useProduct(productId);
 
     // =====================================================
     // CARRITO
@@ -63,7 +64,12 @@ export const ProductDetailPage = () => {
         isLoading
             ? null
             : error || !product
-              ? { title: "Producto no encontrado", noindex: true }
+              ? {
+                    title: isNotFound
+                        ? "Página no encontrada"
+                        : "Producto no encontrado",
+                    noindex: true,
+                }
               : {
                     title: `${seoName || "Producto TCG"} – ${seoProduct?.set?.game?.name ?? "Sellado TCG"}`,
                     description: `Compra ${seoName || "este producto sellado"}${seoProduct?.set?.game?.name ? ` de ${seoProduct.set.game.name}` : ""} a ${formatClp(product.price)} en NetRunner. ${product.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago seguro.`,
@@ -105,6 +111,14 @@ export const ProductDetailPage = () => {
                 </div>
             </section>
         );
+    }
+
+    // =====================================================
+    // NO EXISTE: la misma 404 del sitio (noindex)
+    // =====================================================
+
+    if (isNotFound) {
+        return <NotFoundPage />;
     }
 
     // =====================================================

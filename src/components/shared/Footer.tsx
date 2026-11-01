@@ -38,7 +38,11 @@ export const Footer = () => {
 
             <div className="bg-[#fcee0a]">
                 <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-6 px-5 pb-2 pt-10 lg:px-12">
-                    <p className="text-3xl font-bold uppercase leading-none tracking-wider text-[#07070d] sm:text-5xl">
+                    {/* Lema en inglés a propósito (decisión de diseño) */}
+                    <p
+                        lang="en"
+                        className="text-3xl font-bold uppercase leading-none tracking-wider text-[#07070d] sm:text-5xl"
+                    >
                         Built for the TCG community
                     </p>
 

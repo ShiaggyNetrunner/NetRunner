@@ -10,6 +10,7 @@ import { useSeo } from "../hooks/useSeo";
 import type { SearchResult } from "../hooks/products/useCatalogSearch";
 
 import { ProductResultCard } from "../components/products/ProductResultCard";
+import { NotFoundPage } from "./NotFoundPage";
 
 // ==========================================
 // CATÁLOGO DE UN JUEGO
@@ -26,7 +27,7 @@ export const GameDetailPage = () => {
         gameSlug: string;
     }>();
 
-    const { game, sets, singles, products, isLoading, error } =
+    const { game, sets, singles, products, isLoading, error, isNotFound } =
         useGameCatalog(gameSlug);
 
     // =====================================================
@@ -143,7 +144,12 @@ export const GameDetailPage = () => {
         isLoading
             ? null
             : error || !game
-              ? { title: "Juego no encontrado", noindex: true }
+              ? {
+                    title: isNotFound
+                        ? "Página no encontrada"
+                        : "Juego no encontrado",
+                    noindex: true,
+                }
               : {
                     title: `${game.name}: cartas, singles y sellados`,
                     description: `Compra cartas de ${game.name} en Chile: singles y productos sellados con envío a todo el país y pago seguro.`,
@@ -166,6 +172,14 @@ export const GameDetailPage = () => {
                 </div>
             </section>
         );
+    }
+
+    // =====================================================
+    // NO EXISTE: la misma 404 del sitio (noindex)
+    // =====================================================
+
+    if (isNotFound) {
+        return <NotFoundPage />;
     }
 
     if (error || !game) {

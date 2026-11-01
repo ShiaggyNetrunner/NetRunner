@@ -1,6 +1,11 @@
 import { supabase } from "../utils/client";
+import { isUuid, NotFoundError } from "../utils/errors";
 
 export const getProductById = async (productId: string) => {
+    if (!isUuid(productId)) {
+        throw new NotFoundError("Producto no encontrado");
+    }
+
     const { data: product, error } = await supabase
         .from("products")
         .select(`
@@ -53,7 +58,7 @@ export const getProductById = async (productId: string) => {
     }
 
     if (!product) {
-        throw new Error(
+        throw new NotFoundError(
             "Producto no encontrado"
         );
     }

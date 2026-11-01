@@ -1,4 +1,5 @@
 import { supabase } from "../utils/client";
+import { NotFoundError } from "../utils/errors";
 
 export const getGameCatalog = async (
     gameSlug: string
@@ -30,7 +31,7 @@ export const getGameCatalog = async (
     }
 
     if (!game) {
-        throw new Error(
+        throw new NotFoundError(
             "Juego no encontrado"
         );
     }

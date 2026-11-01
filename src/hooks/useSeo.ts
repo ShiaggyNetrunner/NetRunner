@@ -63,7 +63,9 @@ export const useJsonLd = (data: object | null) => {
 
 // =====================================================
 // SEO DE UNA PÁGINA CON DATOS
-// null mientras carga: se mantiene lo anterior.
+// null mientras carga: noindex con el canonical de la ruta,
+// para que un bot que no espere los datos no indexe un
+// "Cargando…" (soft-404). Al llegar los datos se reemplaza.
 // =====================================================
 
 export const useSeo = (options: SeoOptions | null) => {
@@ -72,14 +74,9 @@ export const useSeo = (options: SeoOptions | null) => {
     const title = options?.title;
     const description = options?.description;
     const image = options?.image;
-    const noindex = options?.noindex;
-    const isReady = options !== null;
+    const noindex = options === null ? true : options.noindex;
 
     useEffect(() => {
-        if (!isReady) {
-            return;
-        }
-
         applySeo({ title, description, image, noindex });
-    }, [pathname, isReady, title, description, image, noindex]);
+    }, [pathname, title, description, image, noindex]);
 };

@@ -22,13 +22,14 @@ import {
 } from "../constants/conditions";
 
 import { FavoriteButton } from "../components/products/FavoriteButton";
+import { NotFoundPage } from "./NotFoundPage";
 
 export const SingleDetailPage = () => {
     const { singleId } = useParams<{
         singleId: string;
     }>();
 
-    const { single, isLoading, error } = useSingle(singleId);
+    const { single, isLoading, error, isNotFound } = useSingle(singleId);
 
     // =====================================================
     // CARRITO
@@ -66,7 +67,12 @@ export const SingleDetailPage = () => {
         isLoading
             ? null
             : error || !single
-              ? { title: "Carta no encontrada", noindex: true }
+              ? {
+                    title: isNotFound
+                        ? "Página no encontrada"
+                        : "Carta no encontrada",
+                    noindex: true,
+                }
               : {
                     title: `${seoName || "Carta TCG"} – ${seoCard?.set?.game?.name ?? "Single TCG"}`,
                     description: `Compra ${seoName || "esta carta"}${seoCard?.set?.name ? ` de ${seoCard.set.name}` : ""} a ${formatClp(single.price)} en NetRunner. ${single.stock > 0 ? "Disponible" : "Sin stock por ahora"}, con envío a todo Chile y pago seguro.`,
@@ -108,6 +114,14 @@ export const SingleDetailPage = () => {
                 </div>
             </section>
         );
+    }
+
+    // =====================================================
+    // NO EXISTE: la misma 404 del sitio (noindex)
+    // =====================================================
+
+    if (isNotFound) {
+        return <NotFoundPage />;
     }
 
     // =====================================================

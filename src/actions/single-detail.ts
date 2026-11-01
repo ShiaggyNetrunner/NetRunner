@@ -1,6 +1,11 @@
 import { supabase } from "../utils/client";
+import { isUuid, NotFoundError } from "../utils/errors";
 
 export const getSingleById = async (singleId: string) => {
+    if (!isUuid(singleId)) {
+        throw new NotFoundError("Carta no encontrada");
+    }
+
     const { data: single, error } = await supabase
         .from("products")
         .select(`
@@ -55,7 +60,7 @@ export const getSingleById = async (singleId: string) => {
     }
 
     if (!single) {
-        throw new Error(
+        throw new NotFoundError(
             "Carta no encontrada"
         );
     }

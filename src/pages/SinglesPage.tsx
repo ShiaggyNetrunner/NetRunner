@@ -379,7 +379,7 @@ export const SinglesPage = () => {
                 {filteredSingles.length > 0 ? (
                     <>
                         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                            {paginatedSingles.map((product) => {
+                            {paginatedSingles.map((product, index) => {
                                 const card = product.card;
 
                                 const set = card?.set;
@@ -435,7 +435,7 @@ export const SinglesPage = () => {
                                                             <img
                                                                 src={image}
                                                                 alt={name}
-                                                                loading="lazy"
+                                                                loading={index < 4 ? "eager" : "lazy"}
                                                                 className="nr-img h-full w-full object-contain"
                                                             />
                                                         ) : (

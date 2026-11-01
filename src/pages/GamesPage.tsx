@@ -80,7 +80,7 @@ export const GamesPage = () => {
                                         <img
                                             src={game.cover}
                                             alt={game.name}
-                                            loading="lazy"
+                                            loading={index < 3 ? "eager" : "lazy"}
                                             className="nr-img absolute inset-0 h-full w-full object-cover"
                                         />
                                     ) : (

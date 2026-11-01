@@ -7,21 +7,10 @@ import { useLatestSets } from "../../hooks/products/useLatestSets";
 // Muestra las 6 expansiones más nuevas del juego
 // (por fecha de lanzamiento). La portada es la imagen
 // del set (se carga en el admin); si no tiene, la de un
-// sellado del set, una imagen local por nombre o un
-// marco con el código del set.
+// sellado del set o un marco con el código del set.
 // ==========================================
 
 const MAX_SETS = 6;
-
-// Imágenes locales de Pokémon (se pasan por props)
-export const pokemonLocalCovers: Record<string, string> = {
-    "30th celebration": "/img/brands/etb-30th-celebration.jpg",
-    "ascended heroes": "/img/brands/etb-ascended-heroes.jpg",
-    "chaos rising": "/img/brands/etb-chaos-rising.jpg",
-    "perfect order": "/img/brands/etb-perfect-order.jpg",
-    "phantasmal flames": "/img/brands/etb-phantasmal-flames.jpg",
-    "pitch black": "/img/brands/etb-pitch-black.jpg",
-};
 
 const tones = ["is-yellow", "is-cyan", "is-pink"] as const;
 
@@ -38,7 +27,6 @@ interface GameExpansionsProps {
     title: string;
     accent?: keyof typeof accents;
     description?: string;
-    localCovers?: Record<string, string>;
 }
 
 const getCover = (
@@ -46,8 +34,7 @@ const getCover = (
     name: string;
     image_url: string | null;
     sealed_products: { type: string; image_url: string | null }[];
-    },
-    localCovers: Record<string, string>
+    }
 ) => {
     const withImage = set.sealed_products.filter(
         (sealed) => sealed.image_url
@@ -62,7 +49,6 @@ const getCover = (
         set.image_url ??
         etb?.image_url ??
         withImage[0]?.image_url ??
-        localCovers[set.name.trim().toLowerCase()] ??
         null
     );
 };
@@ -87,7 +73,6 @@ export const GameExpansions = ({
     title,
     accent = "yellow",
     description = "Descubre productos y expansiones para ampliar tu colección y encontrar tu próxima gran carta",
-    localCovers = {},
 }: GameExpansionsProps) => {
     const { sets, isLoading, error } = useLatestSets(gameName, MAX_SETS);
 
@@ -161,7 +146,7 @@ export const GameExpansions = ({
                 {!isLoading && !error && sets.length > 0 && (
                     <div className="flex flex-wrap items-start justify-center gap-4 sm:gap-6">
                         {sets.map((set, index) => {
-                            const cover = getCover(set, localCovers);
+                            const cover = getCover(set);
 
                             const release = formatRelease(set.release_date);
 

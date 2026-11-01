@@ -36,7 +36,7 @@ Todo el sitio se está rediseñando con la estética de **Cyberpunk: Edgerunners
 ## Estructura
 
 ### Home (`HomePage`, `/`)
-Orden: `Banner` → `ProductGrid` (prop `title`, últimos 8 sellados) → `GameExpansions` Cyberpunk TCG → `GameExpansions` Pokémon (cada una: las 6 expansiones más nuevas del juego por `release_date`, con `useLatestSets`; props `gameName` (patrón ilike), `title`, `accent`, `description`, `localCovers`; portada: `sets.image_url` → sellado del set → imagen local → código) → `FeatureGrid` → `Newsletter`.
+Orden: `Banner` → `ProductGrid` (prop `title`, últimos 8 sellados) → `GameExpansions` Cyberpunk TCG → `GameExpansions` Pokémon (cada una: las 6 expansiones más nuevas del juego por `release_date`, con `useLatestSets`; props `gameName` (patrón ilike), `title`, `accent`, `description`, portada: `sets.image_url` → sellado del set → código) → `FeatureGrid` → `Newsletter`.
 Imágenes en `/img/` (`logo.webp`, `banner.jpg`, `newsletter.jpg`, `nosotros.jpg`, `brands/`).
 El Newsletter guarda los correos en `newsletter_subscribers`.
 
@@ -137,7 +137,9 @@ Auditoría SEO: **65/100** (antes 33/100 el 30-oct). Informe, plan y detalle en 
 
 - [x] JSON-LD de las Offer: `shippingDetails` (CL, días hábiles; preparación y tránsito en `src/constants/shipping.ts`, los mismos que muestra `/envios`; sin `shippingRate` porque Chilenvíos cotiza por comuna), `hasMerchantReturnPolicy` (`MerchantReturnNotPermitted`: sin retracto) y `seller` con el `@id` de la tienda. `address` (Concepción, Biobío) en el `OnlineStore` de `index.html`
 
-Después, por impacto (ver `ACTION-PLAN.md`): fechas "Actualizado" en FAQ/Envíos/Cambios, prerender de rutas públicas (no agregar `404.html`: rompe el fallback del SPA), `manualChunks`, áreas táctiles ≥44 px. Lo que más frena es el catálogo (6 productos, todos agotados).
+- [x] Rendimiento: solo `HomePage` y `NotFoundPage` van en el paquete principal (el resto de las rutas con `lazyPage`); React y Supabase en chunks propios (`build.rolldownOptions.output.codeSplitting` en `vite.config.ts`; sin grupo `vendor` general, porque metía en la primera carga librerías de páginas diferidas). JS de la primera carga: 957 → 765 kB (274 → 228 kB gzip). Sin portadas locales en `GameExpansions` (`/img/brands` no existía). La primera fila de `/productos`, `/singles` y `/juegos` carga sin `lazy`
+
+Después, por impacto (ver `ACTION-PLAN.md`): fechas "Actualizado" en FAQ/Envíos/Cambios, prerender de rutas públicas (no agregar `404.html`: rompe el fallback del SPA), áreas táctiles ≥44 px. Lo que más frena es el catálogo (6 productos, todos agotados).
 
 ## Pendientes de contenido / backend
 

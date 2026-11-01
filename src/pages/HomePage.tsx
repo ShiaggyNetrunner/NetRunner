@@ -1,9 +1,6 @@
 import { Banner } from "../components/home/Banner";
 import { ProductGrid } from "../components/home/ProductGrid";
-import {
-    GameExpansions,
-    pokemonLocalCovers,
-} from "../components/home/GameExpansions";
+import { GameExpansions } from "../components/home/GameExpansions";
 import { FeatureGrid } from "../components/home/FeatureGrid";
 import { Newsletter } from "../components/home/Newsletter";
 
@@ -31,7 +28,6 @@ export const HomePage = () => {
             <GameExpansions
                 gameName="pok%mon"
                 title="Pokémon TCG"
-                localCovers={pokemonLocalCovers}
             />
 
             <FeatureGrid />

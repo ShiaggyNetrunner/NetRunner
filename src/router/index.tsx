@@ -10,24 +10,11 @@ import { RootLayout } from "../layouts/RootLayout";
 // PÁGINAS
 // =====================================================
 
-// Importes directos, no desde ../pages: el barril arrastraría
-// al paquete principal las páginas que se cargan diferidas.
+// Solo la Home (la entrada más común) y la 404 (la usan las
+// fichas) van en el paquete principal; el resto se carga al
+// visitarlo (ver CARGA DIFERIDA). Importes directos, no desde
+// ../pages: el barril arrastraría las páginas diferidas.
 import { HomePage } from "../pages/HomePage";
-import { GamesPage } from "../pages/GamesPage";
-import { SinglesPage } from "../pages/SinglesPage";
-import { ProductPage } from "../pages/ProductPage";
-import { AboutPage } from "../pages/AboutPage";
-import { ProductDetailPage } from "../pages/ProductDetailPage";
-import { SingleDetailPage } from "../pages/SingleDetailPage";
-import { GameDetailPage } from "../pages/GameDetailPage";
-import { CartPage } from "../pages/CartPage";
-import { FaqPage } from "../pages/FaqPage";
-import { ShippingPage } from "../pages/ShippingPage";
-import { ReturnsPage } from "../pages/ReturnsPage";
-import { TermsPage } from "../pages/TermsPage";
-import { PrivacyPage } from "../pages/PrivacyPage";
-import { ContactPage } from "../pages/ContactPage";
-import { SearchPage } from "../pages/SearchPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 
 // =====================================================
@@ -39,9 +26,11 @@ import { AdminRoute } from "../components/auth/AdminRoute";
 
 // =====================================================
 // CARGA DIFERIDA
-// El admin, la cuenta, el checkout, el pago y el login
-// son archivos aparte que se descargan al visitarlos:
-// no pesan en la primera carga de la tienda.
+// Todas las páginas salvo la Home y la 404 (tienda, ayuda,
+// admin, cuenta, checkout, pago y login) son archivos aparte
+// que se descargan al visitarlos: no pesan en la primera
+// carga. El router espera el archivo antes de cambiar de
+// página, así que no hay parpadeo al navegar.
 // =====================================================
 
 const lazyPage =
@@ -82,12 +71,12 @@ export const router = createBrowserRouter([
 
             {
                 path: "juegos",
-                element: <GamesPage />,
+                lazy: lazyPage(() => import("../pages/GamesPage"), "GamesPage"),
                 handle: { seo: { title: "Juegos de cartas TCG", description: "Explora los juegos de cartas coleccionables que vendemos en Chile: Pokémon, One Piece, Cyberpunk TCG y más." } },
             },
             {
                 path: "juegos/:gameSlug",
-                element: <GameDetailPage />,
+                lazy: lazyPage(() => import("../pages/GameDetailPage"), "GameDetailPage"),
                 handle: { seo: "page" },
             },
 
@@ -97,12 +86,12 @@ export const router = createBrowserRouter([
 
             {
                 path: "singles",
-                element: <SinglesPage />,
+                lazy: lazyPage(() => import("../pages/SinglesPage"), "SinglesPage"),
                 handle: { seo: { title: "Singles: cartas sueltas", description: "Compra cartas sueltas (singles) de tus juegos TCG favoritos con envío a todo Chile." } },
             },
             {
                 path: "singles/:singleId",
-                element: <SingleDetailPage />,
+                lazy: lazyPage(() => import("../pages/SingleDetailPage"), "SingleDetailPage"),
                 handle: { seo: "page" },
             },
 
@@ -112,12 +101,12 @@ export const router = createBrowserRouter([
 
             {
                 path: "productos",
-                element: <ProductPage />,
+                lazy: lazyPage(() => import("../pages/ProductPage"), "ProductPage"),
                 handle: { seo: { title: "Productos sellados", description: "Booster boxes, sobres y productos sellados de cartas TCG con envío a todo Chile y pago seguro." } },
             },
             {
                 path: "productos/:productId",
-                element: <ProductDetailPage />,
+                lazy: lazyPage(() => import("../pages/ProductDetailPage"), "ProductDetailPage"),
                 handle: { seo: "page" },
             },
 
@@ -127,7 +116,7 @@ export const router = createBrowserRouter([
 
             {
                 path: "nosotros",
-                element: <AboutPage />,
+                lazy: lazyPage(() => import("../pages/AboutPage"), "AboutPage"),
                 handle: { seo: { title: "Nosotros", description: "Conoce NetRunner, tienda online de cartas coleccionables TCG en Chile." } },
             },
 
@@ -137,7 +126,7 @@ export const router = createBrowserRouter([
 
             {
                 path: "buscar",
-                element: <SearchPage />,
+                lazy: lazyPage(() => import("../pages/SearchPage"), "SearchPage"),
                 handle: { seo: { title: "Buscar", noindex: true } },
             },
 
@@ -147,32 +136,32 @@ export const router = createBrowserRouter([
 
             {
                 path: "preguntas-frecuentes",
-                element: <FaqPage />,
+                lazy: lazyPage(() => import("../pages/FaqPage"), "FaqPage"),
                 handle: { seo: { title: "Preguntas frecuentes", description: "Respuestas sobre compras, pagos, envíos y cambios en NetRunner." } },
             },
             {
                 path: "envios",
-                element: <ShippingPage />,
+                lazy: lazyPage(() => import("../pages/ShippingPage"), "ShippingPage"),
                 handle: { seo: { title: "Envíos", description: "Cómo funcionan los envíos de NetRunner a todo Chile con Chilenvíos." } },
             },
             {
                 path: "cambios-y-devoluciones",
-                element: <ReturnsPage />,
+                lazy: lazyPage(() => import("../pages/ReturnsPage"), "ReturnsPage"),
                 handle: { seo: { title: "Cambios y devoluciones", description: "Política de cambios, devoluciones y garantía legal de 6 meses de NetRunner." } },
             },
             {
                 path: "contacto",
-                element: <ContactPage />,
+                lazy: lazyPage(() => import("../pages/ContactPage"), "ContactPage"),
                 handle: { seo: { title: "Contacto", description: "Escríbenos por el formulario de contacto o a nuestro correo." } },
             },
             {
                 path: "terminos-y-condiciones",
-                element: <TermsPage />,
+                lazy: lazyPage(() => import("../pages/TermsPage"), "TermsPage"),
                 handle: { seo: { title: "Términos y condiciones", description: "Condiciones de compra en NetRunner: precios, pagos con Flow, envíos, retracto y garantía." } },
             },
             {
                 path: "politica-de-privacidad",
-                element: <PrivacyPage />,
+                lazy: lazyPage(() => import("../pages/PrivacyPage"), "PrivacyPage"),
                 handle: { seo: { title: "Política de privacidad", description: "Qué datos personales guarda NetRunner, para qué y cómo ejercer tus derechos." } },
             },
             {
@@ -187,7 +176,7 @@ export const router = createBrowserRouter([
 
             {
                 path: "carrito",
-                element: <CartPage />,
+                lazy: lazyPage(() => import("../pages/CartPage"), "CartPage"),
                 handle: { seo: { title: "Carrito", noindex: true } },
             },
 

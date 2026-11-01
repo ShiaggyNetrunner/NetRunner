@@ -10,4 +10,27 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Librerías en archivos propios: cambian poco, así que el
+        // navegador las reutiliza de su caché entre deploys (solo
+        // se vuelve a descargar el código de la tienda).
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|cookie|set-cookie-parser)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'vendor-supabase',
+              test: /[\\/]node_modules[\\/](@supabase|tslib|iceberg-js)[\\/]/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
+  },
 })

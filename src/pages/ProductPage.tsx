@@ -381,7 +381,7 @@ export const ProductPage = () => {
                 {filteredProducts.length > 0 ? (
                     <>
                         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                            {paginatedProducts.map((product) => {
+                            {paginatedProducts.map((product, index) => {
                                 const sealedProduct = product.sealed_product;
 
                                 const set = sealedProduct?.set;
@@ -438,7 +438,7 @@ export const ProductPage = () => {
                                                             <img
                                                                 src={image}
                                                                 alt={name}
-                                                                loading="lazy"
+                                                                loading={index < 4 ? "eager" : "lazy"}
                                                                 className="nr-img h-full w-full object-contain"
                                                             />
                                                         ) : (

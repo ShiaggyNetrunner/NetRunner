@@ -131,7 +131,7 @@ Auditoría SEO: **65/100** (antes 33/100 el 30-oct). Informe, plan y detalle en 
 - [x] Quitar `<link rel="canonical">` y `og:url` fijos de `index.html` (ya los pone `src/utils/seo.ts` por ruta; los fijos hacen que los bots sin JS vean todas las rutas como la home)
 - [x] `Strict-Transport-Security: max-age=31536000; includeSubDomains` en `public/_headers` (regresión de la migración: Netlify lo ponía solo)
 - [x] Contradicción en `TermsPage.tsx` ("Productos y stock"): se resolvió agregando el estado a los singles (`products.condition`) y la escala en los Términos
-- [ ] Datos: Magneton dice "Surging Sparks" y "SV Promo" a la vez (corregir en el admin/BD); la descripción del Booster Pack Cyberpunk habla de la edición beta de Kickstarter; ~~lema del footer~~ (se queda en inglés por decisión del dueño, con `lang="en"`)
+- [x] Datos: descripción de Magneton corregida a "Edición: Surging Sparks"; la del Booster Pack Cyberpunk ahora es la edición retail (12 cartas por sobre), sin la beta de Kickstarter; el lema del footer se queda en inglés por decisión del dueño, con `lang="en"`
 
 - [x] Soft-404 en `/juegos/<slug>`, `/singles/:id` y `/productos/:id` inexistentes: las acciones lanzan `NotFoundError` (`src/utils/errors.ts`; un ID que no es UUID ni se consulta), los hooks no lo reintentan (`retryUnlessNotFound`) y la página muestra `NotFoundPage`. Mientras carga, `useSeo(null)` pone `noindex` con el canonical de la ruta. El HTTP sigue siendo 200 (Cloudflare Pages no da 404 real en un SPA sin prerender ni Functions)
 

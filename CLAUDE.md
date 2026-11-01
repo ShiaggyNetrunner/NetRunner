@@ -145,6 +145,8 @@ Auditoría SEO: **65/100** (antes 33/100 el 30-oct). Informe, plan y detalle en 
 - **Fecha "Última actualización"** en Preguntas frecuentes, Envíos y Cambios (prop `updatedAt` de `HelpShell`, constante `UPDATED_AT` en cada página; Términos y Privacidad la tienen en `LegalSections`). **Al editar el contenido de una de esas 5 páginas, actualizar su `UPDATED_AT`:** una fecha vieja da peor impresión que ninguna
 - **Datos (BD):** Magneton con "Edición: Surging Sparks"; Booster Pack Cyberpunk como edición retail (12 cartas por sobre), sin la beta de Kickstarter. El lema del footer ("Built for the TCG community") se queda en inglés por decisión del dueño, con `lang="en"`
 
+**Re-auditoría final (misma tarde): 75/100** (técnico 80, contenido 64, on-page 79, schema 88, rendimiento 82 inferido, IA 52, imágenes 84). Informe en `C:\Users\Kevin\seo-audits\netrunnertcg.pages.dev-audit-final\`. El dueño dio el tema SEO por cerrado; detalles opcionales que quedaron: la FAQ "¿Cuánto demora en llegar mi pedido?" no usa los plazos de `src/constants/shipping.ts`; CLS de escritorio en Términos 0,133 (faltan width/height en imágenes); `public/llms.txt` (sin `404.html`).
+
 **Siguiente:** lo que más frena el SEO ahora es el catálogo (7 productos, pocos con stock): subir productos. El prerender quedó para el lanzamiento (ver abajo). Volver a correr la auditoría cuando haya más catálogo o con el dominio `.cl`.
 
 ## Pendientes de contenido / backend

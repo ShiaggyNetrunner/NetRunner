@@ -12,6 +12,7 @@ Tienda web de cartas coleccionables (Pokémon, Magic, Yu-Gi-Oh!, One Piece, etc.
 - Pago con **Flow** (flow.cl): el checkout llama a `createFlowPayment` y redirige a la URL que devuelve. Edge Functions `flow-create`, `flow-confirm` (urlConfirmation), `flow-return` (urlReturn) y `flow-reconcile` (cron cada 5 min, pedidos vencidos); lógica común en `supabase/functions/_shared/flow.ts`. Secrets: `FLOW_API_KEY`, `FLOW_SECRET_KEY`, `FLOW_ENVIRONMENT` (`sandbox`/`production`), `FRONTEND_URL`, `RECONCILE_SECRET` (el mismo valor que envía el cron).
 - Envíos con **Chilenvíos** (`useChilenviosRegions`, `useChilenviosDistricts`, `useChilenviosQuote`)
 - Iconos con `react-icons`
+- Hosting en **Cloudflare Pages** (antes Netlify), proyecto `netrunnertcg` → **https://netrunnertcg.pages.dev**. Deploy automático con cada push a `main` (`npm run build` → `dist`). Variables de build: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `NODE_VERSION`. Headers (seguridad, caché, noindex) en `public/_headers`; el fallback del SPA lo hace Cloudflare solo (no hay `_redirects` ni `404.html`). El sitemap se genera en cada build (`scripts/generate-sitemap.mjs`, dominio por `SITE_URL`). Si cambia el dominio, actualizar también: `index.html` (canonical, Open Graph, JSON-LD), `public/robots.txt`, el secret `FRONTEND_URL`, la Site URL y Redirect URLs de Supabase Auth y Google Search Console
 
 ## Objetivo actual: estética Cyberpunk: Edgerunners
 
@@ -117,4 +118,6 @@ El Home se revisó en desktop y en móvil (390px): todas las secciones ocupan el
 
 ## Pendientes de contenido / backend
 
+- [ ] Dominio definitivo (idea: `netrunnertcg.cl` en NIC Chile, con DNS en Cloudflare) antes del lanzamiento; `pages.dev` es temporal
+- [ ] Compra de prueba en `netrunnertcg.pages.dev` (que Flow devuelva a `pages.dev` y el pedido quede pagado)
 - [ ] WhatsApp en `src/constants/contact.ts` (mientras sea `null`, Contacto muestra "Próximamente"). El correo ya está: netrunnerstcg@gmail.com.

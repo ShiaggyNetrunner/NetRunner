@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 
-import { isEmailConfigured, sendEmail } from "./email.ts";
+import { isEmailConfigured, sendEmail, type EmailMessage } from "./email.ts";
 
 // =====================================================
 // CORREO DE CONFIRMACIÓN DEL PEDIDO
@@ -224,6 +224,72 @@ const buildEmail = (order: OrderRow, items: ItemRow[]) => {
 };
 
 // =====================================================
+// ARMAR EL CORREO DE UN PEDIDO (null si no hay correo)
+// =====================================================
+
+export const buildOrderConfirmationEmail = async (
+    supabaseAdmin: SupabaseClient,
+    orderId: string
+): Promise<EmailMessage | null> => {
+    const { data: order, error: orderError } = await supabaseAdmin
+        .from("orders")
+        .select(`
+            id,
+            created_at,
+            paid_at,
+            total_amount,
+            shipping_amount,
+            shipping_service,
+            shipping_estimated_days,
+            shipping_recipient_name,
+            shipping_recipient_phone,
+            shipping_address_line1,
+            shipping_address_line2,
+            shipping_city,
+            shipping_state,
+            customer:customers!orders_customer_id_fkey (
+                full_name,
+                email
+            )
+        `)
+        .eq("id", orderId)
+        .single();
+
+    if (orderError) {
+        throw orderError;
+    }
+
+    const { data: items, error: itemsError } = await supabaseAdmin
+        .from("order_items")
+        .select(`
+            quantity,
+            price,
+            product:products!order_items_product_id_fkey (
+                language,
+                card:cards!products_card_id_fkey ( name ),
+                sealed_product:sealed_products!products_sealed_product_id_fkey ( name )
+            )
+        `)
+        .eq("order_id", orderId);
+
+    if (itemsError) {
+        throw itemsError;
+    }
+
+    const typedOrder = order as unknown as OrderRow;
+    const to = typedOrder.customer?.email;
+
+    if (!to) {
+        return null;
+    }
+
+    return {
+        to,
+        ...buildEmail(typedOrder, (items ?? []) as unknown as ItemRow[]),
+    };
+};
+
+// =====================================================
 // ENVÍO (UNA VEZ POR PEDIDO)
 // =====================================================
 
@@ -255,63 +321,14 @@ export const sendOrderConfirmationOnce = async (
         }
 
         try {
-            const { data: order, error: orderError } = await supabaseAdmin
-                .from("orders")
-                .select(`
-                    id,
-                    created_at,
-                    paid_at,
-                    total_amount,
-                    shipping_amount,
-                    shipping_service,
-                    shipping_estimated_days,
-                    shipping_recipient_name,
-                    shipping_recipient_phone,
-                    shipping_address_line1,
-                    shipping_address_line2,
-                    shipping_city,
-                    shipping_state,
-                    customer:customers!orders_customer_id_fkey (
-                        full_name,
-                        email
-                    )
-                `)
-                .eq("id", orderId)
-                .single();
+            const email = await buildOrderConfirmationEmail(supabaseAdmin, orderId);
 
-            if (orderError) {
-                throw orderError;
-            }
-
-            const { data: items, error: itemsError } = await supabaseAdmin
-                .from("order_items")
-                .select(`
-                    quantity,
-                    price,
-                    product:products!order_items_product_id_fkey (
-                        language,
-                        card:cards!products_card_id_fkey ( name ),
-                        sealed_product:sealed_products!products_sealed_product_id_fkey ( name )
-                    )
-                `)
-                .eq("order_id", orderId);
-
-            if (itemsError) {
-                throw itemsError;
-            }
-
-            const typedOrder = order as unknown as OrderRow;
-            const to = typedOrder.customer?.email;
-
-            if (!to) {
+            if (!email) {
                 console.warn("Order email skipped: customer has no email", { orderId });
                 return;
             }
 
-            await sendEmail({
-                to,
-                ...buildEmail(typedOrder, (items ?? []) as unknown as ItemRow[]),
-            });
+            await sendEmail(email);
 
             console.log("Order confirmation email sent", { orderId });
         } catch (error) {

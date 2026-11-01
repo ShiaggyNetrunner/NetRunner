@@ -121,7 +121,7 @@ export const OrdersPage = () => {
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
                     <div className="er-od-frame is-pink nr-cut">
                         <div className="er-od-inner nr-cut p-8">
-                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#ff2a6d]">
                                 // Error
                             </p>
 
@@ -213,7 +213,7 @@ export const OrdersPage = () => {
                                             <div>
                                                 <div className="mb-4 flex flex-wrap items-center gap-3">
                                                     <span
-                                                        className={`nr-cut-sm nr-mono px-3 py-1 text-[10px] uppercase tracking-widest ${getOrderStatusBadgeClass(
+                                                        className={`nr-cut-sm nr-mono px-3 py-1 text-[12px] uppercase tracking-widest ${getOrderStatusBadgeClass(
                                                             order.status
                                                         )}`}
                                                     >
@@ -242,7 +242,7 @@ export const OrdersPage = () => {
                                                         />
 
                                                         <div>
-                                                            <p className="nr-mono text-[9px] uppercase tracking-[0.2em] text-gray-600">
+                                                            <p className="nr-mono text-[12px] uppercase tracking-[0.2em] text-gray-600">
                                                                 Fecha
                                                             </p>
 
@@ -261,7 +261,7 @@ export const OrdersPage = () => {
                                                         />
 
                                                         <div>
-                                                            <p className="nr-mono text-[9px] uppercase tracking-[0.2em] text-gray-600">
+                                                            <p className="nr-mono text-[12px] uppercase tracking-[0.2em] text-gray-600">
                                                                 Total
                                                             </p>
 
@@ -281,7 +281,7 @@ export const OrdersPage = () => {
                                                             />
 
                                                             <div>
-                                                                <p className="nr-mono text-[9px] uppercase tracking-[0.2em] text-gray-600">
+                                                                <p className="nr-mono text-[12px] uppercase tracking-[0.2em] text-gray-600">
                                                                     Estado
                                                                 </p>
 

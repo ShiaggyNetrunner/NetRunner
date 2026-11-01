@@ -161,7 +161,7 @@ export const GameExpansions = ({
                                         <div className="er-brand-inner er-brand-cut">
                                             <span
                                                 aria-hidden="true"
-                                                className="er-brand-code nr-mono text-[9px]"
+                                                className="er-brand-code nr-mono text-[12px]"
                                             >
                                                 {set.code ??
                                                     `${String(index + 1).padStart(2, "0")} / ${String(sets.length).padStart(2, "0")}`}
@@ -180,7 +180,7 @@ export const GameExpansions = ({
                                                         {set.code ?? "SET"}
                                                     </span>
 
-                                                    <span className="nr-mono text-[9px] uppercase tracking-[0.3em] text-gray-500">
+                                                    <span className="nr-mono text-[12px] uppercase tracking-[0.3em] text-gray-500">
                                                         Sin imagen
                                                     </span>
                                                 </div>
@@ -193,7 +193,7 @@ export const GameExpansions = ({
                                     </h3>
 
                                     {release && (
-                                        <p className="nr-mono mt-0.5 text-center text-[10px] uppercase tracking-[0.2em] text-gray-600">
+                                        <p className="nr-mono mt-0.5 text-center text-[12px] uppercase tracking-[0.2em] text-gray-600">
                                             {release}
                                         </p>
                                     )}

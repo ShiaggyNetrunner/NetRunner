@@ -226,7 +226,7 @@ export const AboutPage = () => {
                                     className={`er-ab-frame er-ab-value nr-cut ${value.tone}`}
                                 >
                                     <div className="er-ab-inner nr-cut p-6">
-                                        <span className="nr-code nr-mono absolute right-6 top-3 text-[9px]">
+                                        <span className="nr-code nr-mono absolute right-6 top-3 text-[12px]">
                                             {value.code}
                                         </span>
 

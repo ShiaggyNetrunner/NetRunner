@@ -136,11 +136,11 @@ export const ForgotPasswordPage = () => {
                     <div className="nr-frame er-fp-cut">
                         <div className="nr-inner er-fp-cut p-6 sm:p-8">
                             <div className="mb-6 flex items-center justify-between">
-                                <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                     // Solicitar enlace
                                 </p>
 
-                                <span className="nr-mono text-[9px] text-gray-600">
+                                <span className="nr-mono text-[12px] text-gray-600">
                                     AUTH.03
                                 </span>
                             </div>
@@ -153,7 +153,7 @@ export const ForgotPasswordPage = () => {
                                 <div>
                                     <label
                                         htmlFor="email"
-                                        className="nr-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
+                                        className="nr-mono mb-2 block text-[12px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
                                     >
                                         Correo electrónico
                                     </label>

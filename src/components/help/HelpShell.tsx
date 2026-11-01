@@ -87,7 +87,7 @@ export const HelpShell = ({
                             >
                                 <span
                                     aria-hidden="true"
-                                    className="nr-mono text-[10px] opacity-60"
+                                    className="nr-mono text-[12px] opacity-60"
                                 >
                                     {String(index + 1).padStart(2, "0")}
                                 </span>

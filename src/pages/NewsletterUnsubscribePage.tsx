@@ -95,7 +95,7 @@ export const NewsletterUnsubscribePage = () => {
                                     <>
                                         <label
                                             htmlFor="unsubscribe-email"
-                                            className="nr-mono text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
+                                            className="nr-mono text-[12px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
                                         >
                                             Correo electrónico
                                         </label>

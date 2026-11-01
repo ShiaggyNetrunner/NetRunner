@@ -139,7 +139,9 @@ Auditoría SEO: **65/100** (antes 33/100 el 30-oct). Informe, plan y detalle en 
 
 - [x] Rendimiento: solo `HomePage` y `NotFoundPage` van en el paquete principal (el resto de las rutas con `lazyPage`); React y Supabase en chunks propios (`build.rolldownOptions.output.codeSplitting` en `vite.config.ts`; sin grupo `vendor` general, porque metía en la primera carga librerías de páginas diferidas). JS de la primera carga: 957 → 765 kB (274 → 228 kB gzip). Sin portadas locales en `GameExpansions` (`/img/brands` no existía). La primera fila de `/productos`, `/singles` y `/juegos` carga sin `lazy`
 
-Después, por impacto (ver `ACTION-PLAN.md`): fechas "Actualizado" en FAQ/Envíos/Cambios, prerender de rutas públicas (no agregar `404.html`: rompe el fallback del SPA), áreas táctiles ≥44 px. Lo que más frena es el catálogo (6 productos, todos agotados).
+- [x] Móvil: iconos del navbar con área táctil de 44x45 (`gap-[23px]` + `::before` de `.er-nav-icon`); zona táctil invisible en enlaces del footer, redes, índice legal y "Volver a…" (`.nr-hit`, `.er-footer-link::before`, `.er-footer-social::before`). Etiquetas de 9–10 px subidas a 12 px en el sitio público (decisión del dueño; el admin no se tocó). Quedan textos de 11 px
+
+Después, por impacto (ver `ACTION-PLAN.md`): fechas "Actualizado" en FAQ/Envíos/Cambios, prerender de rutas públicas (no agregar `404.html`: rompe el fallback del SPA). Lo que más frena es el catálogo (6 productos, todos agotados).
 
 ## Pendientes de contenido / backend
 

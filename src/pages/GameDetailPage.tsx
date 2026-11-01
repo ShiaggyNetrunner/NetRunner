@@ -133,7 +133,7 @@ export const GameDetailPage = () => {
     // =====================================================
 
     const backLink =
-        "nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
+        "nr-hit nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
 
     // =====================================================
     // SEO (antes de los returns: es un hook)
@@ -188,7 +188,7 @@ export const GameDetailPage = () => {
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
                     <div className="er-gd-frame er-gd-cut max-w-xl [--frame-a:#ff2a6d] [--frame-b:#ff2a6d]">
                         <div className="nr-inner er-gd-cut p-6">
-                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#ff2a6d]">
                                 // Error de sistema
                             </p>
 
@@ -305,7 +305,7 @@ export const GameDetailPage = () => {
 
                             {sets.length > 1 && (
                                 <label className="nr-searchbox nr-cut-sm relative flex w-full items-center gap-3 px-4 lg:w-80">
-                                    <span className="nr-mono shrink-0 text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70">
+                                    <span className="nr-mono shrink-0 text-[12px] uppercase tracking-[0.2em] text-[#00f0ff]/70">
                                         Expansión
                                     </span>
 

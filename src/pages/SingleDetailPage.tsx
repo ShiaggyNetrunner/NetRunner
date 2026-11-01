@@ -51,7 +51,7 @@ export const SingleDetailPage = () => {
     }, [singleId]);
 
     const backLink =
-        "nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
+        "nr-hit nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
 
     // =====================================================
     // SEO (antes de los returns: es un hook)
@@ -134,7 +134,7 @@ export const SingleDetailPage = () => {
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
                     <div className="er-sd-frame is-pink nr-cut max-w-xl">
                         <div className="nr-inner nr-cut p-6">
-                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#ff2a6d]">
                                 // Error de sistema
                             </p>
 
@@ -383,7 +383,7 @@ export const SingleDetailPage = () => {
                         {/* Precio */}
                         <div className="er-sd-frame is-yellow nr-cut mt-8 w-fit">
                             <div className="nr-inner nr-cut px-6 py-4">
-                                <p className="nr-mono text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                                <p className="nr-mono text-[12px] uppercase tracking-[0.25em] text-gray-500">
                                     Precio
                                 </p>
 
@@ -417,7 +417,7 @@ export const SingleDetailPage = () => {
                             <div className="mt-8 flex flex-wrap gap-x-10 gap-y-6">
                                 {single.language && (
                                     <div>
-                                        <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                                        <p className="nr-mono mb-2 text-[12px] uppercase tracking-[0.25em] text-gray-500">
                                             Idioma
                                         </p>
 
@@ -429,7 +429,7 @@ export const SingleDetailPage = () => {
 
                                 {conditionInfo && (
                                     <div className="max-w-sm">
-                                        <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                                        <p className="nr-mono mb-2 text-[12px] uppercase tracking-[0.25em] text-gray-500">
                                             Estado
                                         </p>
 
@@ -457,7 +457,7 @@ export const SingleDetailPage = () => {
                         {/* ================================= */}
 
                         <div className="mt-8">
-                            <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                            <p className="nr-mono mb-2 text-[12px] uppercase tracking-[0.25em] text-gray-500">
                                 Disponibilidad
                             </p>
 
@@ -488,7 +488,7 @@ export const SingleDetailPage = () => {
 
                         {isAvailable && (
                             <div className="mt-8">
-                                <p className="nr-mono mb-3 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                                <p className="nr-mono mb-3 text-[12px] uppercase tracking-[0.25em] text-gray-500">
                                     Cantidad
                                 </p>
 

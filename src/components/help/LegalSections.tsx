@@ -72,7 +72,7 @@ export const LegalSections = ({
                         aria-label="Índice"
                         className="nr-inner nr-cut p-6"
                     >
-                        <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                        <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                             // Índice
                         </p>
 
@@ -81,7 +81,7 @@ export const LegalSections = ({
                                 <li key={section.id}>
                                     <a
                                         href={`#${section.id}`}
-                                        className="nr-mono flex gap-2 text-xs uppercase tracking-wider text-gray-400 transition-colors hover:text-[#fcee0a]"
+                                        className="nr-hit nr-mono flex gap-2 text-xs uppercase tracking-wider text-gray-400 transition-colors hover:text-[#fcee0a]"
                                     >
                                         <span className="text-[#00f0ff]/60">
                                             {String(index + 1).padStart(2, "0")}

@@ -35,7 +35,7 @@ const Field = ({
     <div>
         <label
             htmlFor={htmlFor}
-            className="nr-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
+            className="nr-mono mb-2 block text-[12px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
         >
             {label}
         </label>
@@ -212,7 +212,7 @@ export const ResetPasswordPage = () => {
                 <div className="relative mx-auto flex w-full max-w-[1600px] justify-center px-5 lg:px-12">
                     <div className="er-rp-frame is-pink er-rp-cut w-full max-w-md">
                         <div className="nr-inner er-rp-cut p-8 text-center">
-                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#ff2a6d]">
                                 // Enlace inválido
                             </p>
 
@@ -292,11 +292,11 @@ export const ResetPasswordPage = () => {
                     <div className="er-rp-frame er-rp-cut">
                         <div className="nr-inner er-rp-cut p-6 sm:p-8">
                             <div className="mb-6 flex items-center justify-between">
-                                <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                     // Restablecer acceso
                                 </p>
 
-                                <span className="nr-mono text-[9px] text-gray-600">
+                                <span className="nr-mono text-[12px] text-gray-600">
                                     AUTH.04
                                 </span>
                             </div>

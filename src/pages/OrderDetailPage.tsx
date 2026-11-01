@@ -73,7 +73,7 @@ const Panel = ({
                 </div>
 
                 {code && (
-                    <span className="nr-mono text-[9px] text-gray-600">
+                    <span className="nr-mono text-[12px] text-gray-600">
                         {code}
                     </span>
                 )}
@@ -85,7 +85,7 @@ const Panel = ({
 );
 
 const Label = ({ children }: { children: ReactNode }) => (
-    <p className="nr-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
+    <p className="nr-mono text-[12px] uppercase tracking-[0.2em] text-gray-500">
         {children}
     </p>
 );
@@ -230,7 +230,7 @@ export const OrderDetailPage = () => {
     };
 
     const backLink =
-        "nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
+        "nr-hit nr-mono mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-gray-400 transition-colors hover:text-[#fcee0a]";
 
     // =====================================================
     // CARGANDO
@@ -261,7 +261,7 @@ export const OrderDetailPage = () => {
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
                     <div className="er-ox-frame is-pink nr-cut max-w-xl">
                         <div className="nr-inner nr-cut p-8">
-                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#ff2a6d]">
                                 // Pedido no encontrado
                             </p>
 
@@ -385,7 +385,7 @@ export const OrderDetailPage = () => {
                                 </span>
 
                                 <span
-                                    className={`nr-cut-sm nr-mono px-3 py-1 text-[10px] uppercase tracking-widest ${getOrderStatusBadgeClass(
+                                    className={`nr-cut-sm nr-mono px-3 py-1 text-[12px] uppercase tracking-widest ${getOrderStatusBadgeClass(
                                         order.status
                                     )}`}
                                 >
@@ -403,7 +403,7 @@ export const OrderDetailPage = () => {
                         </div>
 
                         <div className="md:text-right">
-                            <p className="nr-mono text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                            <p className="nr-mono text-[12px] uppercase tracking-[0.25em] text-gray-500">
                                 Total
                             </p>
 
@@ -474,7 +474,7 @@ export const OrderDetailPage = () => {
 
                                             <div className="min-w-0 flex-1">
                                                 <p
-                                                    className={`nr-mono text-[10px] uppercase tracking-[0.2em] ${
+                                                    className={`nr-mono text-[12px] uppercase tracking-[0.2em] ${
                                                         isSingle
                                                             ? "text-[#00f0ff]"
                                                             : "text-[#ff2a6d]"
@@ -604,7 +604,7 @@ export const OrderDetailPage = () => {
                                         </div>
 
                                         <span
-                                            className={`nr-cut-sm nr-mono px-3 py-1 text-[10px] uppercase tracking-widest ${getPaymentStatusClasses(
+                                            className={`nr-cut-sm nr-mono px-3 py-1 text-[12px] uppercase tracking-widest ${getPaymentStatusClasses(
                                                 payment.status
                                             )}`}
                                         >
@@ -836,7 +836,7 @@ export const OrderDetailPage = () => {
                                     )}
 
                                     {hasShippingSnapshot && (
-                                        <p className="nr-mono mt-4 border-t border-dashed border-[#00f0ff]/25 pt-4 text-[10px] uppercase tracking-widest text-gray-600">
+                                        <p className="nr-mono mt-4 border-t border-dashed border-[#00f0ff]/25 pt-4 text-[12px] uppercase tracking-widest text-gray-600">
                                             // Datos registrados al realizar
                                             la compra
                                         </p>

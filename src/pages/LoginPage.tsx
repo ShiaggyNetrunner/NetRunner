@@ -69,7 +69,7 @@ export const LoginPage = () => {
     };
 
     const labelClass =
-        "nr-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70";
+        "nr-mono mb-2 block text-[12px] uppercase tracking-[0.2em] text-[#00f0ff]/70";
 
     const errorClass =
         "nr-mono mt-2 text-xs uppercase tracking-wider text-[#ff2a6d]";
@@ -141,11 +141,11 @@ export const LoginPage = () => {
                     <div className="nr-frame er-lg-cut">
                         <div className="nr-inner er-lg-cut p-6 sm:p-8">
                             <div className="mb-6 flex items-center justify-between">
-                                <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                     // Acceso
                                 </p>
 
-                                <span className="nr-mono text-[9px] text-gray-600">
+                                <span className="nr-mono text-[12px] text-gray-600">
                                     AUTH.01
                                 </span>
                             </div>
@@ -195,14 +195,14 @@ export const LoginPage = () => {
                                     <div className="mb-2 flex items-center justify-between gap-4">
                                         <label
                                             htmlFor="password"
-                                            className="nr-mono text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
+                                            className="nr-mono text-[12px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
                                         >
                                             Contraseña
                                         </label>
 
                                         <Link
                                             to="/recuperar-password"
-                                            className="nr-mono text-[10px] uppercase tracking-widest text-[#fcee0a] transition-colors hover:text-white"
+                                            className="nr-mono text-[12px] uppercase tracking-widest text-[#fcee0a] transition-colors hover:text-white"
                                         >
                                             ¿Olvidaste tu contraseña?
                                         </Link>

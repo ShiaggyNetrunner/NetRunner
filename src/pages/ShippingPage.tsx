@@ -124,7 +124,7 @@ export const ShippingPage = () => {
                                         className={fact.color}
                                     />
 
-                                    <span className="nr-mono text-[9px] text-gray-600">
+                                    <span className="nr-mono text-[12px] text-gray-600">
                                         {fact.code}
                                     </span>
                                 </div>
@@ -175,7 +175,7 @@ export const ShippingPage = () => {
 
                                     <div className="flex-1 pb-6">
                                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                            <span className="nr-mono text-[10px] text-[#00f0ff]/70">
+                                            <span className="nr-mono text-[12px] text-[#00f0ff]/70">
                                                 {String(index + 1).padStart(2, "0")}
                                             </span>
 
@@ -184,7 +184,7 @@ export const ShippingPage = () => {
                                             </p>
 
                                             {step.status && (
-                                                <span className="nr-mono nr-cut-sm bg-[#fcee0a]/10 px-2 py-0.5 text-[10px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.45)]">
+                                                <span className="nr-mono nr-cut-sm bg-[#fcee0a]/10 px-2 py-0.5 text-[12px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.45)]">
                                                     Estado: {step.status}
                                                 </span>
                                             )}
@@ -207,7 +207,7 @@ export const ShippingPage = () => {
                 <aside className="flex flex-col gap-4">
                     <div className="nr-frame nr-cut">
                         <div className="nr-inner nr-cut p-6">
-                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                            <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                 // Seguimiento
                             </p>
 

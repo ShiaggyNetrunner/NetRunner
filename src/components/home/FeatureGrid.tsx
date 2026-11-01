@@ -84,7 +84,7 @@ export const FeatureGrid = () => {
                                         </p>
                                     </div>
 
-                                    <span className="nr-code nr-mono absolute right-6 top-3 text-[9px]">
+                                    <span className="nr-code nr-mono absolute right-6 top-3 text-[12px]">
                                         {feature.code}
                                     </span>
 

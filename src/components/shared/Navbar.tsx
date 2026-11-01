@@ -210,7 +210,7 @@ export const Navbar = () => {
                             >
                                 <span
                                     aria-hidden="true"
-                                    className="nr-mono hidden text-[10px] text-[#00f0ff]/70 2xl:inline"
+                                    className="nr-mono hidden text-[12px] text-[#00f0ff]/70 2xl:inline"
                                 >
                                     {String(index + 1).padStart(2, "0")}
                                 </span>
@@ -224,7 +224,7 @@ export const Navbar = () => {
                     {/* BÚSQUEDA E ICONOS */}
                     {/* ================================= */}
 
-                    <div className="flex items-center gap-3.5 sm:gap-5">
+                    <div className="flex items-center gap-[23px]">
                         {/* Buscador */}
                         <form
                             role="search"
@@ -313,7 +313,7 @@ export const Navbar = () => {
                             <Heart size={21} />
 
                             {user && favoritesCount > 0 && (
-                                <span className="er-nav-badge nr-mono absolute -right-3 -top-3 flex h-5 min-w-5 items-center justify-center bg-[#ff2a6d] px-1 text-[10px] font-bold text-black">
+                                <span className="er-nav-badge nr-mono absolute -right-3 -top-3 flex h-5 min-w-5 items-center justify-center bg-[#ff2a6d] px-1 text-[12px] font-bold text-black">
                                     {favoritesCount > 99 ? "99+" : favoritesCount}
                                 </span>
                             )}
@@ -334,7 +334,7 @@ export const Navbar = () => {
                             <ShoppingCart size={21} />
 
                             {totalItems > 0 && (
-                                <span className="er-nav-badge nr-mono absolute -right-3 -top-3 flex h-5 min-w-5 items-center justify-center bg-[#fcee0a] px-1 text-[10px] font-bold text-black">
+                                <span className="er-nav-badge nr-mono absolute -right-3 -top-3 flex h-5 min-w-5 items-center justify-center bg-[#fcee0a] px-1 text-[12px] font-bold text-black">
                                     {totalItems > 99 ? "99+" : totalItems}
                                 </span>
                             )}
@@ -410,7 +410,7 @@ export const Navbar = () => {
                                 )}
                             </div>
 
-                            <p className="nr-mono mb-2 mt-6 text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                            <p className="nr-mono mb-2 mt-6 text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                 // Navegación
                             </p>
 
@@ -444,7 +444,7 @@ export const Navbar = () => {
                                     className="nr-hazard h-2 w-24"
                                 />
 
-                                <p className="nr-mono text-[10px] uppercase tracking-[0.2em] text-gray-600">
+                                <p className="nr-mono text-[12px] uppercase tracking-[0.2em] text-gray-600">
                                     NetRunner // Menú
                                 </p>
                             </div>

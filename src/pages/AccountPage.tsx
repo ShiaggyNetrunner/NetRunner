@@ -159,7 +159,7 @@ export const AccountPage = () => {
                             <div className="er-ac-inner nr-cut">
                                 {/* Perfil superior */}
                                 <div className="relative border-b border-white/10 p-6">
-                                    <span className="nr-mono absolute right-6 top-3 text-[9px] text-gray-600">
+                                    <span className="nr-mono absolute right-6 top-3 text-[12px] text-gray-600">
                                         USR.00
                                     </span>
 
@@ -170,7 +170,7 @@ export const AccountPage = () => {
                                         />
                                     </div>
 
-                                    <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                    <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                         // Cuenta
                                     </p>
 
@@ -268,7 +268,7 @@ export const AccountPage = () => {
                                         className={`er-ac-frame er-ac-card nr-cut ${card.tone}`}
                                     >
                                         <div className="er-ac-inner nr-cut p-6">
-                                            <span className="nr-code nr-mono absolute right-6 top-3 text-[9px]">
+                                            <span className="nr-code nr-mono absolute right-6 top-3 text-[12px]">
                                                 {card.code}
                                             </span>
 
@@ -312,7 +312,7 @@ export const AccountPage = () => {
 
                                 <div className="grid gap-6 sm:grid-cols-2">
                                     <div>
-                                        <p className="nr-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                        <p className="nr-mono text-[12px] uppercase tracking-[0.2em] text-gray-500">
                                             Nombre
                                         </p>
 
@@ -322,7 +322,7 @@ export const AccountPage = () => {
                                     </div>
 
                                     <div>
-                                        <p className="nr-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                        <p className="nr-mono text-[12px] uppercase tracking-[0.2em] text-gray-500">
                                             Correo electrónico
                                         </p>
 

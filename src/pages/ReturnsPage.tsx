@@ -138,7 +138,7 @@ export const ReturnsPage = () => {
                                         className={fact.color}
                                     />
 
-                                    <span className="nr-mono text-[9px] text-gray-600">
+                                    <span className="nr-mono text-[12px] text-gray-600">
                                         {fact.code}
                                     </span>
                                 </div>
@@ -231,7 +231,7 @@ export const ReturnsPage = () => {
 
                                         <div className="flex-1 pb-6">
                                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                                <span className="nr-mono text-[10px] text-[#00f0ff]/70">
+                                                <span className="nr-mono text-[12px] text-[#00f0ff]/70">
                                                     {String(index + 1).padStart(2, "0")}
                                                 </span>
 
@@ -258,7 +258,7 @@ export const ReturnsPage = () => {
                 <aside className="flex flex-col gap-4">
                     <div className="nr-frame nr-cut">
                         <div className="nr-inner nr-cut p-6">
-                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                            <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                 // Solicitud
                             </p>
 

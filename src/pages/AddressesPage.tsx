@@ -75,7 +75,7 @@ const Field = ({
     <div className={className}>
         <label
             htmlFor={htmlFor}
-            className="nr-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
+            className="nr-mono mb-2 block text-[12px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
         >
             {label}
         </label>
@@ -664,7 +664,7 @@ export const AddressesPage = () => {
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
                     <div className="er-ad-frame is-pink nr-cut">
                         <div className="er-ad-inner nr-cut p-8">
-                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#ff2a6d]">
                                 // Error
                             </p>
 
@@ -756,7 +756,7 @@ export const AddressesPage = () => {
                         <div className="er-ad-inner nr-cut p-6 sm:p-8">
                             <div className="mb-7 flex items-start justify-between gap-4">
                                 <div>
-                                    <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                    <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                         //{" "}
                                         {editingAddress
                                             ? "Modo edición"
@@ -1124,12 +1124,12 @@ export const AddressesPage = () => {
                                 }`}
                             >
                                 <div className="er-ad-inner nr-cut p-6">
-                                    <span className="nr-mono absolute bottom-3 right-6 text-[9px] text-gray-600">
+                                    <span className="nr-mono absolute bottom-3 right-6 text-[12px] text-gray-600">
                                         ADR.{String(index + 1).padStart(2, "0")}
                                     </span>
 
                                     {address.is_default && (
-                                        <div className="nr-cut-sm nr-mono absolute right-5 top-4 flex items-center gap-1.5 bg-[#fcee0a]/10 px-2.5 py-1 text-[9px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.55)]">
+                                        <div className="nr-cut-sm nr-mono absolute right-5 top-4 flex items-center gap-1.5 bg-[#fcee0a]/10 px-2.5 py-1 text-[12px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.55)]">
                                             <Star size={11} />
 
                                             Predeterminada
@@ -1156,7 +1156,7 @@ export const AddressesPage = () => {
                                     {/* Destinatario */}
                                     {address.recipient_name && (
                                         <div className="mb-5 border-b border-dashed border-[#00f0ff]/25 pb-5">
-                                            <p className="nr-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                            <p className="nr-mono text-[12px] uppercase tracking-[0.2em] text-gray-500">
                                                 Destinatario
                                             </p>
 
@@ -1213,7 +1213,7 @@ export const AddressesPage = () => {
                                                 handleSetDefault(address.id)
                                             }
                                             disabled={defaultMutation.isPending}
-                                            className="er-ad-outline is-yellow nr-cut-sm nr-mono mt-6 flex w-full items-center justify-center gap-2 px-4 py-3 text-[10px] uppercase tracking-widest"
+                                            className="er-ad-outline is-yellow nr-cut-sm nr-mono mt-6 flex w-full items-center justify-center gap-2 px-4 py-3 text-[12px] uppercase tracking-widest"
                                         >
                                             <Check size={14} />
 

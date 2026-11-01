@@ -73,7 +73,7 @@ export const ProductResultCard = ({ result }: { result: SearchResult }) => {
 
                             {/* Tipo */}
                             <span
-                                className={`nr-cut-sm nr-mono absolute left-2 top-2 z-10 px-2 py-1 text-[10px] uppercase tracking-widest ${
+                                className={`nr-cut-sm nr-mono absolute left-2 top-2 z-10 px-2 py-1 text-[12px] uppercase tracking-widest ${
                                     isSingle
                                         ? "bg-[#07070d]/90 text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.6)]"
                                         : "bg-[#07070d]/90 text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.6)]"
@@ -102,7 +102,7 @@ export const ProductResultCard = ({ result }: { result: SearchResult }) => {
                     {/* Información */}
                     <div className="flex flex-1 flex-col border-t border-white/5 p-4">
                         {result.game && (
-                            <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-[#00f0ff]">
+                            <p className="nr-mono mb-2 text-[12px] uppercase tracking-[0.25em] text-[#00f0ff]">
                                 {result.game}
                             </p>
                         )}
@@ -131,13 +131,13 @@ export const ProductResultCard = ({ result }: { result: SearchResult }) => {
                         {(result.language || result.condition) && (
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {result.language && (
-                                    <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-1 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
+                                    <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-1 text-[12px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
                                         {result.language}
                                     </span>
                                 )}
 
                                 {result.condition && (
-                                    <span className="nr-cut-sm nr-mono inline-flex bg-[#fcee0a]/10 px-2 py-1 text-[10px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.4)]">
+                                    <span className="nr-cut-sm nr-mono inline-flex bg-[#fcee0a]/10 px-2 py-1 text-[12px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.4)]">
                                         {result.condition}
                                     </span>
                                 )}

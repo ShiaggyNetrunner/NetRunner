@@ -57,7 +57,7 @@ export const PaymentCancelledPage = () => {
                         {orderId && (
                             <div className="nr-cut-sm mt-7 w-full bg-[#07070d] p-5 text-left shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
 
-                                <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-gray-500">
+                                <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-gray-500">
                                     // Pedido cancelado
                                 </p>
 

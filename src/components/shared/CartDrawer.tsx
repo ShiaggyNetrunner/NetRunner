@@ -94,7 +94,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
 
                 <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
                     <div>
-                        <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                        <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                             // NetRunner
                         </p>
 
@@ -160,7 +160,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                                     className="h-full w-full object-contain"
                                                 />
                                             ) : (
-                                                <span className="nr-mono text-[10px] text-gray-600">
+                                                <span className="nr-mono text-[12px] text-gray-600">
                                                     Sin imagen
                                                 </span>
                                             )}
@@ -172,7 +172,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="min-w-0 flex-1">
                                                     <p
-                                                        className={`nr-mono mb-1 text-[10px] uppercase tracking-[0.2em] ${
+                                                        className={`nr-mono mb-1 text-[12px] uppercase tracking-[0.2em] ${
                                                             item.type ===
                                                             "single"
                                                                 ? "text-[#00f0ff]"
@@ -211,13 +211,13 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                             {(item.language || item.condition) && (
                                                 <div className="mt-2 flex flex-wrap gap-2">
                                                     {item.language && (
-                                                        <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-0.5 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
+                                                        <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-0.5 text-[12px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
                                                             {item.language}
                                                         </span>
                                                     )}
 
                                                     {item.condition && (
-                                                        <span className="nr-cut-sm nr-mono inline-flex bg-[#fcee0a]/10 px-2 py-0.5 text-[10px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.4)]">
+                                                        <span className="nr-cut-sm nr-mono inline-flex bg-[#fcee0a]/10 px-2 py-0.5 text-[12px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.4)]">
                                                             {item.condition}
                                                         </span>
                                                     )}
@@ -229,7 +229,7 @@ export const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
                                             {/* ================================= */}
 
                                             <div className="mt-3">
-                                                <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                                <p className="nr-mono mb-2 text-[12px] uppercase tracking-[0.2em] text-gray-500">
                                                     Cantidad
                                                 </p>
 

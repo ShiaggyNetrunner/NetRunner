@@ -55,7 +55,7 @@ const Field = ({
     <div>
         <label
             htmlFor={htmlFor}
-            className="nr-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
+            className="nr-mono mb-2 block text-[12px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
         >
             {label}
         </label>
@@ -239,7 +239,7 @@ export const ProfilePage = () => {
                 <div className="mx-auto w-full max-w-[1600px] px-5 lg:px-12">
                     <div className="er-pf-frame is-pink nr-cut">
                         <div className="nr-inner nr-cut p-8">
-                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#ff2a6d]">
+                            <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#ff2a6d]">
                                 // Error
                             </p>
 
@@ -322,7 +322,7 @@ export const ProfilePage = () => {
                     <aside className="h-fit">
                         <div className="er-pf-frame is-cyan nr-cut">
                             <div className="nr-inner nr-cut relative p-6">
-                                <span className="nr-mono absolute right-6 top-3 text-[9px] text-gray-600">
+                                <span className="nr-mono absolute right-6 top-3 text-[12px] text-gray-600">
                                     PRF.01
                                 </span>
 
@@ -333,7 +333,7 @@ export const ProfilePage = () => {
                                     />
                                 </div>
 
-                                <p className="nr-mono mt-5 text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                <p className="nr-mono mt-5 text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                     // Perfil
                                 </p>
 
@@ -368,7 +368,7 @@ export const ProfilePage = () => {
                         <div className="nr-inner nr-cut p-6 sm:p-8">
                             <div className="mb-7 flex items-start justify-between gap-4">
                                 <div>
-                                    <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                    <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                         // Datos personales
                                     </p>
 
@@ -377,7 +377,7 @@ export const ProfilePage = () => {
                                     </h2>
                                 </div>
 
-                                <span className="nr-mono text-[9px] text-gray-600">
+                                <span className="nr-mono text-[12px] text-gray-600">
                                     PRF.02
                                 </span>
                             </div>

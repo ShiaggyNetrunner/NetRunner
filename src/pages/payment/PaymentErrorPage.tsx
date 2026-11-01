@@ -108,7 +108,7 @@ export const PaymentErrorPage = () => {
                                 />
 
                                 <div className="nr-mono text-xs leading-6 text-[#ffc98a]">
-                                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#ff9a1f]">
+                                    <p className="text-[12px] uppercase tracking-[0.2em] text-[#ff9a1f]">
                                         Atención
                                     </p>
 
@@ -124,7 +124,7 @@ export const PaymentErrorPage = () => {
                         {orderId && (
                             <div className="nr-cut-sm mt-7 w-full bg-[#07070d] p-5 text-left shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
 
-                                <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-gray-500">
+                                <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-gray-500">
                                     // Pedido
                                 </p>
 

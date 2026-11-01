@@ -44,7 +44,7 @@ const Field = ({
     <div>
         <label
             htmlFor={htmlFor}
-            className="nr-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
+            className="nr-mono mb-2 block text-[12px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
         >
             {label}
         </label>
@@ -202,11 +202,11 @@ export const RegisterPage = () => {
                     <div className="nr-frame er-rg-cut">
                         <div className="nr-inner er-rg-cut p-6 sm:p-8">
                             <div className="mb-6 flex items-center justify-between">
-                                <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                                <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                     // Nuevo registro
                                 </p>
 
-                                <span className="nr-mono text-[9px] text-gray-600">
+                                <span className="nr-mono text-[12px] text-gray-600">
                                     AUTH.02
                                 </span>
                             </div>

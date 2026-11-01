@@ -149,7 +149,7 @@ export const ProductGrid = ({ title }: Props) => {
 
                                                         {/* Tipo */}
                                                         {productType && (
-                                                            <span className="nr-cut-sm nr-mono absolute left-3 top-3 bg-[#07070d]/90 px-2 py-1 text-[10px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]">
+                                                            <span className="nr-cut-sm nr-mono absolute left-3 top-3 bg-[#07070d]/90 px-2 py-1 text-[12px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.5)]">
                                                                 {formatSealedType(productType)}
                                                             </span>
                                                         )}
@@ -176,7 +176,7 @@ export const ProductGrid = ({ title }: Props) => {
                                                 <div className="flex flex-1 flex-col border-t border-white/5 p-5">
                                                     {/* Juego */}
                                                     {game?.name && (
-                                                        <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.25em] text-[#00f0ff]">
+                                                        <p className="nr-mono mb-2 text-[12px] uppercase tracking-[0.25em] text-[#00f0ff]">
                                                             {game.name}
                                                         </p>
                                                     )}
@@ -200,7 +200,7 @@ export const ProductGrid = ({ title }: Props) => {
                                                     {/* Idioma */}
                                                     {product.language && (
                                                         <div className="mt-4">
-                                                            <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-1 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
+                                                            <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-1 text-[12px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
                                                                 {product.language}
                                                             </span>
                                                         </div>

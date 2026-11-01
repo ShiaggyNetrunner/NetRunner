@@ -82,14 +82,14 @@ const SuggestionRow = ({
 
                     {result.stock > 0 ? (
                         <span
-                            className={`nr-mono text-[9px] uppercase tracking-widest ${
+                            className={`nr-mono text-[12px] uppercase tracking-widest ${
                                 isSingle ? "text-[#00f0ff]" : "text-[#fcee0a]/80"
                             }`}
                         >
                             {isSingle ? "Single" : "Sellado"}
                         </span>
                     ) : (
-                        <span className="nr-mono text-[9px] uppercase tracking-widest text-[#ff2a6d]">
+                        <span className="nr-mono text-[12px] uppercase tracking-widest text-[#ff2a6d]">
                             Agotado
                         </span>
                     )}
@@ -136,7 +136,7 @@ export const SearchSuggestions = ({
                                 key={group.title}
                                 className="border-b border-dashed border-white/10 py-1.5"
                             >
-                                <p className="nr-mono flex justify-between px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-gray-500">
+                                <p className="nr-mono flex justify-between px-3 py-1 text-[12px] uppercase tracking-[0.25em] text-gray-500">
                                     {group.title}
 
                                     <span>{group.results.length}</span>

@@ -108,7 +108,7 @@ export const ContactPage = () => {
     };
 
     const labelClass =
-        "nr-mono mb-2 block text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70";
+        "nr-mono mb-2 block text-[12px] uppercase tracking-[0.2em] text-[#00f0ff]/70";
 
     const errorClass =
         "nr-mono mt-2 text-xs uppercase tracking-wider text-[#ff2a6d]";
@@ -131,11 +131,11 @@ export const ContactPage = () => {
                 <div className="nr-frame nr-cut">
                     <div className="nr-inner nr-cut p-6 sm:p-8">
                         <div className="mb-6 flex items-center justify-between">
-                            <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                            <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                                 // Nuevo mensaje
                             </p>
 
-                            <span className="nr-mono text-[9px] text-gray-600">
+                            <span className="nr-mono text-[12px] text-gray-600">
                                 MSG.01
                             </span>
                         </div>
@@ -336,11 +336,11 @@ export const ContactPage = () => {
                     <div className="er-help-frame is-cyan nr-cut">
                         <div className="nr-inner nr-cut p-6">
                             <div className="flex items-center justify-between">
-                                <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#00f0ff]">
+                                <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#00f0ff]">
                                     // Canales
                                 </p>
 
-                                <span className="nr-mono text-[9px] text-gray-600">
+                                <span className="nr-mono text-[12px] text-gray-600">
                                     COM.02
                                 </span>
                             </div>
@@ -359,7 +359,7 @@ export const ContactPage = () => {
                                             </div>
 
                                             <div className="min-w-0">
-                                                <p className="nr-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                                <p className="nr-mono text-[12px] uppercase tracking-[0.2em] text-gray-500">
                                                     {channel.label}
                                                 </p>
 
@@ -379,7 +379,7 @@ export const ContactPage = () => {
                             </ul>
 
                             <div className="mt-6 border-t border-dashed border-white/10 pt-5">
-                                <p className="nr-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                <p className="nr-mono text-[12px] uppercase tracking-[0.2em] text-gray-500">
                                     Redes sociales
                                 </p>
 
@@ -403,7 +403,7 @@ export const ContactPage = () => {
                     </div>
 
                     <div className="nr-cut-sm bg-[#0d0d16] p-5 shadow-[inset_0_0_0_1px_rgba(252,238,10,0.3)]">
-                        <p className="nr-mono text-[10px] uppercase tracking-[0.3em] text-[#fcee0a]">
+                        <p className="nr-mono text-[12px] uppercase tracking-[0.3em] text-[#fcee0a]">
                             // Antes de escribir
                         </p>
 

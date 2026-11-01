@@ -110,7 +110,7 @@ export const GamesPage = () => {
                                     {/* Código */}
                                     <span
                                         aria-hidden="true"
-                                        className="er-games-code nr-mono absolute right-8 top-4 text-[10px] tracking-widest"
+                                        className="er-games-code nr-mono absolute right-8 top-4 text-[12px] tracking-widest"
                                     >
                                         GAME.{String(index + 1).padStart(2, "0")}
                                     </span>

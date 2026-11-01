@@ -59,7 +59,7 @@ const SectionTitle = ({
             </h2>
         </div>
 
-        <span className="nr-mono text-[9px] text-gray-600">{code}</span>
+        <span className="nr-mono text-[12px] text-gray-600">{code}</span>
     </div>
 );
 
@@ -559,7 +559,7 @@ export const CheckoutPage = () => {
 
                                                                 <div className="flex items-center gap-2">
                                                                     {address.is_default && (
-                                                                        <span className="nr-mono text-[9px] uppercase tracking-widest text-[#fcee0a]">
+                                                                        <span className="nr-mono text-[12px] uppercase tracking-widest text-[#fcee0a]">
                                                                             Predeterminada
                                                                         </span>
                                                                     )}
@@ -623,7 +623,7 @@ export const CheckoutPage = () => {
 
                                                             {!addressReady && (
                                                                 <div className="nr-cut-sm mt-4 bg-[#ff9a1f]/10 px-3 py-2 shadow-[inset_0_0_0_1px_rgba(255,154,31,0.5)]">
-                                                                    <p className="nr-mono text-[10px] uppercase tracking-widest text-[#ff9a1f]">
+                                                                    <p className="nr-mono text-[12px] uppercase tracking-widest text-[#ff9a1f]">
                                                                         Dirección
                                                                         pendiente
                                                                         de
@@ -632,7 +632,7 @@ export const CheckoutPage = () => {
 
                                                                     <Link
                                                                         to="/mi-cuenta/direcciones"
-                                                                        className="nr-mono mt-1 inline-flex text-[10px] uppercase tracking-widest text-[#fcee0a] hover:text-white"
+                                                                        className="nr-mono mt-1 inline-flex text-[12px] uppercase tracking-widest text-[#fcee0a] hover:text-white"
                                                                     >
                                                                         Editar
                                                                         dirección
@@ -759,7 +759,7 @@ export const CheckoutPage = () => {
                                                                             className="text-[#fcee0a]"
                                                                         />
 
-                                                                        <p className="nr-mono text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]">
+                                                                        <p className="nr-mono text-[12px] uppercase tracking-[0.2em] text-[#00f0ff]">
                                                                             {
                                                                                 option.provider
                                                                             }
@@ -862,7 +862,7 @@ export const CheckoutPage = () => {
 
                                                 <div className="min-w-0 flex-1">
                                                     <p
-                                                        className={`nr-mono text-[10px] uppercase tracking-[0.2em] ${
+                                                        className={`nr-mono text-[12px] uppercase tracking-[0.2em] ${
                                                             item.type ===
                                                             "single"
                                                                 ? "text-[#00f0ff]"
@@ -881,13 +881,13 @@ export const CheckoutPage = () => {
                                                     {(item.language || item.condition) && (
                                                         <div className="mt-2 flex flex-wrap gap-2">
                                                             {item.language && (
-                                                                <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-0.5 text-[9px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
+                                                                <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-0.5 text-[12px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
                                                                     {item.language}
                                                                 </span>
                                                             )}
 
                                                             {item.condition && (
-                                                                <span className="nr-cut-sm nr-mono inline-flex bg-[#fcee0a]/10 px-2 py-0.5 text-[9px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.4)]">
+                                                                <span className="nr-cut-sm nr-mono inline-flex bg-[#fcee0a]/10 px-2 py-0.5 text-[12px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.4)]">
                                                                     {item.condition}
                                                                 </span>
                                                             )}
@@ -924,7 +924,7 @@ export const CheckoutPage = () => {
                         <aside className="h-fit lg:sticky lg:top-6">
                             <div className="er-co-frame is-yellow nr-cut">
                                 <div className="er-co-inner nr-cut p-6">
-                                    <span className="nr-mono absolute right-6 top-3 text-[9px] text-gray-600">
+                                    <span className="nr-mono absolute right-6 top-3 text-[12px] text-gray-600">
                                         SUM.00
                                     </span>
 
@@ -1092,7 +1092,7 @@ export const CheckoutPage = () => {
                                             : "Ir a pagar"}
                                     </button>
 
-                                    <p className="nr-mono mt-4 text-center text-[10px] leading-5 text-gray-600">
+                                    <p className="nr-mono mt-4 text-center text-[12px] leading-5 text-gray-600">
                                         La tarifa de envío, los precios y el
                                         stock se validarán nuevamente antes de
                                         crear el pedido. Serás redirigido a

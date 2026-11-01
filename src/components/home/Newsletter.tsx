@@ -120,7 +120,7 @@ export const Newsletter = () => {
                                     Únete a la comunidad
                                 </p>
 
-                                <span className="nr-mono text-[9px] text-gray-600">
+                                <span className="nr-mono text-[12px] text-gray-600">
                                     NWS.01
                                 </span>
                             </div>
@@ -150,7 +150,7 @@ export const Newsletter = () => {
 
                                 <label
                                     htmlFor="newsletter-email"
-                                    className="nr-mono text-[10px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
+                                    className="nr-mono text-[12px] uppercase tracking-[0.2em] text-[#00f0ff]/70"
                                 >
                                     Correo electrónico
                                 </label>

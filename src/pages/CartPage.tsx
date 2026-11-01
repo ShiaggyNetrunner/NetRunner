@@ -174,7 +174,7 @@ export const CartPage = () => {
                                     className="er-ct-frame er-ct-item is-cyan nr-cut"
                                 >
                                     <div className="er-ct-inner nr-cut p-4 sm:p-5">
-                                        <span className="nr-mono absolute right-6 top-3 text-[9px] text-gray-600">
+                                        <span className="nr-mono absolute right-6 top-3 text-[12px] text-gray-600">
                                             ITM.
                                             {String(index + 1).padStart(2, "0")}
                                         </span>
@@ -203,7 +203,7 @@ export const CartPage = () => {
                                                 <div className="flex items-start justify-between gap-4">
                                                     <div>
                                                         <p
-                                                            className={`nr-mono mb-2 text-[10px] uppercase tracking-[0.2em] ${
+                                                            className={`nr-mono mb-2 text-[12px] uppercase tracking-[0.2em] ${
                                                                 item.type ===
                                                                 "single"
                                                                     ? "text-[#00f0ff]"
@@ -225,13 +225,13 @@ export const CartPage = () => {
                                                         {(item.language || item.condition) && (
                                                             <div className="mt-3 flex flex-wrap gap-2">
                                                                 {item.language && (
-                                                                    <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-1 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
+                                                                    <span className="nr-cut-sm nr-mono inline-flex bg-[#00f0ff]/10 px-2 py-1 text-[12px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)]">
                                                                         {item.language}
                                                                     </span>
                                                                 )}
 
                                                                 {item.condition && (
-                                                                    <span className="nr-cut-sm nr-mono inline-flex bg-[#fcee0a]/10 px-2 py-1 text-[10px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.4)]">
+                                                                    <span className="nr-cut-sm nr-mono inline-flex bg-[#fcee0a]/10 px-2 py-1 text-[12px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.4)]">
                                                                         {item.condition}
                                                                     </span>
                                                                 )}
@@ -264,7 +264,7 @@ export const CartPage = () => {
                                                 <div className="mt-auto flex flex-col gap-4 pt-5 sm:flex-row sm:items-end sm:justify-between">
                                                     {/* Cantidad */}
                                                     <div>
-                                                        <p className="nr-mono mb-2 text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                                        <p className="nr-mono mb-2 text-[12px] uppercase tracking-[0.2em] text-gray-500">
                                                             Cantidad
                                                         </p>
 
@@ -315,7 +315,7 @@ export const CartPage = () => {
 
                                                     {/* Subtotal item */}
                                                     <div className="sm:text-right">
-                                                        <p className="nr-mono mb-1 text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                                        <p className="nr-mono mb-1 text-[12px] uppercase tracking-[0.2em] text-gray-500">
                                                             Subtotal
                                                         </p>
 
@@ -339,7 +339,7 @@ export const CartPage = () => {
                     <aside className="h-fit lg:sticky lg:top-6">
                         <div className="er-ct-frame is-yellow nr-cut">
                             <div className="er-ct-inner nr-cut p-6">
-                                <span className="nr-mono absolute right-6 top-3 text-[9px] text-gray-600">
+                                <span className="nr-mono absolute right-6 top-3 text-[12px] text-gray-600">
                                     SUM.00
                                 </span>
 

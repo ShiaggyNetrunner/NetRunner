@@ -240,7 +240,7 @@ export const FaqPage = () => {
                     className="hidden lg:block"
                 >
                     <div className="sticky top-6">
-                        <p className="nr-mono mb-4 text-[10px] uppercase tracking-[0.3em] text-gray-500">
+                        <p className="nr-mono mb-4 text-[12px] uppercase tracking-[0.3em] text-gray-500">
                             // Categorías
                         </p>
 
@@ -253,7 +253,7 @@ export const FaqPage = () => {
                                     >
                                         {category.title}
 
-                                        <span className="nr-mono text-[9px] text-gray-600">
+                                        <span className="nr-mono text-[12px] text-gray-600">
                                             {category.items.length}
                                         </span>
                                     </a>
@@ -289,7 +289,7 @@ export const FaqPage = () => {
                                         </h2>
                                     </div>
 
-                                    <span className="nr-mono text-[9px] text-gray-600">
+                                    <span className="nr-mono text-[12px] text-gray-600">
                                         {category.code}
                                     </span>
                                 </div>

@@ -124,26 +124,28 @@ Storage: la galería del admin (`useAdminStorage`) usa políticas RLS en `storag
 
 El Home se revisó en desktop y en móvil (390px): todas las secciones ocupan el ancho completo.
 
-## Próxima sesión: arreglos rápidos de SEO (auditoría del 1-nov-2026)
+## Flujo de trabajo (git)
 
-Auditoría SEO: **65/100** (antes 33/100 el 30-oct). Informe, plan y detalle en `C:\Users\Kevin\seo-audits\netrunnertcg.pages.dev-audit\` (`FULL-AUDIT-REPORT.md`, `ACTION-PLAN.md`, `findings/*.md`, HTML `Google-SEO-Report-netrunnertcg.pages.dev-full.html`). El dueño va a revisar esa auditoría al empezar la sesión; **después** hacer estos arreglos (no son "solo visual": la regla de rediseño no aplica):
+- Trabajar en la rama **`desarrollo`** (también en GitHub). `main` es lo publicado: cada push a `main` despliega a Cloudflare Pages (~1–2 min). Para publicar: fast-forward de `main` a `desarrollo` y push, cuando el dueño lo pida.
+- La BD de Supabase es **una sola** para las dos ramas: una migración afecta al sitio publicado apenas se aplica. Hacerlas compatibles con el código que está en `main` (columnas nuevas opcionales, parámetros con `DEFAULT`) y aplicarlas antes de juntar las ramas.
+- Aplicar migraciones o cambiar datos en producción requiere permiso explícito del dueño. Él puede correrlas en el SQL Editor; en ese caso no quedan en el historial de migraciones de Supabase (el archivo sí queda en `supabase/migrations/`).
+- Para probar el admin: abrir un navegador visible (`agent-browser` con `AGENT_BROWSER_HEADED=1` en **todos** los comandos; si no, se reinicia y se pierde la sesión) y que el dueño inicie sesión ahí. Nunca pedir la contraseña por el chat.
 
-- [x] Quitar `<link rel="canonical">` y `og:url` fijos de `index.html` (ya los pone `src/utils/seo.ts` por ruta; los fijos hacen que los bots sin JS vean todas las rutas como la home)
-- [x] `Strict-Transport-Security: max-age=31536000; includeSubDomains` en `public/_headers` (regresión de la migración: Netlify lo ponía solo)
-- [x] Contradicción en `TermsPage.tsx` ("Productos y stock"): se resolvió agregando el estado a los singles (`products.condition`) y la escala en los Términos
-- [x] Datos: descripción de Magneton corregida a "Edición: Surging Sparks"; la del Booster Pack Cyberpunk ahora es la edición retail (12 cartas por sobre), sin la beta de Kickstarter; el lema del footer se queda en inglés por decisión del dueño, con `lang="en"`
+## Sesión del 1-nov-2026: auditoría SEO (hecho y publicado)
 
-- [x] Soft-404 en `/juegos/<slug>`, `/singles/:id` y `/productos/:id` inexistentes: las acciones lanzan `NotFoundError` (`src/utils/errors.ts`; un ID que no es UUID ni se consulta), los hooks no lo reintentan (`retryUnlessNotFound`) y la página muestra `NotFoundPage`. Mientras carga, `useSeo(null)` pone `noindex` con el canonical de la ruta. El HTTP sigue siendo 200 (Cloudflare Pages no da 404 real en un SPA sin prerender ni Functions)
+Auditoría SEO: **65/100** (antes 33/100 el 30-oct). Informe, plan y detalle en `C:\Users\Kevin\seo-audits\netrunnertcg.pages.dev-audit\` (`FULL-AUDIT-REPORT.md`, `ACTION-PLAN.md`, `findings/*.md`). Todo lo siguiente está en `main` y desplegado; se verificó en el sitio publicado y en el admin:
 
-- [x] JSON-LD de las Offer: `shippingDetails` (CL, días hábiles; preparación y tránsito en `src/constants/shipping.ts`, los mismos que muestra `/envios`; sin `shippingRate` porque Chilenvíos cotiza por comuna), `hasMerchantReturnPolicy` (`MerchantReturnNotPermitted`: sin retracto) y `seller` con el `@id` de la tienda. `address` (Concepción, Biobío) en el `OnlineStore` de `index.html`
+- **Canonical:** sin `<link rel="canonical">` ni `og:url` fijos en `index.html` (los pone `src/utils/seo.ts` por ruta)
+- **HSTS** en `public/_headers` (`max-age=31536000; includeSubDomains`; sin `preload` hasta tener el dominio definitivo)
+- **Estado de los singles** (`products.condition`, ver Base de datos): etiqueta en ficha, tarjetas, carrito, checkout y pedido; selector en el admin; escala en los Términos (resolvió la contradicción de "Productos y stock")
+- **Soft-404** en `/juegos/<slug>`, `/singles/:id` y `/productos/:id` inexistentes: las acciones lanzan `NotFoundError` (`src/utils/errors.ts`; un ID que no es UUID ni se consulta), los hooks no lo reintentan (`retryUnlessNotFound`) y la página muestra `NotFoundPage`. Mientras carga, `useSeo(null)` pone `noindex` con el canonical de la ruta. El HTTP sigue siendo 200 (Cloudflare Pages no da 404 real en un SPA sin prerender ni Functions)
+- **JSON-LD de las Offer:** `shippingDetails` (CL, días hábiles, sin `shippingRate` porque Chilenvíos cotiza por comuna; plazos en `src/constants/shipping.ts`: preparación 1–3 y tránsito 1–7, los mismos que muestra `/envios`), `hasMerchantReturnPolicy` (`MerchantReturnNotPermitted`: sin retracto) y `seller` con el `@id` de la tienda. `address` (Concepción, Biobío) en el `OnlineStore` de `index.html`
+- **Rendimiento:** solo `HomePage` y `NotFoundPage` en el paquete principal (el resto con `lazyPage` en el router); React y Supabase en chunks propios (`build.rolldownOptions.output.codeSplitting` en `vite.config.ts`; sin grupo `vendor` general, porque metía en la primera carga librerías de páginas diferidas). Primera carga: 957 → 765 kB (274 → 228 kB gzip). Sin portadas locales en `GameExpansions` (`/img/brands` no existía). Primera fila de `/productos`, `/singles` y `/juegos` sin `loading="lazy"`
+- **Móvil:** iconos del navbar con área táctil de 44x45 (`gap-[23px]` + `::before` de `.er-nav-icon`); zona táctil invisible en footer, redes, índice legal y "Volver a…" (`.nr-hit`, `.er-footer-link::before`, `.er-footer-social::before`). Etiquetas de 9–10 px → 12 px en el sitio público (decisión del dueño; el admin no se tocó). Quedan textos de 11 px
+- **Fecha "Última actualización"** en Preguntas frecuentes, Envíos y Cambios (prop `updatedAt` de `HelpShell`, constante `UPDATED_AT` en cada página; Términos y Privacidad la tienen en `LegalSections`). **Al editar el contenido de una de esas 5 páginas, actualizar su `UPDATED_AT`:** una fecha vieja da peor impresión que ninguna
+- **Datos (BD):** Magneton con "Edición: Surging Sparks"; Booster Pack Cyberpunk como edición retail (12 cartas por sobre), sin la beta de Kickstarter. El lema del footer ("Built for the TCG community") se queda en inglés por decisión del dueño, con `lang="en"`
 
-- [x] Rendimiento: solo `HomePage` y `NotFoundPage` van en el paquete principal (el resto de las rutas con `lazyPage`); React y Supabase en chunks propios (`build.rolldownOptions.output.codeSplitting` en `vite.config.ts`; sin grupo `vendor` general, porque metía en la primera carga librerías de páginas diferidas). JS de la primera carga: 957 → 765 kB (274 → 228 kB gzip). Sin portadas locales en `GameExpansions` (`/img/brands` no existía). La primera fila de `/productos`, `/singles` y `/juegos` carga sin `lazy`
-
-- [x] Móvil: iconos del navbar con área táctil de 44x45 (`gap-[23px]` + `::before` de `.er-nav-icon`); zona táctil invisible en enlaces del footer, redes, índice legal y "Volver a…" (`.nr-hit`, `.er-footer-link::before`, `.er-footer-social::before`). Etiquetas de 9–10 px subidas a 12 px en el sitio público (decisión del dueño; el admin no se tocó). Quedan textos de 11 px
-
-- [x] Fecha "Última actualización" en Preguntas frecuentes, Envíos y Cambios (prop `updatedAt` de `HelpShell`, constante `UPDATED_AT` en cada página; Términos y Privacidad la tienen en `LegalSections`). **Al editar el contenido de una de esas 5 páginas, actualizar su `UPDATED_AT`:** una fecha vieja da peor impresión que ninguna
-
-El prerender quedó para el lanzamiento (ver abajo). Lo que más frena es el catálogo (6 productos, todos agotados).
+**Siguiente:** lo que más frena el SEO ahora es el catálogo (7 productos, pocos con stock): subir productos. El prerender quedó para el lanzamiento (ver abajo). Volver a correr la auditoría cuando haya más catálogo o con el dominio `.cl`.
 
 ## Pendientes de contenido / backend
 

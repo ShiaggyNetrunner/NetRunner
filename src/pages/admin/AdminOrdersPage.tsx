@@ -2,11 +2,18 @@ import { useMemo, useState } from "react";
 
 import { ClipboardList, Search, Truck } from "lucide-react";
 
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { useAdminOrders } from "../../hooks/admin/orders/useAdminOrders";
 import { formatClp } from "../../utils/format";
 import { getOrderStatusLabel, getOrderStatusBadgeClass } from "../../constants/orderStatus";
+
+// Filtros que agrupan varios estados
+const STATUS_GROUPS: Record<string, string[]> = {
+    // Pagados que hay que mover: confirmar, preparar y despachar
+    "por-despachar": ["confirmed", "processing"],
+    pendientes: ["pending", "pending_payment"],
+};
 
 export const AdminOrdersPage = () => {
     // =====================================================
@@ -21,7 +28,17 @@ export const AdminOrdersPage = () => {
 
     const [search, setSearch] = useState("");
 
-    const [statusFilter, setStatusFilter] = useState("all");
+    // El estado va en la URL (?estado=...) para que el dashboard
+    // pueda enlazar a una vista ya filtrada
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const statusFilter = searchParams.get("estado") ?? "all";
+
+    const setStatusFilter = (value: string) => {
+        setSearchParams(value === "all" ? {} : { estado: value }, {
+            replace: true,
+        });
+    };
 
     // =====================================================
     // FECHA
@@ -46,7 +63,9 @@ export const AdminOrdersPage = () => {
 
         return orders.filter((order) => {
             const matchesStatus =
-                statusFilter === "all" || order.status === statusFilter;
+                statusFilter === "all" ||
+                (STATUS_GROUPS[statusFilter]?.includes(order.status) ??
+                    order.status === statusFilter);
 
             if (!matchesStatus) {
                 return false;
@@ -274,6 +293,14 @@ export const AdminOrdersPage = () => {
                         className="er-input er-mono er-cut-sm px-4 py-3 text-sm uppercase tracking-wider"
                     >
                         <option value="all">Todos los estados</option>
+
+                        <option value="por-despachar">
+                            Por despachar
+                        </option>
+
+                        <option value="pendientes">
+                            Pendientes (todos)
+                        </option>
 
                         <option value="pending">Pendiente</option>
 

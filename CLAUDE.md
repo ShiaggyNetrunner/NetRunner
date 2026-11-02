@@ -79,17 +79,17 @@ El Newsletter guarda los correos en `newsletter_subscribers`.
 ### Admin
 | Ruta | Página |
 |---|---|
-| `/admin` | AdminDashboardPage |
-| `/admin/pedidos` | AdminOrdersPage |
+| `/admin` | AdminDashboardPage (franja "pedidos por despachar" si hay pagados en Confirmado/En preparación; ventas del mes; estados e inventario cliqueables; "Acciones rápidas": agregar single/sellado, inventario, imágenes, mensajes sin leer. Stock crítico solo de productos activos) |
+| `/admin/pedidos` | AdminOrdersPage (filtro en la URL: `?estado=<status>`, o los grupos `por-despachar` y `pendientes`) |
 | `/admin/pedidos/:orderId` | AdminOrderDetailPage |
 | `/admin/productos` | AdminProductsPage |
 | `/admin/productos/:productId/editar` | AdminProductEditPage |
 | `/admin/catalogo` | AdminCatalogPage |
 | `/admin/catalogo/juegos` | AdminGamesPage |
 | `/admin/catalogo/sets` | AdminSetsPage |
-| `/admin/catalogo/cartas` | AdminCardsPage |
-| `/admin/catalogo/sellados` | AdminSealedProductsPage |
-| `/admin/inventario` | AdminInventoryPage |
+| `/admin/catalogo/cartas` | AdminCardsPage (`?nuevo=1` abre el formulario de creación) |
+| `/admin/catalogo/sellados` | AdminSealedProductsPage (`?nuevo=1` abre el formulario de creación) |
+| `/admin/inventario` | AdminInventoryPage (`?producto=<id>` abre el ajuste de ese producto) |
 | `/admin/clientes` | AdminCustomersPage |
 | `/admin/clientes/:customerId` | AdminCustomerDetailPage |
 | `/admin/mensajes` | AdminMessagesPage (mensajes de Contacto: leído/no leído, responder por correo, borrar; suscriptores del Newsletter: copiar correos, borrar) |

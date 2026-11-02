@@ -5,7 +5,10 @@ import {
     CheckCircle2,
     Clock3,
     DollarSign,
+    ImagePlus,
+    Mail,
     PackageCheck,
+    Plus,
     ShoppingBag,
     Truck,
     Users,
@@ -14,11 +17,19 @@ import {
 import { Link } from "react-router-dom";
 
 import { useAdminDashboard } from "../../hooks/admin/dashboard/useAdminDashboard";
+import { useAdminContactMessages } from "../../hooks/admin/messages/useAdminMessages";
 import { formatClp } from "../../utils/format";
 import { getOrderStatusLabel, getOrderStatusBadgeClass } from "../../constants/orderStatus";
 
 export const AdminDashboardPage = () => {
     const { data, isLoading, isError } = useAdminDashboard();
+
+    // Mensajes de Contacto sin leer (Acciones rápidas)
+    const { data: contactMessages = [] } = useAdminContactMessages();
+
+    const unreadMessages = contactMessages.filter(
+        (message) => !message.is_read
+    ).length;
 
     // ==========================================
     // FORMATOS
@@ -87,6 +98,22 @@ export const AdminDashboardPage = () => {
         0
     );
 
+    // Mes actual (hora local), según la fecha de pago
+    const now = new Date();
+
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    const monthPaidOrders = paidOrders.filter(
+        (order) => order.paid_at && new Date(order.paid_at) >= monthStart
+    );
+
+    const monthSales = monthPaidOrders.reduce(
+        (total, order) => total + Number(order.total_amount ?? 0),
+        0
+    );
+
+    const monthName = now.toLocaleDateString("es-CL", { month: "long" });
+
     // ==========================================
     // CLIENTES NUEVOS
     // ==========================================
@@ -103,15 +130,22 @@ export const AdminDashboardPage = () => {
     // INVENTARIO
     // ==========================================
 
-    const lowStockProducts = products.filter(
+    // Solo productos activos: los inactivos no se venden en la
+    // tienda, así que su stock no requiere atención
+    const activeProducts = products.filter((product) => product.active);
+
+    const lowStockProducts = activeProducts.filter(
         (product) => product.stock > 0 && product.stock <= 3
     );
 
-    const outOfStockProducts = products.filter(
+    const outOfStockProducts = activeProducts.filter(
         (product) => product.stock === 0
     );
 
-    const criticalStock = products.filter((product) => product.stock <= 3);
+    // Ya viene ordenado por stock ascendente (agotados primero)
+    const criticalStock = activeProducts.filter(
+        (product) => product.stock <= 3
+    );
 
     // ==========================================
     // PEDIDOS POR ESTADO
@@ -142,39 +176,49 @@ export const AdminDashboardPage = () => {
         (order) => order.status === "cancelled"
     ).length;
 
+    // Pagados que hay que mover (mismo grupo que el filtro
+    // "Por despachar" de /admin/pedidos)
+    const ordersToShip = confirmedOrders + processingOrders;
+
     const orderStatusItems = [
         {
             label: "Pendientes",
+            filter: "pendientes",
             value: pendingOrders,
             icon: Clock3,
             className: "text-[#ff9a1f]",
         },
         {
             label: "Confirmados",
+            filter: "confirmed",
             value: confirmedOrders,
             icon: CheckCircle2,
             className: "text-[#00f0ff]",
         },
         {
             label: "Preparando",
+            filter: "processing",
             value: processingOrders,
             icon: PackageCheck,
             className: "text-[#fcee0a]",
         },
         {
             label: "Enviados",
+            filter: "shipped",
             value: shippedOrders,
             icon: Truck,
             className: "text-[#7fa0ff]",
         },
         {
             label: "Entregados",
+            filter: "delivered",
             value: deliveredOrders,
             icon: CheckCircle2,
             className: "text-[#39ff88]",
         },
         {
             label: "Cancelados",
+            filter: "cancelled",
             value: cancelledOrders,
             icon: AlertTriangle,
             className: "text-[#ff2a6d]",
@@ -246,6 +290,44 @@ export const AdminDashboardPage = () => {
             </div>
 
             {/* ================================= */}
+            {/* POR DESPACHAR (solo si hay) */}
+            {/* ================================= */}
+
+            {ordersToShip > 0 && (
+                <Link
+                    to="/admin/pedidos?estado=por-despachar"
+                    className="er-frame er-accent-yellow er-cut group mb-8 block"
+                >
+                    <div className="er-inner er-cut flex flex-wrap items-center justify-between gap-4 p-5">
+                        <div className="flex items-center gap-4">
+                            <PackageCheck
+                                size={26}
+                                className="shrink-0 text-[#fcee0a]"
+                            />
+
+                            <div>
+                                <p className="text-xl font-bold uppercase tracking-wider text-white">
+                                    {ordersToShip === 1
+                                        ? "Tienes 1 pedido por despachar"
+                                        : `Tienes ${ordersToShip} pedidos por despachar`}
+                                </p>
+
+                                <p className="er-mono mt-1 text-[11px] text-gray-500">
+                                    Pagados, en estado Confirmado o En
+                                    preparación.
+                                </p>
+                            </div>
+                        </div>
+
+                        <span className="er-mono flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#fcee0a] transition group-hover:text-white">
+                            Ver pedidos
+                            <ArrowRight size={13} />
+                        </span>
+                    </div>
+                </Link>
+            )}
+
+            {/* ================================= */}
             {/* MÉTRICAS PRINCIPALES */}
             {/* ================================= */}
 
@@ -263,15 +345,16 @@ export const AdminDashboardPage = () => {
                         </div>
 
                         <p className="er-mono mt-4 text-[10px] uppercase tracking-[0.2em] text-gray-500">
-                            Ventas pagadas
+                            Ventas de {monthName}
                         </p>
 
                         <p className="mt-1 text-4xl font-bold text-[#fcee0a]">
-                            {formatClp(paidSales)}
+                            {formatClp(monthSales)}
                         </p>
 
                         <p className="er-mono mt-2 text-[11px] text-gray-500">
-                            {paidOrders.length} pedidos pagados
+                            {monthPaidOrders.length} pagados este mes · total{" "}
+                            {formatClp(paidSales)}
                         </p>
                     </div>
                 </div>
@@ -297,7 +380,7 @@ export const AdminDashboardPage = () => {
                         </p>
 
                         <p className="er-mono mt-2 text-[11px] text-gray-500">
-                            {confirmedOrders + processingOrders} requieren
+                            {ordersToShip} requieren
                             preparación
                         </p>
                     </div>
@@ -391,6 +474,10 @@ export const AdminDashboardPage = () => {
                 {/* ESTADOS DE PEDIDOS */}
                 {/* ================================= */}
 
+                {/* Columna izquierda: estados + acciones rápidas.
+                    self-start: mide solo lo que ocupa su contenido,
+                    sin estirarse a la altura del panel de inventario */}
+                <div className="flex flex-col gap-6 self-start">
                 <div className="er-frame er-accent-cyan er-cut">
                     <div className="er-inner er-cut h-full">
                         <div className="flex items-center justify-between border-b border-[#00f0ff]/20 p-5">
@@ -415,9 +502,10 @@ export const AdminDashboardPage = () => {
                                 const Icon = item.icon;
 
                                 return (
-                                    <div
+                                    <Link
                                         key={item.label}
-                                        className="bg-[#0d0d16] p-5 transition hover:bg-[#12121e]"
+                                        to={`/admin/pedidos?estado=${item.filter}`}
+                                        className="block bg-[#0d0d16] p-5 transition hover:bg-[#12121e]"
                                     >
                                         <Icon
                                             size={18}
@@ -433,11 +521,87 @@ export const AdminDashboardPage = () => {
                                         >
                                             {item.value}
                                         </p>
-                                    </div>
+                                    </Link>
                                 );
                             })}
                         </div>
                     </div>
+                </div>
+
+                {/* ================================= */}
+                {/* ACCIONES RÁPIDAS */}
+                {/* ================================= */}
+
+                <div className="er-frame er-accent-yellow er-cut">
+                    <div className="er-inner er-cut">
+                        <div className="border-b border-[#fcee0a]/20 p-5">
+                            <h2 className={panelTitle}>Acciones rápidas</h2>
+
+                            <p className={panelSubtitle}>
+                                Lo que más se usa, a un clic.
+                            </p>
+                        </div>
+
+                        <div className="grid gap-3 p-5 sm:grid-cols-2">
+                            <Link
+                                to="/admin/catalogo/cartas?nuevo=1"
+                                className="er-btn-primary er-cut-sm inline-flex items-center justify-center gap-2 px-5 py-3.5 text-base font-bold uppercase tracking-widest"
+                            >
+                                <Plus size={16} />
+                                Agregar single
+                            </Link>
+
+                            <Link
+                                to="/admin/catalogo/sellados?nuevo=1"
+                                className="er-btn-primary er-cut-sm inline-flex items-center justify-center gap-2 px-5 py-3.5 text-base font-bold uppercase tracking-widest"
+                            >
+                                <Plus size={16} />
+                                Agregar sellado
+                            </Link>
+
+                            <Link
+                                to="/admin/inventario"
+                                className="er-btn-ghost er-cut-sm inline-flex"
+                            >
+                                <span className="er-cut-sm inline-flex w-full items-center justify-center gap-2 px-5 py-3 text-sm font-bold uppercase tracking-widest">
+                                    <Boxes size={15} />
+                                    Ajustar inventario
+                                </span>
+                            </Link>
+
+                            <Link
+                                to="/admin/imagenes"
+                                className="er-btn-ghost er-cut-sm inline-flex"
+                            >
+                                <span className="er-cut-sm inline-flex w-full items-center justify-center gap-2 px-5 py-3 text-sm font-bold uppercase tracking-widest">
+                                    <ImagePlus size={15} />
+                                    Subir imágenes
+                                </span>
+                            </Link>
+
+                            {/* Mensajes de Contacto: destaca si hay sin leer */}
+                            <Link
+                                to="/admin/mensajes"
+                                className="er-btn-ghost er-cut-sm inline-flex sm:col-span-2"
+                            >
+                                <span className="er-cut-sm inline-flex w-full items-center justify-center gap-2 px-5 py-3 text-sm font-bold uppercase tracking-widest">
+                                    <Mail size={15} />
+
+                                    {unreadMessages > 0 ? (
+                                        <>
+                                            Mensajes sin leer
+                                            <span className="er-mono bg-[#ff2a6d] px-2 py-0.5 text-[12px] text-black">
+                                                {unreadMessages}
+                                            </span>
+                                        </>
+                                    ) : (
+                                        "Mensajes · al día"
+                                    )}
+                                </span>
+                            </Link>
+                        </div>
+                    </div>
+                </div>
                 </div>
 
                 {/* ================================= */}
@@ -466,8 +630,10 @@ export const AdminDashboardPage = () => {
                         {stockAttentionProducts.length > 0 ? (
                             <div className="divide-y divide-white/5">
                                 {stockAttentionProducts.map((product) => (
-                                    <div
+                                    <Link
                                         key={product.id}
+                                        to={`/admin/inventario?producto=${product.id}`}
+                                        title="Ajustar stock"
                                         className="flex items-center justify-between gap-5 p-4 transition hover:bg-[#ff2a6d]/5"
                                     >
                                         <div className="min-w-0">
@@ -495,7 +661,7 @@ export const AdminDashboardPage = () => {
                                                 unidades
                                             </p>
                                         </div>
-                                    </div>
+                                    </Link>
                                 ))}
                             </div>
                         ) : (

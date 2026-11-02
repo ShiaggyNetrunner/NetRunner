@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
     ArrowLeft,
@@ -12,7 +12,7 @@ import {
     X,
 } from "lucide-react";
 
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import toast from "react-hot-toast";
 
@@ -75,7 +75,20 @@ export const AdminSealedProductsPage = () => {
 
     const [setFilter, setSetFilter] = useState("all");
 
-    const [isCreating, setIsCreating] = useState(false);
+    // ?nuevo=1 (Acciones rápidas del dashboard) abre el
+    // formulario de creación al llegar
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const [isCreating, setIsCreating] = useState(
+        () => searchParams.get("nuevo") === "1"
+    );
+
+    // Se quita el parámetro para que al recargar no se reabra
+    useEffect(() => {
+        if (searchParams.has("nuevo")) {
+            setSearchParams({}, { replace: true });
+        }
+    }, [searchParams, setSearchParams]);
 
     const [editingId, setEditingId] = useState<string | null>(null);
 

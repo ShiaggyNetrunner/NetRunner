@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
     ArrowDown,
@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 
 import toast from "react-hot-toast";
+
+import { useSearchParams } from "react-router-dom";
 
 import { useAdminProducts } from "../../hooks/admin/products/useAdminProducts";
 
@@ -51,9 +53,20 @@ export const AdminInventoryPage = () => {
     // AJUSTE
     // =====================================================
 
+    // ?producto=<id> (desde el dashboard) abre el ajuste de
+    // ese producto al llegar
+    const [searchParams, setSearchParams] = useSearchParams();
+
     const [selectedProductId, setSelectedProductId] = useState<string | null>(
-        null
+        () => searchParams.get("producto")
     );
+
+    // Se quita el parámetro para que al recargar no se reabra
+    useEffect(() => {
+        if (searchParams.has("producto")) {
+            setSearchParams({}, { replace: true });
+        }
+    }, [searchParams, setSearchParams]);
 
     const [direction, setDirection] = useState<"in" | "out">("in");
 

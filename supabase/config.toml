@@ -432,6 +432,12 @@ verify_jwt = false
 import_map = "./functions/flow-return/deno.json"
 entrypoint = "./functions/flow-return/index.ts"
 
+[functions.order-shipped-email]
+enabled = true
+verify_jwt = false
+import_map = "./functions/order-shipped-email/deno.json"
+entrypoint = "./functions/order-shipped-email/index.ts"
+
 [functions.flow-reconcile]
 enabled = true
 verify_jwt = false

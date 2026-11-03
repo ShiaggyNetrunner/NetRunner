@@ -14,7 +14,7 @@ import { isEmailConfigured, sendEmail, type EmailMessage } from "./email.ts";
 // la confirmación del pago.
 // =====================================================
 
-const SHOP_ADDRESS = "Concepción, Región del Biobío, Chile";
+export const SHOP_ADDRESS = "Concepción, Región del Biobío, Chile";
 
 interface OrderRow {
     id: string;
@@ -33,7 +33,7 @@ interface OrderRow {
     customer: { full_name: string | null; email: string | null } | null;
 }
 
-interface ItemRow {
+export interface ItemRow {
     quantity: number;
     price: number | string;
     product: {
@@ -43,28 +43,28 @@ interface ItemRow {
     } | null;
 }
 
-const clp = (value: number | string | null | undefined) =>
+export const clp = (value: number | string | null | undefined) =>
     new Intl.NumberFormat("es-CL", {
         style: "currency",
         currency: "CLP",
         maximumFractionDigits: 0,
     }).format(Number(value ?? 0));
 
-const escapeHtml = (value: string) =>
+export const escapeHtml = (value: string) =>
     value
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
 
-const formatDate = (iso: string) =>
+export const formatDate = (iso: string) =>
     new Intl.DateTimeFormat("es-CL", {
         dateStyle: "long",
         timeStyle: "short",
         timeZone: "America/Santiago",
     }).format(new Date(iso));
 
-const itemName = (item: ItemRow) =>
+export const itemName = (item: ItemRow) =>
     item.product?.card?.name ??
     item.product?.sealed_product?.name ??
     "Producto";

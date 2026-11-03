@@ -6,6 +6,7 @@ import {
     Clock,
     Copy,
     CreditCard,
+    Mail,
     MapPin,
     Package,
     Save,
@@ -22,6 +23,7 @@ import toast from "react-hot-toast";
 import { useAdminOrder } from "../../hooks/admin/orders/useAdminOrder";
 
 import { useUpdateAdminOrderFulfillment } from "../../hooks/admin/orders/useUpdateAdminOrderFulfillment";
+import { useSendOrderShippedEmail } from "../../hooks/admin/orders/useSendOrderShippedEmail";
 import { formatClp } from "../../utils/format";
 import {
     getOrderStatusLabel,
@@ -120,6 +122,47 @@ export const AdminOrderDetailPage = () => {
     const { data: order, isLoading, isError } = useAdminOrder(orderId);
 
     const updateOrder = useUpdateAdminOrderFulfillment();
+
+    const shippedEmail = useSendOrderShippedEmail();
+
+    // =====================================================
+    // CORREO "TU PEDIDO VA EN CAMINO"
+    // =====================================================
+
+    const notifyShipped = async () => {
+        if (!orderId) {
+            return;
+        }
+
+        try {
+            const result = await shippedEmail.mutateAsync(orderId);
+
+            if (result.sent) {
+                toast.success(`Correo de envío enviado a ${result.to}.`);
+
+                return;
+            }
+
+            const reasons = {
+                not_configured:
+                    "No se envió el correo: faltan los secrets de correo en Supabase.",
+                no_email: "No se envió el correo: el cliente no tiene email.",
+                not_shipped:
+                    "No se envió el correo: el pedido no está marcado como enviado.",
+                no_tracking:
+                    "No se envió el correo: falta el número de seguimiento.",
+            };
+
+            toast.error(reasons[result.reason]);
+        } catch (error) {
+            console.error(error);
+
+            toast.error(
+                "No se pudo enviar el correo de envío. Prueba con \"Reenviar correo al cliente\".",
+                { duration: 8000 }
+            );
+        }
+    };
 
     const [trackingNumber, setTrackingNumber] = useState("");
 
@@ -238,6 +281,10 @@ export const AdminOrderDetailPage = () => {
             });
 
             toast.success("Pedido actualizado correctamente.");
+
+            if (next.status === "shipped") {
+                await notifyShipped();
+            }
         } catch (error) {
             console.error(error);
 
@@ -794,6 +841,24 @@ export const AdminOrderDetailPage = () => {
                                         Guardar seguimiento
                                     </button>
                                 )}
+
+                                {order.status === "shipped" && (
+                                    <button
+                                        type="button"
+                                        onClick={notifyShipped}
+                                        disabled={
+                                            shippedEmail.isPending ||
+                                            !order.shipping_tracking_number
+                                        }
+                                        className="er-cut-sm er-mono mt-3 flex w-full items-center justify-center gap-2 px-4 py-3 text-[11px] uppercase tracking-widest text-[#fcee0a] shadow-[inset_0_0_0_1px_rgba(252,238,10,0.4)] transition-colors hover:bg-[#fcee0a]/10 disabled:opacity-50"
+                                    >
+                                        <Mail size={14} />
+
+                                        {shippedEmail.isPending
+                                            ? "Enviando..."
+                                            : "Reenviar correo al cliente"}
+                                    </button>
+                                )}
                             </div>
                         )}
 
@@ -801,16 +866,30 @@ export const AdminOrderDetailPage = () => {
                             <button
                                 type="button"
                                 onClick={handleNextStatus}
-                                disabled={updateOrder.isPending}
+                                disabled={
+                                    updateOrder.isPending ||
+                                    shippedEmail.isPending
+                                }
                                 className="er-btn-primary er-cut-sm mt-6 flex w-full items-center justify-center gap-2 px-5 py-4 text-base font-bold uppercase tracking-widest"
                             >
                                 <Truck size={16} />
 
                                 {updateOrder.isPending
                                     ? "Actualizando..."
-                                    : nextStatus.label}
+                                    : shippedEmail.isPending
+                                      ? "Enviando correo..."
+                                      : nextStatus.label}
                             </button>
-                        ) : (
+                        ) : null}
+
+                        {nextStatus?.status === "shipped" && (
+                            <p className="er-mono mt-2 text-[11px] leading-4 text-gray-500">
+                                &gt; El cliente recibirá un correo con el número
+                                de seguimiento.
+                            </p>
+                        )}
+
+                        {!nextStatus && (
                             <div className="er-cut-sm mt-6 p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
                                 <p className="er-mono text-xs leading-5 text-gray-500">
                                     &gt; Este pedido no tiene una transición

@@ -19,6 +19,8 @@ import toast from "react-hot-toast";
 import { AdminInitialStockField } from "../../components/admin/inventory/AdminInitialStockField";
 import { useInitialStock } from "../../hooks/admin/inventory/useInitialStock";
 import { AdminSkuField } from "../../components/admin/AdminSkuField";
+import { stockColor } from "../../components/admin/inventory/stockColor";
+import { formatClp } from "../../utils/format";
 import { useAdminProducts } from "../../hooks/admin/products/useAdminProducts";
 import { buildSingleSku, makeUniqueSku } from "../../utils/sku";
 import { AdminImagePickerButton } from "../../components/admin/storage/AdminImagePickerButton";
@@ -1220,7 +1222,7 @@ export const AdminCardsPage = () => {
 
             <div className="er-frame er-accent-yellow er-cut">
                 <div className="er-inner er-cut overflow-x-auto">
-                    <table className="w-full min-w-[1000px]">
+                    <table className="w-full min-w-[1150px]">
                         <thead>
                             <tr className="border-b border-[#fcee0a]/20 bg-[#fcee0a]/[0.03]">
                                 <th className={`${th} text-left`}>Carta</th>
@@ -1232,6 +1234,8 @@ export const AdminCardsPage = () => {
                                 <th className={`${th} text-left`}>Número</th>
 
                                 <th className={`${th} text-left`}>Rareza</th>
+
+                                <th className={`${th} text-left`}>Tienda</th>
 
                                 <th className={`${th} text-right`}>Acción</th>
                             </tr>
@@ -1299,6 +1303,61 @@ export const AdminCardsPage = () => {
                                             </span>
                                         </td>
 
+                                        {/* TIENDA: precio y stock de cada producto de la carta */}
+
+                                        <td className="px-5 py-4">
+                                            {card.products?.length ? (
+                                                <div className="space-y-2">
+                                                    {card.products.map(
+                                                        (product) => (
+                                                            <Link
+                                                                key={product.id}
+                                                                to={`/admin/productos/${product.id}/editar`}
+                                                                title="Editar producto"
+                                                                className="group block"
+                                                            >
+                                                                <p className="text-base font-semibold text-[#fcee0a] transition-colors group-hover:text-white">
+                                                                    {formatClp(
+                                                                        product.price
+                                                                    )}
+                                                                </p>
+
+                                                                <p className="er-mono mt-0.5 text-[10px] uppercase tracking-widest text-gray-500">
+                                                                    {[
+                                                                        product.condition,
+                                                                        product.language,
+                                                                    ]
+                                                                        .filter(
+                                                                            Boolean
+                                                                        )
+                                                                        .join(
+                                                                            " · "
+                                                                        )}
+                                                                    {" · "}
+                                                                    <span
+                                                                        className={stockColor(
+                                                                            product.stock
+                                                                        )}
+                                                                    >
+                                                                        Stock{" "}
+                                                                        {
+                                                                            product.stock
+                                                                        }
+                                                                    </span>
+                                                                    {!product.active &&
+                                                                        " · Inactivo"}
+                                                                </p>
+                                                            </Link>
+                                                        )
+                                                    )}
+                                                </div>
+                                            ) : (
+                                                <span className="er-cut-sm er-mono inline-flex bg-[#ff2a6d]/10 px-3 py-1 text-[10px] uppercase tracking-widest text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)]">
+                                                    Sin producto
+                                                </span>
+                                            )}
+                                        </td>
+
                                         <td className="px-5 py-4 text-right">
                                             <button
                                                 type="button"
@@ -1317,7 +1376,7 @@ export const AdminCardsPage = () => {
                             ) : (
                                 <tr>
                                     <td
-                                        colSpan={6}
+                                        colSpan={7}
                                         className="px-5 py-16 text-center"
                                     >
                                         <CreditCard

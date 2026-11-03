@@ -17,6 +17,16 @@ export const getAdminCards =
                 description,
                 attributes,
 
+                products:products!products_card_id_fkey (
+                    id,
+                    sku,
+                    price,
+                    stock,
+                    active,
+                    condition,
+                    language
+                ),
+
                 images:card_images (
                     id,
                     image_url,

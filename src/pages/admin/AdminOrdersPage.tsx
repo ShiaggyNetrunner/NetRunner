@@ -15,6 +15,22 @@ const STATUS_GROUPS: Record<string, string[]> = {
     pendientes: ["pending", "pending_payment"],
 };
 
+// Pestañas del filtro de estado (con su conteo)
+const STATUS_TABS = [
+    { value: "all", label: "Todos" },
+    { value: "por-despachar", label: "Por despachar" },
+    { value: "pendientes", label: "Pendientes" },
+    { value: "confirmed", label: "Confirmado" },
+    { value: "processing", label: "En preparación" },
+    { value: "shipped", label: "Enviado" },
+    { value: "delivered", label: "Entregado" },
+    { value: "cancelled", label: "Cancelado" },
+];
+
+const matchesStatusFilter = (status: string, filter: string) =>
+    filter === "all" ||
+    (STATUS_GROUPS[filter]?.includes(status) ?? status === filter);
+
 export const AdminOrdersPage = () => {
     // =====================================================
     // PEDIDOS
@@ -59,15 +75,11 @@ export const AdminOrdersPage = () => {
     // =====================================================
 
     const filteredOrders = useMemo(() => {
-        const normalizedSearch = search.trim().toLowerCase();
+        // Sin el "#" con que se muestra el número del pedido
+        const normalizedSearch = search.trim().replace(/^#/, "").toLowerCase();
 
         return orders.filter((order) => {
-            const matchesStatus =
-                statusFilter === "all" ||
-                (STATUS_GROUPS[statusFilter]?.includes(order.status) ??
-                    order.status === statusFilter);
-
-            if (!matchesStatus) {
+            if (!matchesStatusFilter(order.status, statusFilter)) {
                 return false;
             }
 
@@ -110,8 +122,32 @@ export const AdminOrdersPage = () => {
         (order) => order.status === "delivered"
     ).length;
 
+    const statusTabs = STATUS_TABS.map((tab) => ({
+        ...tab,
+        count: orders.filter((order) =>
+            matchesStatusFilter(order.status, tab.value)
+        ).length,
+    }));
+
+    // Un filtro de la URL sin pestaña propia (p. ej. ?estado=pending)
+    const extraTab = STATUS_TABS.some((tab) => tab.value === statusFilter)
+        ? null
+        : {
+              value: statusFilter,
+              label: getOrderStatusLabel(statusFilter),
+              count: filteredOrders.length,
+          };
+
+    const tabClass = (isActive: boolean) =>
+        `er-mono er-cut-sm inline-flex items-center gap-2 px-3 py-2 text-[11px] uppercase tracking-widest transition-colors ${
+            isActive
+                ? "bg-[#00f0ff]/15 text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.6)]"
+                : "text-gray-500 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] hover:text-white"
+        }`;
+
     const summaryItems = [
         {
+            filter: "all",
             label: "Total pedidos",
             value: totalOrders,
             icon: ClipboardList,
@@ -120,6 +156,7 @@ export const AdminOrdersPage = () => {
             code: "ORD.01",
         },
         {
+            filter: "por-despachar",
             label: "Por preparar",
             value: pendingOrders,
             icon: ClipboardList,
@@ -128,6 +165,7 @@ export const AdminOrdersPage = () => {
             code: "ORD.02",
         },
         {
+            filter: "shipped",
             label: "Enviados",
             value: shippedOrders,
             icon: Truck,
@@ -136,6 +174,7 @@ export const AdminOrdersPage = () => {
             code: "ORD.03",
         },
         {
+            filter: "delivered",
             label: "Entregados",
             value: deliveredOrders,
             icon: Truck,
@@ -238,9 +277,12 @@ export const AdminOrdersPage = () => {
                     const Icon = item.icon;
 
                     return (
-                        <div
+                        <button
+                            type="button"
                             key={item.label}
-                            className={`er-frame er-cut ${item.accent}`}
+                            onClick={() => setStatusFilter(item.filter)}
+                            aria-pressed={statusFilter === item.filter}
+                            className={`er-frame er-cut er-card w-full text-left ${item.accent}`}
                         >
                             <div className="er-inner er-cut p-5">
                                 <div className="flex items-center justify-between">
@@ -261,7 +303,7 @@ export const AdminOrdersPage = () => {
                                     {item.value}
                                 </p>
                             </div>
-                        </div>
+                        </button>
                     );
                 })}
             </div>
@@ -271,8 +313,8 @@ export const AdminOrdersPage = () => {
             {/* ================================= */}
 
             <div className="er-frame er-accent-cyan er-cut mb-5">
-                <div className="er-inner er-cut flex flex-col gap-3 p-4 lg:flex-row">
-                    <div className="relative flex-1">
+                <div className="er-inner er-cut space-y-4 p-4">
+                    <div className="relative">
                         <Search
                             size={16}
                             className="absolute left-3 top-1/2 -translate-y-1/2 text-[#00f0ff]/60"
@@ -282,42 +324,32 @@ export const AdminOrdersPage = () => {
                             type="text"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Buscar pedido, cliente, email o courier..."
+                            placeholder="Buscar #pedido, cliente, email o courier..."
                             className="er-input er-mono er-cut-sm w-full py-3 pl-10 pr-4 text-sm"
                         />
                     </div>
 
-                    <select
-                        value={statusFilter}
-                        onChange={(event) => setStatusFilter(event.target.value)}
-                        className="er-input er-mono er-cut-sm px-4 py-3 text-sm uppercase tracking-wider"
-                    >
-                        <option value="all">Todos los estados</option>
+                    <div className="flex flex-wrap gap-2">
+                        {[...statusTabs, ...(extraTab ? [extraTab] : [])].map(
+                            (tab) => (
+                                <button
+                                    key={tab.value}
+                                    type="button"
+                                    onClick={() => setStatusFilter(tab.value)}
+                                    aria-pressed={statusFilter === tab.value}
+                                    className={tabClass(
+                                        statusFilter === tab.value
+                                    )}
+                                >
+                                    {tab.label}
 
-                        <option value="por-despachar">
-                            Por despachar
-                        </option>
-
-                        <option value="pendientes">
-                            Pendientes (todos)
-                        </option>
-
-                        <option value="pending">Pendiente</option>
-
-                        <option value="pending_payment">
-                            Pendiente de pago
-                        </option>
-
-                        <option value="confirmed">Confirmado</option>
-
-                        <option value="processing">En preparación</option>
-
-                        <option value="shipped">Enviado</option>
-
-                        <option value="delivered">Entregado</option>
-
-                        <option value="cancelled">Cancelado</option>
-                    </select>
+                                    <span className="opacity-70">
+                                        {tab.count}
+                                    </span>
+                                </button>
+                            )
+                        )}
+                    </div>
                 </div>
             </div>
 

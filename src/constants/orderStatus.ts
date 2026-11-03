@@ -52,3 +52,36 @@ export const getOrderStatusBadgeClass = (status: string) =>
 
 export const getOrderStatusTextClass = (status: string) =>
     STATUS_TEXT_CLASSES[status] ?? "text-gray-400";
+
+// =====================================================
+// ESTADOS DEL PAGO (tabla payments, los escribe Flow)
+// =====================================================
+
+const PAYMENT_STATUS_LABELS: Record<string, string> = {
+    initializing: "Iniciando",
+    initialized: "Esperando pago",
+    create_failed: "No se pudo crear",
+    authorized: "Pagado",
+    rejected: "Rechazado",
+    cancelled: "Anulado",
+    expired: "Vencido",
+    needs_review: "Revisar a mano",
+    verification_failed: "Verificación fallida",
+};
+
+// Pagos que hay que revisar antes de despachar
+const PAYMENT_ALERT_STATUSES = ["needs_review", "verification_failed"];
+
+export const getPaymentStatusLabel = (status: string) =>
+    PAYMENT_STATUS_LABELS[status] ?? status;
+
+export const isPaymentAlert = (status: string | null | undefined) =>
+    PAYMENT_ALERT_STATUSES.includes(status ?? "");
+
+export const getPaymentStatusTextClass = (status: string) => {
+    if (status === "authorized") return "text-[#39ff88]";
+    if (isPaymentAlert(status)) return "text-[#ff2a6d]";
+    if (status === "initializing" || status === "initialized")
+        return "text-[#ff9a1f]";
+    return "text-gray-400";
+};

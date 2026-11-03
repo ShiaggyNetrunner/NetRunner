@@ -3,10 +3,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
     ArrowLeft,
     BadgeCheck,
+    Clock,
+    Copy,
     CreditCard,
     MapPin,
     Package,
     Save,
+    TriangleAlert,
     Truck,
     UserRound,
     type LucideIcon,
@@ -20,7 +23,14 @@ import { useAdminOrder } from "../../hooks/admin/orders/useAdminOrder";
 
 import { useUpdateAdminOrderFulfillment } from "../../hooks/admin/orders/useUpdateAdminOrderFulfillment";
 import { formatClp } from "../../utils/format";
-import { getOrderStatusLabel, getOrderStatusTextClass } from "../../constants/orderStatus";
+import {
+    getOrderStatusLabel,
+    getOrderStatusTextClass,
+    getPaymentStatusLabel,
+    getPaymentStatusTextClass,
+    isPaymentAlert,
+} from "../../constants/orderStatus";
+import { CARD_CONDITION_INFO, isCardCondition } from "../../constants/conditions";
 
 // ==========================================
 // COMPONENTES DE APOYO
@@ -113,6 +123,9 @@ export const AdminOrderDetailPage = () => {
 
     const [trackingNumber, setTrackingNumber] = useState("");
 
+    // Hora al abrir la página (para saber si venció el plazo de pago)
+    const [openedAt] = useState(() => Date.now());
+
     useEffect(() => {
         if (order?.shipping_tracking_number) {
             setTrackingNumber(order.shipping_tracking_number);
@@ -126,6 +139,39 @@ export const AdminOrderDetailPage = () => {
 
     const formatDateTime = (value: string) => {
         return new Date(value).toLocaleString("es-CL");
+    };
+
+    // =====================================================
+    // COPIAR DIRECCIÓN (para la etiqueta de Chilenvíos)
+    // =====================================================
+
+    const handleCopyAddress = async () => {
+        if (!order) {
+            return;
+        }
+
+        const text = [
+            order.shipping_recipient_name,
+            order.shipping_recipient_rut &&
+                `RUT ${order.shipping_recipient_rut}`,
+            order.shipping_recipient_phone,
+            order.shipping_address_line1,
+            order.shipping_address_line2,
+            [order.shipping_city, order.shipping_state]
+                .filter(Boolean)
+                .join(", "),
+            order.shipping_country,
+        ]
+            .filter(Boolean)
+            .join("\n");
+
+        try {
+            await navigator.clipboard.writeText(text);
+
+            toast.success("Dirección copiada.");
+        } catch {
+            toast.error("No se pudo copiar la dirección.");
+        }
     };
 
     // =====================================================
@@ -279,6 +325,18 @@ export const AdminOrderDetailPage = () => {
         0
     );
 
+    const paymentAlert = isPaymentAlert(order.payment?.status);
+
+    // Plazo de pago: solo interesa mientras no esté pagado
+    const showPaymentDeadline =
+        !order.paid_at &&
+        Boolean(order.payment_expires_at) &&
+        (order.status === "pending" || order.status === "pending_payment");
+
+    const paymentExpired =
+        showPaymentDeadline &&
+        new Date(order.payment_expires_at!).getTime() < openedAt;
+
     // Posición en el flujo (-1 si el estado no pertenece a la secuencia)
     const currentStep = statusFlow.findIndex(
         (step) => step.key === order.status
@@ -380,6 +438,34 @@ export const AdminOrderDetailPage = () => {
                 </div>
             </div>
 
+            {/* ================================= */}
+            {/* AVISO DE PAGO A REVISAR */}
+            {/* ================================= */}
+
+            {paymentAlert && order.payment && (
+                <div className="er-frame er-accent-pink er-cut mb-8">
+                    <div className="er-inner er-cut flex items-start gap-4 bg-[#ff2a6d]/[0.06] p-5">
+                        <TriangleAlert
+                            size={22}
+                            className="mt-0.5 shrink-0 text-[#ff2a6d]"
+                        />
+
+                        <div>
+                            <p className="text-lg font-bold uppercase tracking-wider text-[#ff2a6d]">
+                                Pago a revisar:{" "}
+                                {getPaymentStatusLabel(order.payment.status)}
+                            </p>
+
+                            <p className="er-mono mt-1 text-xs leading-5 text-gray-400">
+                                &gt; Flow informó un resultado que no cuadra
+                                con el pedido. Revisa el pago en el panel de
+                                Flow antes de preparar o despachar.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <div className="grid gap-8 xl:grid-cols-[1fr_360px]">
                 {/* ================================= */}
                 {/* IZQUIERDA */}
@@ -396,7 +482,20 @@ export const AdminOrderDetailPage = () => {
                     >
                         <div className="grid gap-5 sm:grid-cols-2">
                             <Field label="Nombre">
-                                {order.customer?.full_name ?? "Sin nombre"}
+                                {order.customer_id ? (
+                                    <Link
+                                        to={`/admin/clientes/${order.customer_id}`}
+                                        className="transition-colors hover:text-[#00f0ff]"
+                                    >
+                                        {order.customer?.full_name ??
+                                            "Sin nombre"}
+                                        <span className="er-mono ml-2 text-[10px] uppercase tracking-widest text-[#00f0ff]/70">
+                                            Ver ficha →
+                                        </span>
+                                    </Link>
+                                ) : (
+                                    order.customer?.full_name ?? "Sin nombre"
+                                )}
                             </Field>
 
                             <Field label="Email">
@@ -473,6 +572,17 @@ export const AdminOrderDetailPage = () => {
                                 </p>
                             </div>
                         </div>
+
+                        {order.shipping_address_line1 && (
+                            <button
+                                type="button"
+                                onClick={handleCopyAddress}
+                                className="er-cut-sm er-mono mt-6 inline-flex items-center gap-2 px-4 py-2.5 text-[11px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)] transition-colors hover:bg-[#00f0ff]/10"
+                            >
+                                <Copy size={14} />
+                                Copiar dirección
+                            </button>
+                        )}
                     </Panel>
 
                     {/* PRODUCTOS */}
@@ -518,9 +628,40 @@ export const AdminOrderDetailPage = () => {
                                         </div>
 
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-lg font-semibold uppercase tracking-wide text-gray-200">
-                                                {name ?? "Producto"}
-                                            </p>
+                                            {product?.id ? (
+                                                <Link
+                                                    to={`/admin/productos/${product.id}/editar`}
+                                                    className="text-lg font-semibold uppercase tracking-wide text-gray-200 transition-colors hover:text-[#fcee0a]"
+                                                >
+                                                    {name ?? "Producto"}
+                                                </Link>
+                                            ) : (
+                                                <p className="text-lg font-semibold uppercase tracking-wide text-gray-200">
+                                                    {name ?? "Producto"}
+                                                </p>
+                                            )}
+
+                                            {single &&
+                                                (product?.condition ||
+                                                    product?.language) && (
+                                                    <div className="mt-2 flex flex-wrap gap-2">
+                                                        {product?.condition && (
+                                                            <span className="er-cut-sm er-mono bg-[#00f0ff]/10 px-2 py-0.5 text-[11px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.5)]">
+                                                                {product.condition}
+                                                                {isCardCondition(
+                                                                    product.condition
+                                                                ) &&
+                                                                    ` · ${CARD_CONDITION_INFO[product.condition].name}`}
+                                                            </span>
+                                                        )}
+
+                                                        {product?.language && (
+                                                            <span className="er-cut-sm er-mono px-2 py-0.5 text-[11px] uppercase tracking-widest text-gray-300 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2)]">
+                                                                {product.language}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                )}
 
                                             <p className="er-mono mt-1 text-[10px] text-gray-600">
                                                 {product?.sku}
@@ -557,7 +698,15 @@ export const AdminOrderDetailPage = () => {
                         {order.payment ? (
                             <div className="grid gap-5 sm:grid-cols-2">
                                 <Field label="Estado">
-                                    {order.payment.status}
+                                    <span
+                                        className={`uppercase ${getPaymentStatusTextClass(
+                                            order.payment.status
+                                        )}`}
+                                    >
+                                        {getPaymentStatusLabel(
+                                            order.payment.status
+                                        )}
+                                    </span>
                                 </Field>
 
                                 <Field label="Monto">
@@ -671,13 +820,66 @@ export const AdminOrderDetailPage = () => {
                         )}
                     </Panel>
 
+                    {/* FECHAS */}
+
+                    <Panel
+                        title="Fechas"
+                        icon={Clock}
+                        accent="cyan"
+                        code="LOG.06"
+                    >
+                        <div className="space-y-4">
+                            <Field label="Creado">
+                                <span className="er-mono text-base">
+                                    {formatDateTime(order.created_at)}
+                                </span>
+                            </Field>
+
+                            <Field label="Pagado">
+                                <span
+                                    className={`er-mono text-base ${
+                                        order.paid_at
+                                            ? "text-[#39ff88]"
+                                            : "text-gray-500"
+                                    }`}
+                                >
+                                    {order.paid_at
+                                        ? formatDateTime(order.paid_at)
+                                        : "Sin pago"}
+                                </span>
+                            </Field>
+
+                            {showPaymentDeadline && (
+                                <Field
+                                    label={
+                                        paymentExpired
+                                            ? "Plazo de pago (vencido)"
+                                            : "Plazo de pago"
+                                    }
+                                >
+                                    <span
+                                        className={`er-mono text-base ${
+                                            paymentExpired
+                                                ? "text-[#ff2a6d]"
+                                                : "text-[#ff9a1f]"
+                                        }`}
+                                    >
+                                        {formatDateTime(
+                                            order.payment_expires_at!
+                                        )}
+                                    </span>
+                                </Field>
+                            )}
+                        </div>
+                    </Panel>
+
                     {/* ENVÍO */}
 
                     <Panel
                         title="Envío"
                         icon={Truck}
                         accent="pink"
-                        code="SHP.06"
+                        code="SHP.07"
                     >
                         <div className="space-y-4">
                             <Field label="Courier">

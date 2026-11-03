@@ -16,6 +16,11 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import toast from "react-hot-toast";
 
+import { AdminInitialStockField } from "../../components/admin/inventory/AdminInitialStockField";
+import { useInitialStock } from "../../hooks/admin/inventory/useInitialStock";
+import { AdminSkuField } from "../../components/admin/AdminSkuField";
+import { useAdminProducts } from "../../hooks/admin/products/useAdminProducts";
+import { buildSealedSku, makeUniqueSku } from "../../utils/sku";
 import { AdminImagePickerButton } from "../../components/admin/storage/AdminImagePickerButton";
 import { AdminGalleryEditor } from "../../components/admin/AdminGalleryEditor";
 import { AdminFormSection } from "../../components/admin/AdminFormSection";
@@ -68,6 +73,14 @@ export const AdminSealedProductsPage = () => {
     const updateSealed = useUpdateAdminSealedProduct();
 
     const createCommercial = useCreateSealedCommercialProduct();
+
+    const {
+        initialStock,
+        setInitialStock,
+        parseInitialStock,
+        loadInitialStock,
+        isLoadingStock,
+    } = useInitialStock();
 
     const [search, setSearch] = useState("");
 
@@ -126,6 +139,31 @@ export const AdminSealedProductsPage = () => {
 
     const [active, setActive] = useState(true);
 
+    // ==========================================
+    // SKU AUTOMÁTICO (hasta que se edite a mano)
+    // ==========================================
+
+    const { data: allProducts = [] } = useAdminProducts();
+
+    const [skuTouched, setSkuTouched] = useState(false);
+
+    const autoSku = useMemo(() => {
+        const game = games.find((item) => item.id === gameId);
+
+        const set = sets.find((item) => item.id === setId);
+
+        if (!game || !set) {
+            return "";
+        }
+
+        return makeUniqueSku(
+            buildSealedSku({ game, set, type, language }),
+            allProducts.map((product) => product.sku)
+        );
+    }, [games, sets, gameId, setId, type, language, allProducts]);
+
+    const effectiveSku = skuTouched ? sku : autoSku;
+
     // Producto en tienda del sellado que se está editando (si ya tiene)
     const editingStoreProduct = editingId
         ? (sealedProducts.find((product) => product.id === editingId)
@@ -151,6 +189,8 @@ export const AdminSealedProductsPage = () => {
     }, [sets, gameFilter]);
 
     const resetForm = () => {
+        setInitialStock("");
+        setSkuTouched(false);
         setGameId("");
         setSetId("");
         setName("");
@@ -175,7 +215,7 @@ export const AdminSealedProductsPage = () => {
 
     // Mismas reglas que en Cartas; devuelve null si algo falta
     const validateCommercial = (): SealedCommercialData | null => {
-        if (!sku.trim()) {
+        if (!effectiveSku.trim()) {
             toast.error("Ingresa el SKU del producto.");
             return null;
         }
@@ -217,7 +257,7 @@ export const AdminSealedProductsPage = () => {
         }
 
         return {
-            sku: sku.trim(),
+            sku: effectiveSku.trim(),
             language,
             price: normalizedPrice,
             weightGrams: normalizedWeight,
@@ -255,8 +295,14 @@ export const AdminSealedProductsPage = () => {
             return;
         }
 
+        const stockQuantity = parseInitialStock();
+
+        if (stockQuantity === null) {
+            return;
+        }
+
         try {
-            await createSealed.mutateAsync({
+            const created = await createSealed.mutateAsync({
                 setId,
                 name: name.trim(),
                 type: type.trim(),
@@ -266,7 +312,18 @@ export const AdminSealedProductsPage = () => {
                 commercial,
             });
 
-            toast.success("Sellado y producto creados correctamente.");
+            const stockLoaded = await loadInitialStock(
+                created.product_id,
+                stockQuantity
+            );
+
+            if (stockLoaded) {
+                toast.success(
+                    stockQuantity > 0
+                        ? `Sellado creado con ${stockQuantity} en stock.`
+                        : "Sellado y producto creados (sin stock)."
+                );
+            }
 
             resetForm();
         } catch (error) {
@@ -329,6 +386,12 @@ export const AdminSealedProductsPage = () => {
             return;
         }
 
+        const stockQuantity = commercial ? parseInitialStock() : 0;
+
+        if (stockQuantity === null) {
+            return;
+        }
+
         try {
             await updateSealed.mutateAsync({
                 id: editingId,
@@ -340,18 +403,27 @@ export const AdminSealedProductsPage = () => {
                 galleryImages,
             });
 
+            let stockLoaded = true;
+
             if (commercial) {
-                await createCommercial.mutateAsync({
+                const createdProduct = await createCommercial.mutateAsync({
                     sealedProductId: editingId,
                     commercial,
                 });
+
+                stockLoaded = await loadInitialStock(
+                    createdProduct.id,
+                    stockQuantity
+                );
             }
 
-            toast.success(
-                commercial
-                    ? "Sellado actualizado y producto creado correctamente."
-                    : "Producto sellado actualizado correctamente."
-            );
+            if (stockLoaded) {
+                toast.success(
+                    commercial
+                        ? "Sellado actualizado y producto creado correctamente."
+                        : "Producto sellado actualizado correctamente."
+                );
+            }
 
             resetForm();
         } catch (error) {
@@ -730,19 +802,17 @@ export const AdminSealedProductsPage = () => {
                                     )}
 
                                     <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                                        <label>
-                                            <span className={labelClass}>SKU</span>
-
-                                            <input
-                                                type="text"
-                                                value={sku}
-                                                onChange={(event) =>
-                                                    setSku(event.target.value)
-                                                }
-                                                placeholder="Ej: CP-WTNC-SD-01"
-                                                className={inputClass}
-                                            />
-                                        </label>
+                                        <AdminSkuField
+                                            value={effectiveSku}
+                                            isAuto={!skuTouched}
+                                            onChange={(value) => {
+                                                setSku(value);
+                                                setSkuTouched(true);
+                                            }}
+                                            onRegenerate={() => setSkuTouched(false)}
+                                            labelClass={labelClass}
+                                            inputClass={inputClass}
+                                        />
 
                                         <label>
                                             <span className={labelClass}>Idioma</span>
@@ -873,18 +943,10 @@ export const AdminSealedProductsPage = () => {
                                         </div>
                                     </label>
 
-                                    <div className="er-cut-sm mt-5 bg-[#fcee0a]/[0.04] p-4 shadow-[inset_0_0_0_1px_rgba(252,238,10,0.3)]">
-                                        <p className="er-mono text-[10px] uppercase tracking-widest text-[#fcee0a]">
-                                            Stock inicial: 0
-                                        </p>
-
-                                        <p className="er-mono mt-2 text-xs leading-5 text-gray-500">
-                                            &gt; Después de guardar, agrega
-                                            existencias desde Inventario para
-                                            que quede registrado el movimiento
-                                            inicial.
-                                        </p>
-                                    </div>
+                                    <AdminInitialStockField
+                                        value={initialStock}
+                                        onChange={setInitialStock}
+                                    />
                                 </AdminFormSection>
                             </>
                         )}
@@ -895,7 +957,8 @@ export const AdminSealedProductsPage = () => {
                             disabled={
                                 createSealed.isPending ||
                                 updateSealed.isPending ||
-                                createCommercial.isPending
+                                createCommercial.isPending ||
+                                isLoadingStock
                             }
                             className="er-btn-primary er-cut-sm mt-7 inline-flex items-center gap-2 px-5 py-3 text-base font-bold uppercase tracking-widest"
                         >

@@ -1,11 +1,27 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { Boxes, Package, Pencil, RotateCcw, Search, Trash2 } from "lucide-react";
+import {
+    Boxes,
+    History,
+    Minus,
+    Package,
+    Pencil,
+    Plus,
+    RotateCcw,
+    Search,
+    Trash2,
+} from "lucide-react";
 
 import toast from "react-hot-toast";
 
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
+import {
+    AdminStockAdjustPanel,
+    type StockDirection,
+} from "../../components/admin/inventory/AdminStockAdjustPanel";
+import { stockColor } from "../../components/admin/inventory/stockColor";
+import { AdminInventoryMovements } from "../../components/admin/inventory/AdminInventoryMovements";
 import { useAdminProducts } from "../../hooks/admin/products/useAdminProducts";
 import { useSetAdminProductActive } from "../../hooks/admin/products/useSetAdminProductActive";
 import { formatClp } from "../../utils/format";
@@ -54,6 +70,55 @@ export const AdminProductsPage = () => {
     const [typeFilter, setTypeFilter] = useState("all");
 
     const [statusFilter, setStatusFilter] = useState("all");
+
+    const [stockFilter, setStockFilter] = useState("all");
+
+    // =====================================================
+    // PESTAÑA Y AJUSTE DE STOCK
+    // ?vista=movimientos abre el historial; ?producto=<id>
+    // (desde el dashboard o la edición) abre el ajuste
+    // =====================================================
+
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const view =
+        searchParams.get("vista") === "movimientos" ? "movements" : "products";
+
+    const setView = (value: "products" | "movements") => {
+        setSearchParams(value === "movements" ? { vista: "movimientos" } : {}, {
+            replace: true,
+        });
+    };
+
+    const [adjusting, setAdjusting] = useState<{
+        id: string;
+        direction: StockDirection;
+    } | null>(() => {
+        const id = searchParams.get("producto");
+
+        return id ? { id, direction: "in" } : null;
+    });
+
+    // Se quita el parámetro para que al recargar no se reabra
+    useEffect(() => {
+        if (searchParams.has("producto")) {
+            const next = new URLSearchParams(searchParams);
+
+            next.delete("producto");
+
+            setSearchParams(next, { replace: true });
+        }
+    }, [searchParams, setSearchParams]);
+
+    const openAdjustment = (id: string, direction: StockDirection) => {
+        setAdjusting({ id, direction });
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    const adjustingProduct = adjusting
+        ? products.find((product) => product.id === adjusting.id) ?? null
+        : null;
 
     // =====================================================
     // NOMBRE + IMAGEN
@@ -130,7 +195,20 @@ export const AdminProductsPage = () => {
                 (statusFilter === "active" && product.active) ||
                 (statusFilter === "inactive" && !product.active);
 
-            if (!matchesGame || !matchesType || !matchesStatus) {
+            const matchesStock =
+                stockFilter === "all" ||
+                (stockFilter === "available" && product.stock > 0) ||
+                (stockFilter === "low" &&
+                    product.stock > 0 &&
+                    product.stock <= 3) ||
+                (stockFilter === "out" && product.stock === 0);
+
+            if (
+                !matchesGame ||
+                !matchesType ||
+                !matchesStatus ||
+                !matchesStock
+            ) {
                 return false;
             }
 
@@ -150,7 +228,7 @@ export const AdminProductsPage = () => {
                 language.includes(normalizedSearch)
             );
         });
-    }, [products, search, gameFilter, typeFilter, statusFilter]);
+    }, [products, search, gameFilter, typeFilter, statusFilter, stockFilter]);
 
     // =====================================================
     // ESTADÍSTICAS
@@ -170,6 +248,11 @@ export const AdminProductsPage = () => {
 
     const summaryItems = [
         {
+            onClick: () => {
+                setStatusFilter("all");
+                setStockFilter("all");
+            },
+            active: statusFilter === "all" && stockFilter === "all",
             label: "Total productos",
             value: totalProducts,
             icon: Package,
@@ -178,6 +261,11 @@ export const AdminProductsPage = () => {
             code: "PRD.01",
         },
         {
+            onClick: () => {
+                setStatusFilter("active");
+                setStockFilter("all");
+            },
+            active: statusFilter === "active" && stockFilter === "all",
             label: "Activos",
             value: activeProducts,
             icon: Package,
@@ -186,20 +274,30 @@ export const AdminProductsPage = () => {
             code: "PRD.02",
         },
         {
+            onClick: () => {
+                setStatusFilter("all");
+                setStockFilter("low");
+            },
+            active: stockFilter === "low",
             label: "Stock bajo",
             value: lowStockProducts,
             icon: Boxes,
             accent: "er-accent-yellow",
             text: "text-[#fcee0a]",
-            code: "INV.03",
+            code: "PRD.03",
         },
         {
+            onClick: () => {
+                setStatusFilter("all");
+                setStockFilter("out");
+            },
+            active: stockFilter === "out",
             label: "Sin stock",
             value: outOfStockProducts,
             icon: Boxes,
             accent: "er-accent-pink",
             text: "text-[#ff2a6d]",
-            code: "INV.04",
+            code: "PRD.04",
         },
     ];
 
@@ -209,6 +307,16 @@ export const AdminProductsPage = () => {
 
     const th =
         "er-mono px-5 py-4 text-[10px] font-normal uppercase tracking-[0.2em] text-[#00f0ff]/70";
+
+    const tabClass = (isActive: boolean) =>
+        `er-cut-sm inline-flex items-center gap-2 px-5 py-3 text-base font-bold uppercase tracking-widest transition-colors ${
+            isActive
+                ? "bg-[#fcee0a] text-black"
+                : "text-gray-400 shadow-[inset_0_0_0_1px_rgba(0,240,255,0.35)] hover:text-[#00f0ff]"
+        }`;
+
+    const stockButton =
+        "er-cut-sm inline-flex h-8 w-8 items-center justify-center transition-colors disabled:cursor-not-allowed disabled:opacity-30";
 
     // =====================================================
     // CARGANDO
@@ -281,7 +389,8 @@ export const AdminProductsPage = () => {
                 </h1>
 
                 <p className="er-mono mt-3 text-sm text-gray-400">
-                    &gt; Gestiona los productos disponibles en NetRunner
+                    &gt; Precios, stock y publicación de los productos de la
+                    tienda
                     <span className="er-blink text-[#fcee0a]">_</span>
                 </p>
             </div>
@@ -295,9 +404,15 @@ export const AdminProductsPage = () => {
                     const Icon = item.icon;
 
                     return (
-                        <div
+                        <button
+                            type="button"
                             key={item.label}
-                            className={`er-frame er-cut ${item.accent}`}
+                            onClick={() => {
+                                item.onClick();
+                                setView("products");
+                            }}
+                            aria-pressed={item.active && view === "products"}
+                            className={`er-frame er-cut er-card w-full text-left ${item.accent}`}
                         >
                             <div className="er-inner er-cut p-5">
                                 <div className="flex items-center justify-between">
@@ -318,17 +433,59 @@ export const AdminProductsPage = () => {
                                     {item.value}
                                 </p>
                             </div>
-                        </div>
+                        </button>
                     );
                 })}
             </div>
+
+            {/* ================================= */}
+            {/* PESTAÑAS */}
+            {/* ================================= */}
+
+            <div className="mb-5 flex flex-wrap gap-3">
+                <button
+                    type="button"
+                    onClick={() => setView("products")}
+                    className={tabClass(view === "products")}
+                >
+                    <Package size={16} />
+                    Productos
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => setView("movements")}
+                    className={tabClass(view === "movements")}
+                >
+                    <History size={16} />
+                    Movimientos de stock
+                </button>
+            </div>
+
+            {view === "movements" ? (
+                <AdminInventoryMovements />
+            ) : (
+            <>
+            {/* ================================= */}
+            {/* AJUSTE DE STOCK */}
+            {/* ================================= */}
+
+            {adjusting && adjustingProduct && (
+                <AdminStockAdjustPanel
+                    key={`${adjusting.id}-${adjusting.direction}`}
+                    product={adjustingProduct}
+                    name={getProductName(adjustingProduct)}
+                    initialDirection={adjusting.direction}
+                    onClose={() => setAdjusting(null)}
+                />
+            )}
 
             {/* ================================= */}
             {/* FILTROS */}
             {/* ================================= */}
 
             <div className="er-frame er-accent-cyan er-cut mb-5">
-                <div className="er-inner er-cut grid gap-3 p-4 lg:grid-cols-[1fr_220px_220px_220px]">
+                <div className="er-inner er-cut grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-[1fr_repeat(4,180px)]">
                     <div className="relative flex-1">
                         <Search
                             size={16}
@@ -382,6 +539,20 @@ export const AdminProductsPage = () => {
                         <option value="active">Activos</option>
 
                         <option value="inactive">Inactivos</option>
+                    </select>
+
+                    <select
+                        value={stockFilter}
+                        onChange={(event) => setStockFilter(event.target.value)}
+                        className="er-input er-mono er-cut-sm px-4 py-3 text-sm uppercase tracking-wider"
+                    >
+                        <option value="all">Todo el stock</option>
+
+                        <option value="available">Con stock</option>
+
+                        <option value="low">Stock bajo</option>
+
+                        <option value="out">Sin stock</option>
                     </select>
                 </div>
             </div>
@@ -553,18 +724,52 @@ export const AdminProductsPage = () => {
 
                                             {/* STOCK */}
 
-                                            <td className="px-5 py-4 text-right">
-                                                <p
-                                                    className={`text-2xl font-bold ${
-                                                        product.stock === 0
-                                                            ? "text-[#ff2a6d]"
-                                                            : product.stock <= 3
-                                                              ? "text-[#fcee0a]"
-                                                              : "text-gray-300"
-                                                    }`}
-                                                >
-                                                    {product.stock}
-                                                </p>
+                                            <td className="px-5 py-4">
+                                                <div className="flex items-center justify-end gap-3">
+                                                    <p
+                                                        className={`text-2xl font-bold ${stockColor(
+                                                            product.stock
+                                                        )}`}
+                                                    >
+                                                        {product.stock}
+                                                    </p>
+
+                                                    <div className="flex flex-col gap-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                openAdjustment(
+                                                                    product.id,
+                                                                    "in"
+                                                                )
+                                                            }
+                                                            aria-label={`Entrada de stock: ${name}`}
+                                                            title="Entrada de stock"
+                                                            className={`${stockButton} text-[#39ff88] shadow-[inset_0_0_0_1px_rgba(57,255,136,0.5)] hover:bg-[#39ff88]/10`}
+                                                        >
+                                                            <Plus size={14} />
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                openAdjustment(
+                                                                    product.id,
+                                                                    "out"
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                product.stock ===
+                                                                0
+                                                            }
+                                                            aria-label={`Salida de stock: ${name}`}
+                                                            title="Salida de stock"
+                                                            className={`${stockButton} text-[#ff2a6d] shadow-[inset_0_0_0_1px_rgba(255,42,109,0.5)] hover:bg-[#ff2a6d]/10`}
+                                                        >
+                                                            <Minus size={14} />
+                                                        </button>
+                                                    </div>
+                                                </div>
                                             </td>
 
                                             {/* ESTADO */}
@@ -692,6 +897,8 @@ export const AdminProductsPage = () => {
                     </table>
                 </div>
             </div>
+            </>
+            )}
 
             {/* ================================= */}
             {/* FRANJA INFERIOR */}

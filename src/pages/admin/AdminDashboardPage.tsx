@@ -560,12 +560,12 @@ export const AdminDashboardPage = () => {
                             </Link>
 
                             <Link
-                                to="/admin/inventario"
+                                to="/admin/productos"
                                 className="er-btn-ghost er-cut-sm inline-flex"
                             >
                                 <span className="er-cut-sm inline-flex w-full items-center justify-center gap-2 px-5 py-3 text-sm font-bold uppercase tracking-widest">
                                     <Boxes size={15} />
-                                    Ajustar inventario
+                                    Ajustar stock
                                 </span>
                             </Link>
 
@@ -621,8 +621,8 @@ export const AdminDashboardPage = () => {
                                 </p>
                             </div>
 
-                            <Link to="/admin/inventario" className={panelLink}>
-                                Ver inventario
+                            <Link to="/admin/productos" className={panelLink}>
+                                Ver productos
                                 <ArrowRight size={13} />
                             </Link>
                         </div>
@@ -632,7 +632,7 @@ export const AdminDashboardPage = () => {
                                 {stockAttentionProducts.map((product) => (
                                     <Link
                                         key={product.id}
-                                        to={`/admin/inventario?producto=${product.id}`}
+                                        to={`/admin/productos?producto=${product.id}`}
                                         title="Ajustar stock"
                                         className="flex items-center justify-between gap-5 p-4 transition hover:bg-[#ff2a6d]/5"
                                     >

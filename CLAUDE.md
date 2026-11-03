@@ -82,14 +82,14 @@ El Newsletter guarda los correos en `newsletter_subscribers`.
 | `/admin` | AdminDashboardPage (franja "pedidos por despachar" si hay pagados en Confirmado/En preparación; ventas del mes; estados e inventario cliqueables; "Acciones rápidas": agregar single/sellado, inventario, imágenes, mensajes sin leer. Stock crítico solo de productos activos) |
 | `/admin/pedidos` | AdminOrdersPage (filtro en la URL: `?estado=<status>`, o los grupos `por-despachar` y `pendientes`) |
 | `/admin/pedidos/:orderId` | AdminOrderDetailPage |
-| `/admin/productos` | AdminProductsPage |
+| `/admin/productos` | AdminProductsPage (precio, publicación y stock en una sola tabla: botones + / − abren el ajuste de stock, `AdminStockAdjustPanel`; `?producto=<id>` lo abre al llegar; pestaña "Movimientos de stock" con `?vista=movimientos`, `AdminInventoryMovements`) |
 | `/admin/productos/:productId/editar` | AdminProductEditPage |
 | `/admin/catalogo` | AdminCatalogPage |
 | `/admin/catalogo/juegos` | AdminGamesPage |
 | `/admin/catalogo/sets` | AdminSetsPage |
-| `/admin/catalogo/cartas` | AdminCardsPage (`?nuevo=1` abre el formulario de creación) |
-| `/admin/catalogo/sellados` | AdminSealedProductsPage (`?nuevo=1` abre el formulario de creación) |
-| `/admin/inventario` | AdminInventoryPage (`?producto=<id>` abre el ajuste de ese producto) |
+| `/admin/catalogo/cartas` | AdminCardsPage (`?nuevo=1` abre el formulario de creación; campo "Stock inicial": tras crear, `useInitialStock` lo registra con `admin_adjust_product_stock`, motivo "Stock inicial") |
+| `/admin/catalogo/sellados` | AdminSealedProductsPage (`?nuevo=1` abre el formulario de creación; mismo campo "Stock inicial" al crear el sellado o su producto comercial) |
+| `/admin/inventario` | Redirige a `/admin/productos` conservando `?producto=` (`AdminInventoryRedirect`; Inventario se juntó con Productos el 2-nov-2026) |
 | `/admin/clientes` | AdminCustomersPage |
 | `/admin/clientes/:customerId` | AdminCustomerDetailPage |
 | `/admin/mensajes` | AdminMessagesPage (mensajes de Contacto: leído/no leído, responder por correo, borrar; suscriptores del Newsletter: copiar correos, borrar) |
@@ -101,6 +101,8 @@ Mascota del admin: `AdminMascot` (en `AdminLayout`), Capri. Sprite en `/img/admi
 Tablas: `games`, `sets`, `cards`, `products`, `sealed_products`, `customers`, `addresses`, `orders`, `order_items`, `user_roles`, `favorites`. RLS activado.
 
 **Permisos:** el proyecto no da grants automáticos, **ni siquiera a `service_role`** (las Edge Functions). Si una función nueva lee o escribe una tabla, revisa sus grants (`information_schema.role_table_grants`) y otorga solo lo necesario con una migración; si no, falla con `permission denied for table ...`.
+
+SKU automático al crear (Cartas y Sellados, `src/utils/sku.ts`, editable; "Generar" lo recalcula): single `JUEGO-SET-NÚMERO-IDIOMA-ESTADO` (`PKM-SSP-125-ES-NM`), sellado `JUEGO-SET-TIPO-IDIOMA` (`PKM-SSP-ETB-EN`); SET = `sets.code` (o iniciales del nombre); si ya existe, `-2`, `-3`… (se compara con los productos que carga el admin; las migraciones del repo no definen una restricción única en `products.sku`).
 
 `products.condition` (NM, LP, MP, HP, DMG): estado del single; obligatorio en singles y NULL en sellados (constraints `products_condition_check` y `products_condition_by_type_check`). La escala y sus textos están en `src/constants/conditions.ts` (los usan la ficha, las tarjetas, el carrito, el admin y los Términos). La RPC `admin_create_single_product` recibe `p_condition` (por defecto `NM`). En el JSON-LD, los singles van como `UsedCondition` (DMG: `DamagedCondition`) y los sellados como `NewCondition`.
 

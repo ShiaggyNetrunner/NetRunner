@@ -1,5 +1,4 @@
 import {
-    Boxes,
     ClipboardList,
     Images,
     LayoutDashboard,
@@ -38,11 +37,6 @@ export const adminNavigation: AdminNavigationItem[] = [
         name: "Catálogo",
         path: "/admin/catalogo",
         icon: Tags,
-    },
-    {
-        name: "Inventario",
-        path: "/admin/inventario",
-        icon: Boxes,
     },
     {
         name: "Clientes",

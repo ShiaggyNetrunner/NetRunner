@@ -23,6 +23,7 @@ import { NotFoundPage } from "../pages/NotFoundPage";
 
 import { ProtectedRoute } from "../components/auth/ProtectedRoute";
 import { AdminRoute } from "../components/auth/AdminRoute";
+import { AdminInventoryRedirect } from "../components/admin/AdminInventoryRedirect";
 
 // =====================================================
 // CARGA DIFERIDA
@@ -350,7 +351,8 @@ export const router = createBrowserRouter([
             },
             {
                 path: "inventario",
-                lazy: lazyPage(() => import("../pages/admin/AdminInventoryPage"), "AdminInventoryPage"),
+                // Inventario se juntó con Productos
+                element: <AdminInventoryRedirect />,
             },
             {
                 path: "clientes",

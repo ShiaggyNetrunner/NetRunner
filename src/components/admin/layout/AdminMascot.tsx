@@ -150,8 +150,7 @@ const getSectionLine = (pathname: string, stats: MascotStats) => {
     }
 
     if (
-        pathname.startsWith("/admin/productos") ||
-        pathname.startsWith("/admin/inventario")
+        pathname.startsWith("/admin/productos")
     ) {
         if (stats.outOfStock > 0) {
             return `Ojo: ${plural(stats.outOfStock, "producto sin stock", "productos sin stock")}.`;

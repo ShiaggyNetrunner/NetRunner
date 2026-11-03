@@ -16,6 +16,11 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import toast from "react-hot-toast";
 
+import { AdminInitialStockField } from "../../components/admin/inventory/AdminInitialStockField";
+import { useInitialStock } from "../../hooks/admin/inventory/useInitialStock";
+import { AdminSkuField } from "../../components/admin/AdminSkuField";
+import { useAdminProducts } from "../../hooks/admin/products/useAdminProducts";
+import { buildSingleSku, makeUniqueSku } from "../../utils/sku";
 import { AdminImagePickerButton } from "../../components/admin/storage/AdminImagePickerButton";
 import { AdminFormSection as FormSection } from "../../components/admin/AdminFormSection";
 import {
@@ -121,6 +126,39 @@ export const AdminCardsPage = () => {
 
     const [active, setActive] = useState(true);
 
+    const {
+        initialStock,
+        setInitialStock,
+        parseInitialStock,
+        loadInitialStock,
+        isLoadingStock,
+    } = useInitialStock();
+
+    // ==========================================
+    // SKU AUTOMÁTICO (hasta que se edite a mano)
+    // ==========================================
+
+    const { data: allProducts = [] } = useAdminProducts();
+
+    const [skuTouched, setSkuTouched] = useState(false);
+
+    const autoSku = useMemo(() => {
+        const game = games.find((item) => item.id === gameId);
+
+        const set = sets.find((item) => item.id === setId);
+
+        if (!game || !set) {
+            return "";
+        }
+
+        return makeUniqueSku(
+            buildSingleSku({ game, set, number, language, condition }),
+            allProducts.map((product) => product.sku)
+        );
+    }, [games, sets, gameId, setId, number, language, condition, allProducts]);
+
+    const effectiveSku = skuTouched ? sku : autoSku;
+
     // ==========================================
     // SETS
     // ==========================================
@@ -146,6 +184,8 @@ export const AdminCardsPage = () => {
     // ==========================================
 
     const resetForm = () => {
+        setInitialStock("");
+        setSkuTouched(false);
         setGameId("");
         setSetId("");
         setName("");
@@ -222,7 +262,7 @@ export const AdminCardsPage = () => {
             return;
         }
 
-        if (!sku.trim()) {
+        if (!effectiveSku.trim()) {
             toast.error("Ingresa el SKU del producto.");
 
             return;
@@ -274,8 +314,14 @@ export const AdminCardsPage = () => {
             return;
         }
 
+        const stockQuantity = parseInitialStock();
+
+        if (stockQuantity === null) {
+            return;
+        }
+
         try {
-            await createCard.mutateAsync({
+            const created = await createCard.mutateAsync({
                 setId,
                 name: name.trim(),
                 number: number.trim() || null,
@@ -283,7 +329,7 @@ export const AdminCardsPage = () => {
                 imageUrl: imageUrl.trim() || null,
                 description: description.trim() || null,
                 galleryImages,
-                sku: sku.trim(),
+                sku: effectiveSku.trim(),
                 language,
                 condition,
                 price: normalizedPrice,
@@ -294,7 +340,18 @@ export const AdminCardsPage = () => {
                 active,
             });
 
-            toast.success("Carta y producto creados correctamente.");
+            const stockLoaded = await loadInitialStock(
+                created.product_id,
+                stockQuantity
+            );
+
+            if (stockLoaded) {
+                toast.success(
+                    stockQuantity > 0
+                        ? `Carta creada con ${stockQuantity} en stock.`
+                        : "Carta y producto creados (sin stock)."
+                );
+            }
 
             resetForm();
         } catch (error) {
@@ -849,21 +906,17 @@ export const AdminCardsPage = () => {
                                     code="COM.03"
                                 >
                                     <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-                                        <label>
-                                            <span className={labelClass}>
-                                                SKU
-                                            </span>
-
-                                            <input
-                                                type="text"
-                                                value={sku}
-                                                onChange={(event) =>
-                                                    setSku(event.target.value)
-                                                }
-                                                placeholder="Ej: PKM-CHA-001"
-                                                className={inputClass}
-                                            />
-                                        </label>
+                                        <AdminSkuField
+                                            value={effectiveSku}
+                                            isAuto={!skuTouched}
+                                            onChange={(value) => {
+                                                setSku(value);
+                                                setSkuTouched(true);
+                                            }}
+                                            onRegenerate={() => setSkuTouched(false)}
+                                            labelClass={labelClass}
+                                            inputClass={inputClass}
+                                        />
 
                                         <label>
                                             <span className={labelClass}>
@@ -1064,18 +1117,10 @@ export const AdminCardsPage = () => {
                                         </div>
                                     </label>
 
-                                    <div className="er-cut-sm mt-5 bg-[#fcee0a]/[0.04] p-4 shadow-[inset_0_0_0_1px_rgba(252,238,10,0.3)]">
-                                        <p className="er-mono text-[10px] uppercase tracking-widest text-[#fcee0a]">
-                                            Stock inicial: 0
-                                        </p>
-
-                                        <p className="er-mono mt-2 text-xs leading-5 text-gray-500">
-                                            &gt; Después de crear la carta,
-                                            agrega existencias desde Inventario
-                                            para que quede registrado el
-                                            movimiento inicial.
-                                        </p>
-                                    </div>
+                                    <AdminInitialStockField
+                                        value={initialStock}
+                                        onChange={setInitialStock}
+                                    />
                                 </FormSection>
                             </>
                         )}
@@ -1088,7 +1133,9 @@ export const AdminCardsPage = () => {
                             type="button"
                             onClick={editingId ? handleUpdate : handleCreate}
                             disabled={
-                                createCard.isPending || updateCard.isPending
+                                createCard.isPending ||
+                                updateCard.isPending ||
+                                isLoadingStock
                             }
                             className="er-btn-primary er-cut-sm mt-7 inline-flex items-center gap-2 px-5 py-3 text-base font-bold uppercase tracking-widest"
                         >

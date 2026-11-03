@@ -70,7 +70,7 @@ export const createSealedCommercialProduct =
                 language: commercial.language.trim().toUpperCase(),
                 price: commercial.price,
 
-                // El stock siempre empieza en cero; se carga en Inventario.
+                // El stock siempre empieza en cero; se carga desde Productos.
                 stock: 0,
 
                 active: commercial.active,
@@ -229,10 +229,11 @@ export const createAdminSealedProduct =
         // PRODUCTO COMERCIAL
         // ==========================================
 
-        await createSealedCommercialProduct({
+        const product = await createSealedCommercialProduct({
             sealedProductId: data.id,
             commercial,
         });
 
-        return data;
+        // product_id: para cargar el stock inicial al crear
+        return { ...data, product_id: product.id };
     };

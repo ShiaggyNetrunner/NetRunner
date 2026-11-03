@@ -592,16 +592,16 @@ export const AdminProductEditPage = () => {
                                     </div>
 
                                     <Link
-                                        to="/admin/inventario"
+                                        to={`/admin/productos?producto=${product.id}`}
                                         className="er-mono text-[10px] uppercase tracking-widest text-[#fcee0a] transition hover:text-white"
                                     >
-                                        Gestionar inventario
+                                        Ajustar stock
                                     </Link>
                                 </div>
 
                                 <p className="er-mono mt-2 text-[10px] leading-4 text-gray-600">
-                                    &gt; El stock solo puede modificarse desde
-                                    Inventario para mantener el historial.
+                                    &gt; El stock se ajusta desde Productos (botones +
+                                    y −) para que quede en el historial.
                                 </p>
                             </div>
                         </div>
@@ -760,10 +760,10 @@ export const AdminProductEditPage = () => {
                             </div>
 
                             <Link
-                                to="/admin/inventario"
+                                to={`/admin/productos?producto=${product.id}`}
                                 className="er-cut-sm er-mono mt-4 flex w-full items-center justify-center px-3 py-2.5 text-[10px] uppercase tracking-widest text-[#00f0ff] shadow-[inset_0_0_0_1px_rgba(0,240,255,0.4)] transition-colors hover:bg-[#00f0ff]/10"
                             >
-                                Ir a inventario
+                                Ajustar stock
                             </Link>
                         </div>
 

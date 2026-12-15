@@ -1,4 +1,4 @@
-# ⚡ NetRunner TCG
+# NetRunner TCG
 
 **Una tienda e-commerce de cartas coleccionables TCG con una estética inspirada en Cyberpunk: Edgerunners.**
 
@@ -7,7 +7,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-Backend-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-[🌐 Visitar NetRunner](https://netrunnertcg.pages.dev)
+[Visitar NetRunner](https://netrunnertcg.pages.dev)
 
 ---
 

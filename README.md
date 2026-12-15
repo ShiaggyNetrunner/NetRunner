@@ -1,6 +1,6 @@
 # NetRunner TCG
 
-**Una tienda e-commerce de cartas coleccionables TCG con una estética inspirada en Cyberpunk: Edgerunners.**
+**Una tienda e-commerce de cartas coleccionables TCG con una estética inspirada en Cyberpunk.**
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -11,7 +11,7 @@
 
 ---
 
-## 📖 Sobre el proyecto
+## Sobre el proyecto
 
 **NetRunner TCG** es una aplicación web de comercio electrónico especializada en cartas coleccionables (Trading Card Games).
 
@@ -21,9 +21,9 @@ La plataforma permite explorar catálogos, consultar cartas individuales (*singl
 
 Su identidad visual está inspirada en el universo de **Cyberpunk: Edgerunners**, combinando una interfaz moderna con elementos visuales futuristas.
 
-## ✨ Funcionalidades principales
+## Funcionalidades principales
 
-### 🛒 Tienda online
+### Tienda online
 - Catálogo de cartas individuales y productos sellados.
 - Exploración de productos por juego y expansión.
 - Búsqueda de productos y filtros.
@@ -33,21 +33,21 @@ Su identidad visual está inspirada en el universo de **Cyberpunk: Edgerunners**
 - Proceso de checkout.
 - Sistema de favoritos.
 
-### 👤 Gestión de usuarios
+### Gestión de usuarios
 - Registro e inicio de sesión.
 - Recuperación y restablecimiento de contraseñas.
 - Perfil de usuario.
 - Gestión de direcciones.
 - Historial y seguimiento de pedidos.
 
-### 💳 Pagos y envíos
+### Pagos y envíos
 - Integración con Flow para el procesamiento de pagos.
 - Confirmación y conciliación de transacciones.
 - Gestión de pedidos y estados de pago.
 - Cotización de envíos mediante Chilenvíos.
 - Correos electrónicos de confirmación de pedidos.
 
-### ⚙️ Panel de administración
+### Panel de administración
 - Dashboard administrativo.
 - Gestión de productos y cartas.
 - Administración de juegos y expansiones.
@@ -56,7 +56,7 @@ Su identidad visual está inspirada en el universo de **Cyberpunk: Edgerunners**
 - Administración de imágenes.
 - Gestión de mensajes de contacto y suscriptores.
 
-## 🧰 Tecnologías utilizadas
+## Tecnologías utilizadas
 
 | Tecnología | Uso |
 |---|---|
@@ -79,7 +79,7 @@ Su identidad visual está inspirada en el universo de **Cyberpunk: Edgerunners**
 - **Cloudflare Pages:** alojamiento y despliegue.
 - **Resend / SMTP:** envío de correos electrónicos.
 
-## 🏗️ Arquitectura general
+## Arquitectura general
 
 El proyecto utiliza una arquitectura basada en un frontend desarrollado con React y un backend gestionado mediante Supabase.
 
@@ -90,7 +90,7 @@ El proyecto utiliza una arquitectura basada en un frontend desarrollado con Reac
 - **Estado:** Zustand para el estado global y TanStack Query para los datos provenientes del servidor.
 - **Pagos:** integración con Flow mediante Supabase Edge Functions.
 
-## 🚀 Instalación y ejecución
+## Instalación y ejecución
 
 ### Requisitos previos
 
@@ -135,7 +135,7 @@ npm run dev
 
 La aplicación estará disponible en la dirección local que indique Vite, normalmente `http://localhost:5173`.
 
-## 📦 Scripts disponibles
+## Scripts disponibles
 
 | Comando | Descripción |
 |---|---|
@@ -145,7 +145,7 @@ La aplicación estará disponible en la dirección local que indique Vite, norma
 | `npm run lint` | Ejecuta ESLint |
 | `npm run sitemap` | Genera el sitemap |
 
-## 🌐 Despliegue
+## Despliegue
 
 La aplicación está alojada en **Cloudflare Pages**, con despliegue automatizado a partir de los cambios publicados en la rama principal.
 
@@ -153,7 +153,7 @@ La aplicación está alojada en **Cloudflare Pages**, con despliegue automatizad
 
 > **Nota:** La integración de Flow se encuentra configurada en entorno Sandbox para pruebas. Para procesar pagos reales se requiere configurar las credenciales de producción correspondientes.
 
-## 🎨 Diseño
+## Diseño
 
 La interfaz utiliza una identidad visual inspirada en Cyberpunk: Edgerunners, con especial atención a:
 
@@ -164,11 +164,11 @@ La interfaz utiliza una identidad visual inspirada en Cyberpunk: Edgerunners, co
 - Componentes reutilizables.
 - Experiencia de usuario consistente entre la tienda y el panel administrativo.
 
-## 👨‍💻 Autor
+## Autor
 
 **Kevin Carvajal**
 
-Ingeniero en Informática interesado en el desarrollo de software, tecnologías web y análisis de datos.
+Ingeniero en Informática.
 
 - GitHub: [@ShiaggyNetrunner](https://github.com/ShiaggyNetrunner)
 

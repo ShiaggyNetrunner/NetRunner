@@ -149,7 +149,7 @@ La aplicación estará disponible en la dirección local que indique Vite, norma
 
 La aplicación está alojada en **Cloudflare Pages**, con despliegue automatizado a partir de los cambios publicados en la rama principal.
 
-🔗 [https://netrunnertcg.pages.dev](https://netrunnertcg.pages.dev)
+[https://netrunnertcg.pages.dev](https://netrunnertcg.pages.dev)
 
 > **Nota:** La integración de Flow se encuentra configurada en entorno Sandbox para pruebas. Para procesar pagos reales se requiere configurar las credenciales de producción correspondientes.
 
